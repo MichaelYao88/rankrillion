@@ -1,0 +1,18 @@
+{
+  "name": "rankrillion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rankrillion — a daily country and city data-ranking game.",
+  "scripts": {
+    "sync": "node tools/sync-rankd.mjs",
+    "build:days": "node tools/build-days.mjs --write --force",
+    "check:days": "node tools/build-days.mjs --check",
+    "validate": "node tools/validate.mjs",
+    "test": "node --test --test-concurrency=1 tests/game-core.test.mjs tests/data.test.mjs tests/content.test.mjs",
+    "check": "npm run validate && npm run check:days && npm test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

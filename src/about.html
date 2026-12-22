@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About — Rankrillion</title>
+  <meta name="description" content="What Rankrillion is, where the data comes from, and what it is not." />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="Rankrillion home">
+      <span class="brand-gem" aria-hidden="true">💎</span><span>Rankrillion</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./index.html">Play</a>
+      <a href="./how-to-play.html">How to play</a>
+      <a href="./archive.html">Archive</a>
+      <a href="./sources.html">Sources</a>
+      <a href="./about.html" aria-current="page">About</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell page-shell">
+    <article class="page-card">
+      <p class="eyebrow">About</p>
+      <h1>Rankrillion</h1>
+      <p class="lede">Seven prompts a day about countries and cities, using real number tables. A prompt gives you a frame (“rich countries”, “megacities”, “frost-free cities”) and a metric (“teen births”, “traffic congestion”, “record low temperature”). Any eligible answer scores, and the closer it ranks to the top, the deeper the tier.</p>
+
+      <h2>Where the data comes from</h2>
+      <p>The country and city tables are snapshotted from <a href="https://github.com/MichaelYao88/rankd" target="_blank" rel="noopener">rankd</a>, itself assembled from public sources such as the World Bank, UN, WHO, FAO, Ember, EIU, TomTom, OECD, Demographia, City Health Dashboard, GeoNames, Wikipedia climate tables, and others. Each metric keeps its own source, year, unit and caveat; see <a href="./sources.html">Sources</a>.</p>
+      <p>Past days are frozen to the snapshot they were built from, so archive scores stay honest even when a source updates.</p>
+
+      <h2>What this is not</h2>
+      <ul class="rules-list">
+        <li>It is not a complete census of every country or city. The frame and the eligible count are shown on every card; missing data never counts as zero.</li>
+        <li>It is not a measure of individual people. National and city averages hide a lot.</li>
+        <li>Tier names (<strong>NPC</strong>, <strong>Tourist</strong>, <strong>Immigrant</strong>, <strong>IshowSpeed (Cultural Ambassador)</strong>, <strong>Deep Cut</strong>) are internet-flavoured labels for score bands, not claims about anyone. Not affiliated with or endorsed by IshowSpeed.</li>
+        <li>It has no accounts, no ads, and no analytics in v1. Your progress is stored only in this browser’s <code>localStorage</code>.</li>
+      </ul>
+
+      <h2>Credits and inspiration</h2>
+      <p>The daily seven-prompt rarity format is inspired by <a href="https://krillion.io" target="_blank" rel="noopener">Krillion</a>. Rankrillion has its own prompts, data, scoring model and visuals. The perfect-day “One in a Rankrillion” answers are determined by the data, not hand-picked.</p>
+      <p>Source code: <a href="https://github.com/MichaelYao88/rankrillion" target="_blank" rel="noopener">github.com/MichaelYao88/rankrillion</a>.</p>
+
+      <h2>Corrections</h2>
+      <p>Found a bad frame, a missing alias, or a dataset that looks wrong? Open an issue on the repository with the day number and prompt.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>Rankrillion is a daily data game built from the rankd country and city tables. No accounts. No trackers.</p>
+    <p><a href="./how-to-play.html">How to play</a> · <a href="./sources.html">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
+  </footer>
+</body>
+</html>

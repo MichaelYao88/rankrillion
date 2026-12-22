@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Archive — Rankrillion</title>
+  <meta name="description" content="Replay past Rankrillion daily dives." />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#archive">Skip to archive</a>
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="Rankrillion home">
+      <span class="brand-gem" aria-hidden="true">💎</span><span>Rankrillion</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./index.html">Play</a>
+      <a href="./how-to-play.html">How to play</a>
+      <a href="./archive.html" aria-current="page">Archive</a>
+      <a href="./sources.html">Sources</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </header>
+
+  <main id="archive" class="shell page-shell">
+    <div class="page-card">
+      <p class="eyebrow">Previously on the dive</p>
+      <h1>Archive</h1>
+      <p class="lede">Every past day is frozen with the data it was built from. Pick one to play it (or see the result saved in this browser).</p>
+      <div id="archiveList"><p class="muted">Loading archive…</p></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Rankrillion is a daily data game built from the rankd country and city tables. No accounts. No trackers.</p>
+    <p><a href="./how-to-play.html">How to play</a> · <a href="./sources.html">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
+  </footer>
+  <script type="module" src="./archive.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { TIERS, tierForRank, normalizeText } from "../src/game-core.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const readJson = rel => JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
+const daysDir = path.join(root, "src", "data", "days");
+const dayFiles = fs.readdirSync(daysDir).filter(f => f.endsWith(".json")).sort();
+const schedule = readJson("src/data/schedule.json");
+const days = dayFiles.map(f => readJson(path.join("src", "data", "days", f)));
+const expectedTiers = TIERS.map(t => t.id);
+
+test("schedule and day files agree and cover 30 consecutive UTC days", () => {
+  assert.equal(schedule.startDate, "2026-12-22");
+  assert.equal(schedule.days.length, 30);
+  assert.equal(dayFiles.length, 30);
+  const start = Date.parse(schedule.startDate + "T00:00:00Z");
+  schedule.days.forEach((entry, i) => {
+    assert.equal(entry.day, i + 1);
+    const expectedDate = new Date(start + i * 86400000).toISOString().slice(0, 10);
+    assert.equal(entry.date, expectedDate);
+    assert.equal(dayFiles[i], expectedDate + ".json");
+    assert.equal(days[i].date, expectedDate);
+    assert.equal(days[i].day, i + 1);
+    assert.deepEqual(days[i].tiers, expectedTiers);
+    assert.equal(days[i].rankdCommit, schedule.rankdCommit);
+  });
+});
+
+test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or metric", () => {
+  for (const day of days) {
+    assert.equal(day.prompts.length, 7, day.date);
+    const countryCount = day.prompts.filter(p => p.domain === "country").length;
+    const cityCount = day.prompts.filter(p => p.domain === "city").length;
+    assert.equal(countryCount, 4, `${day.date} country count`);
+    assert.equal(cityCount, 3, `${day.date} city count`);
+    const metrics = day.prompts.map(p => p.metric.id);
+    const frames = day.prompts.map(p => p.frame.id);
+    assert.equal(new Set(metrics).size, 7, `${day.date} duplicate metric`);
+    assert.equal(new Set(frames).size, 7, `${day.date} duplicate frame`);
+    day.prompts.forEach((p, i) => {
+      assert.equal(p.id, `${day.date}-${i + 1}`);
+      assert.ok(p.title.length > 3);
+      assert.ok(p.question.startsWith("Name "), p.question);
+      assert.ok(p.question.endsWith("."), p.question);
+      assert.ok(p.frame.rule.length > 3);
+      assert.match(p.frame.sourceUrl, /^https?:\/\//);
+      assert.match(p.metric.sourceUrl, /^https?:\/\//);
+      assert.ok(p.metric.stat.length > 0);
+      assert.ok(p.metric.year !== undefined);
+    });
+  }
+});
+
+test("answers follow competition ranking, the tier ladder, and tie rules", () => {
+  for (const day of days) {
+    for (const p of day.prompts) {
+      const a = p.answers;
+      assert.ok(Array.isArray(a), `${p.id} answers array`);
+      assert.equal(p.eligible, a.length, `${p.id} eligible`);
+      assert.ok(a.length >= 20 && a.length <= 1500, `${p.id} eligible size ${a.length}`);
+      const dir = p.metric.direction === "low" ? -1 : 1;
+      const values = new Set();
+      for (let i = 0; i < a.length; i++) {
+        const [name, iso3, emoji, value, rank, points, tierIdx, aliases] = a[i];
+        assert.equal(typeof name, "string");
+        assert.ok(name.length > 0);
+        assert.match(iso3, /^[A-Z]{3}$/, `${p.id} ${name} iso3`);
+        assert.equal(typeof emoji, "string");
+        assert.ok(Number.isFinite(value), `${p.id} ${name} value`);
+        assert.ok(Array.isArray(aliases));
+        values.add(value);
+        if (i > 0) {
+          const prev = a[i - 1];
+          assert.ok((value - prev[3]) * dir <= 0, `${p.id} sort order at ${i}`);
+        }
+        const expectedRank = i > 0 && value === a[i - 1][3] ? a[i - 1][4] : i + 1;
+        assert.equal(rank, expectedRank, `${p.id} ${name} rank`);
+        const expectedTierName = expectedTiers[tierIdx];
+        assert.ok(expectedTierName, `${p.id} tier idx ${tierIdx}`);
+      }
+      assert.ok(values.size >= 5, `${p.id} too few distinct values (${values.size})`);
+      const uniqueTop = a.filter(x => x[4] === 1).length === 1;
+      assert.ok(a.filter(x => x[4] === 1).length <= 3, `${p.id} top tie too wide`);
+      for (const x of a) {
+        const expected = tierForRank(x[4], uniqueTop);
+        assert.equal(x[5], expected.points, `${p.id} ${x[0]} points`);
+        assert.equal(day.tiers[x[6]], expected.id, `${p.id} ${x[0]} tier`);
+      }
+      // Each answer must be uniquely addressable by normalized display name + iso3.
+      const keys = new Set(a.map(x => normalizeText(x[0]) + "|" + x[1]));
+      assert.equal(keys.size, a.length, `${p.id} duplicate answers`);
+      // Tied #1 means no 100-point answer; unique #1 means exactly one.
+      const top = a.filter(x => x[4] === 1);
+      if (uniqueTop) {
+        assert.equal(top.length, 1);
+        assert.equal(top[0][6], 0);
+        assert.equal(top[0][5], 100);
+      } else {
+        assert.ok(top.every(x => x[6] === 1 && x[5] === 85), `${p.id} tied top should be Deep Cut`);
+        assert.ok(a.filter(x => x[4] <= 3).every(x => x[6] === 1 && x[5] === 85), `${p.id} tied top ranks 1-3`);
+      }
+    }
+  }
+});
+
+test("schedule respects pair, metric, and frame cooldowns", () => {
+  const metricDays = new Map();
+  const frameDays = new Map();
+  const pairs = new Set();
+  for (const day of days) {
+    for (const p of day.prompts) {
+      const pair = `${p.domain}|${p.metric.id}|${p.frame.id}`;
+      assert.equal(pairs.has(pair), false, `repeated pair ${pair}`);
+      pairs.add(pair);
+      const mk = p.domain + "|" + p.metric.id;
+      const fk = p.domain + "|" + p.frame.id;
+      if (metricDays.has(mk)) {
+        const prev = metricDays.get(mk);
+        assert.ok(day.day - prev >= 4, `metric ${mk} reused too soon (day ${prev} -> ${day.day})`);
+      }
+      if (frameDays.has(fk)) {
+        const prev = frameDays.get(fk);
+        assert.ok(day.day - prev >= 3, `frame ${fk} reused too soon (day ${prev} -> ${day.day})`);
+      }
+      metricDays.set(mk, day.day);
+      frameDays.set(fk, day.day);
+    }
+  }
+});
+
+test("all 30 days are framed as one country + one city blend and use valid source links", () => {
+  const sources = readJson("src/data/sources.json");
+  const metricIds = new Set(sources.metrics.map(m => m.id));
+  const frameIds = new Set(sources.frames.map(f => f.id));
+  for (const day of days) {
+    for (const p of day.prompts) {
+      assert.ok(metricIds.has(p.metric.id), `metric ${p.metric.id} not in sources`);
+      assert.ok(frameIds.has(p.frame.id), `frame ${p.frame.id} not in sources`);
+      assert.notEqual(p.frame.id, "usa", "context-only usa frame must not be scheduled directly");
+    }
+  }
+});

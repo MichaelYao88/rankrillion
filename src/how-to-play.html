@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How to play — Rankrillion</title>
+  <meta name="description" content="Rules, scoring tiers, ties, and worked examples for Rankrillion." />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="Rankrillion home">
+      <span class="brand-gem" aria-hidden="true">💎</span><span>Rankrillion</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./index.html">Play</a>
+      <a href="./how-to-play.html" aria-current="page">How to play</a>
+      <a href="./archive.html">Archive</a>
+      <a href="./sources.html">Sources</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </header>
+
+  <main id="main" class="shell page-shell">
+    <article class="page-card">
+      <p class="eyebrow">Rulebook</p>
+      <h1>How to play Rankrillion</h1>
+      <p class="lede">Seven prompts a day. Every prompt is a <strong>frame</strong> (who qualifies), a <strong>metric</strong> (what ranks them), and a <strong>direction</strong> (higher or lower goes deeper). Any eligible country or city is a valid answer — the closer it sits to the top of the metric, the deeper your tier.</p>
+
+      <h2>The daily dive</h2>
+      <ul class="rules-list">
+        <li><strong>7 prompts</strong>, the same for everyone. Usually four country prompts and three city prompts, in a mixed order.</li>
+        <li><strong>25 seconds</strong> and <strong>one answer</strong> per prompt.</li>
+        <li>Type any country or city in the frame. It does not have to be the #1 answer. Every eligible entry scores at least an NPC.</li>
+        <li>After each guess you see the tier, the top five answers, and the sources.</li>
+        <li>The day rolls over at <strong>00:00 UTC</strong>. Progress saves locally in this browser.</li>
+      </ul>
+
+      <h2>The ladder</h2>
+      <p>Tier is decided by where your answer ranks on the metric among all eligible entries. Ties share a rank.</p>
+      <ol class="ladder" id="tierLadder"></ol>
+      <div class="callout">
+        <strong>Tied for #1?</strong> There is no single “One in a Rankrillion” that prompt. Every entry tied at #1, plus the next rank (rank 3 in a two-way tie), gets <strong>Deep Cut</strong>.
+      </div>
+      <p>A perfect day is <strong>700/700</strong> — seven <strong>One in a Rankrillion</strong> answers. That’s <strong>💎 One in a Rankrillion</strong>.</p>
+
+      <h2>Worked example: teen births in rich countries</h2>
+      <p>The prompt headline is <em>Teen births in rich countries</em>.</p>
+      <dl class="example-defs">
+        <div><dt>Frame</dt><dd>GDP per capita over $20,000 (World Bank, 2024) — 55 countries with data.</dd></div>
+        <div><dt>Metric</dt><dd>Births per 1,000 girls aged 15–19 (World Bank / UN Population Division, 2024).</dd></div>
+        <div><dt>Direction</dt><dd>Higher teen births go deeper.</dd></div>
+      </dl>
+      <p>Guyana is #1 at 68.5 and gets <strong>💎 One in a Rankrillion</strong>. Barbados (#2) and Saint Kitts &amp; Nevis (#3) get <strong>⛏️ Deep Cut</strong>. The United States (12.4, #10) is a valid answer and gets <strong>🛂 Immigrant</strong>. Any other rich country with data still scores, down to <strong>🧍 NPC</strong> at rank 41+.</p>
+
+      <h2>Frames and metrics</h2>
+      <p>Frames come from rankd’s country attributes and datasets: rich countries, landlocked countries, monarchies, young countries, Africa, megacities, capital cities, high-elevation cities, frost-free cities, and more. Some frames are built by joining a city to its country…and then asking about another dataset entirely.</p>
+      <p>Every prompt card shows the frame rule and the metric unit/year. After every answer, the frame and metric source links appear, along with any data caveat. The full list lives on the <a href="./sources.html">Sources</a> page.</p>
+
+      <h2>Good to know</h2>
+      <ul class="rules-list">
+        <li><strong>Missing data is not zero.</strong> A country or city is eligible only if it has a value for that metric.</li>
+        <li><strong>One attempt per day.</strong> Reloading resumes where you were; it does not reset the clock or your score.</li>
+        <li><strong>Archive dives</strong> use the original frozen puzzle and the original data snapshot.</li>
+        <li><strong>Local scoring.</strong> There is no login and no leaderboard in v1.</li>
+      </ul>
+      <p><a class="btn btn-primary" href="./index.html">Back to today’s dive</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <p>Rankrillion is a daily data game built from the rankd country and city tables. No accounts. No trackers.</p>
+    <p><a href="./how-to-play.html">How to play</a> · <a href="./sources.html">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
+  </footer>
+  <script type="module">
+    import { TIERS, MAX_SCORE } from "./game-core.mjs";
+    const el = document.getElementById("tierLadder");
+    if (el) {
+      el.innerHTML = TIERS.map((t, i) => `
+        <li class="ladder-row tier-${i}">
+          <span class="ladder-glyph">${t.glyph}</span>
+          <span class="ladder-name">${t.name}${t.subtitle ? ` <small>${t.subtitle}</small>` : ""}</span>
+          <span class="ladder-blurb">${t.blurb}</span>
+          <span class="ladder-pts">${t.points} pts</span>
+        </li>`).join("");
+    }
+  </script>
+</body>
+</html>

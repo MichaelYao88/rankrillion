@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rankrillion — the daily country &amp; city deep dive</title>
+  <meta name="description" content="Seven prompts a day. Name any country or city that fits the frame, and the closer its data rank is to the top, the deeper you go." />
+  <meta name="theme-color" content="#0b1220" />
+  <meta property="og:title" content="Rankrillion — the daily country &amp; city deep dive" />
+  <meta property="og:description" content="Seven prompts a day. Any eligible country or city scores. The closer to #1, the deeper the tier." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to the game</a>
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="Rankrillion home">
+      <span class="brand-gem" aria-hidden="true">💎</span><span>Rankrillion</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="./index.html" aria-current="page">Play</a>
+      <a href="./how-to-play.html">How to play</a>
+      <a href="./archive.html">Archive</a>
+      <a href="./sources.html">Sources</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </header>
+
+  <main id="app" class="shell" tabindex="-1">
+    <section class="loading-card">
+      <span class="loading-gem" aria-hidden="true">💎</span>
+      <h1>Rankrillion</h1>
+      <p>Loading today’s dive…</p>
+      <noscript><p>Rankrillion needs JavaScript to run. The puzzle data is static, but the game is played in your browser.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Rankrillion is a daily data game built from the rankd country and city tables. No accounts. No trackers.</p>
+    <p><a href="./how-to-play.html">How to play</a> · <a href="./sources.html">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
+  </footer>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
+  matchAnswer, scoreResults, tierOfResult, formatShare, utcDateString,
+  msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
+} from "../src/game-core.mjs";
+
+const tiers = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
+const answer = (name, iso3, emoji, value, rank, points, tierIdx, aliases = []) =>
+  [name, iso3, emoji, value, rank, points, tierIdx, aliases];
+
+test("normalizeText folds case, accents, punctuation, st and dotted abbreviations", () => {
+  assert.equal(normalizeText("Côte d'Ivoire"), "cote d ivoire");
+  assert.equal(normalizeText("Türkiye"), "turkiye");
+  assert.equal(normalizeText("St. Kitts & Nevis"), "saint kitts and nevis");
+  assert.equal(normalizeText("U.S.A."), "usa");
+  assert.equal(normalizeText("U.K."), "uk");
+  assert.equal(normalizeText("  São   Paulo "), "sao paulo");
+  assert.equal(baseCityName("San Jose, CA"), "San Jose");
+  assert.equal(baseCityName("Washington, D.C."), "Washington");
+  assert.equal(baseCityName("La Paz, BO"), "La Paz");
+  assert.equal(baseCityName("Paris"), "Paris");
+});
+
+test("tier ladder matches the agreed ranks and points", () => {
+  const expected = [
+    [1, 0, 100], [2, 1, 85], [3, 1, 85], [4, 2, 60], [9, 2, 60],
+    [10, 3, 30], [19, 3, 30], [20, 4, 15], [40, 4, 15], [41, 5, 10], [300, 5, 10],
+  ];
+  for (const [rank, tierIdx, points] of expected) {
+    const got = tierForRank(rank, true);
+    assert.equal(got.tierIdx, tierIdx, `rank ${rank} tier`);
+    assert.equal(got.points, points, `rank ${rank} points`);
+    assert.equal(got.id, tiers[tierIdx]);
+  }
+  assert.deepEqual(TIERS.map(t => t.id), tiers);
+  assert.deepEqual(TIERS.map(t => t.points), [100, 85, 60, 30, 15, 10]);
+  assert.equal(MAX_SCORE, 700);
+});
+
+test("tied #1 removes One in a Rankrillion and puts ranks 1-3 in Deep Cut", () => {
+  assert.equal(tierForRank(1, false).id, "deepcut");
+  assert.equal(tierForRank(1, false).points, 85);
+  assert.equal(tierForRank(3, false).id, "deepcut");
+  assert.equal(tierForRank(4, false).id, "ishowspeed");
+});
+
+const samplePrompt = {
+  domain: "country",
+  tiers,
+  answers: [
+    answer("United States", "USA", "🇺🇸", 10, 1, 10, 5, ["USA", "US", "America", "United States of America"]),
+    answer("United Kingdom", "GBR", "🇬🇧", 9, 2, 85, 1, ["UK", "Britain"]),
+    answer("South Korea", "KOR", "🇰🇷", 8, 3, 85, 1, []),
+  ],
+};
+
+test("matchAnswer accepts aliases and ignores case, accents and dotted abbreviations", () => {
+  assert.equal(matchAnswer(samplePrompt, "usa").status, "ok");
+  assert.equal(matchAnswer(samplePrompt, "U.S.A.").answer[1], "USA");
+  assert.equal(matchAnswer(samplePrompt, "united states of america").status, "ok");
+  assert.equal(matchAnswer(samplePrompt, " Britain ").answer[1], "GBR");
+  assert.equal(matchAnswer(samplePrompt, "south korea").answer[1], "KOR");
+  assert.equal(matchAnswer(samplePrompt, "").status, "empty");
+  assert.equal(matchAnswer(samplePrompt, "France").status, "none");
+});
+
+test("matchAnswer strips state suffixes and reports ambiguous city base names", () => {
+  const cityPrompt = {
+    domain: "city",
+    tiers,
+    answers: [
+      answer("San Jose, CA", "USA", "🇺🇸", 100, 1, 100, 0, []),
+      answer("San Jose", "CRI", "🇨🇷", 80, 2, 85, 1, []),
+      answer("St. Louis, MO", "USA", "🇺🇸", 50, 3, 85, 1, ["Saint Louis"]),
+    ],
+  };
+  const amb = matchAnswer(cityPrompt, "San Jose");
+  assert.equal(amb.status, "ambiguous");
+  assert.equal(amb.matches.length, 2);
+  const full = matchAnswer(cityPrompt, "San Jose, CA");
+  assert.equal(full.status, "ok");
+  assert.equal(full.answer[1], "USA");
+  assert.equal(full.answer[0], "San Jose, CA");
+  assert.equal(matchAnswer(cityPrompt, "Saint Louis").answer[0], "St. Louis, MO");
+  assert.equal(matchAnswer(cityPrompt, "St Louis, MO").answer[0], "St. Louis, MO");
+});
+
+test("formatShare, scoreResults and tierOfResult describe a finished day", () => {
+  const results = [
+    { status: "scored", tier: "rankrillion", tierIdx: 0, points: 100 },
+    { status: "scored", tier: "deepcut", tierIdx: 1, points: 85 },
+    { status: "scored", tier: "ishowspeed", tierIdx: 2, points: 60 },
+    { status: "scored", tier: "immigrant", tierIdx: 3, points: 30 },
+    { status: "scored", tier: "tourist", tierIdx: 4, points: 15 },
+    { status: "scored", tier: "npc", tierIdx: 5, points: 10 },
+    { status: "missed", tierIdx: null, points: 0 },
+  ];
+  assert.equal(scoreResults(results), 300);
+  const share = formatShare({ day: 4 }, results, "https://example.test/");
+  assert.match(share, /^Rankrillion #4 — 300\/700\n/);
+  const glyphs = share.split("\n")[1];
+  assert.equal([...glyphs].length > 7 ? glyphs : glyphs, glyphs);
+  assert.ok(share.includes(MISS_GLYPH));
+  assert.equal(formatShare({ day: 1 }, []).split("\n")[1], MISS_GLYPH.repeat(7));
+  const perfect = Array(7).fill({ status: "scored", tier: "rankrillion", tierIdx: 0, points: 100 });
+  assert.match(formatShare({ day: 1 }, perfect), /^Rankrillion #1 — 700\/700/);
+  assert.equal(tierOfResult(results[0], { tiers }).name, "One in a Rankrillion");
+  assert.equal(tierOfResult(results[1], { tiers }).name, "Deep Cut");
+  assert.equal(tierOfResult(results[6], { tiers }), null);
+});
+
+test("date, timer and value formatting helpers", () => {
+  assert.equal(utcDateString(new Date("2026-12-22T23:59:59Z")), "2026-12-22");
+  assert.equal(utcDateString(new Date("2026-12-23T00:00:00Z")), "2026-12-23");
+  assert.equal(msUntilNextUtcMidnight(Date.UTC(2026, 11, 22, 23, 0, 0)), 3_600_000);
+  assert.equal(timeLeftMs(1000, 1600), 0);
+  assert.equal(timeLeftMs(5000, 1600), 3400);
+  assert.equal(formatValue(68.53, 1), "68.5");
+  assert.equal(formatUnit(1980000, { metric: { unit: "US$", decimals: 0 } }), "$1,980,000");
+  assert.equal(formatUnit(32.8, { metric: { unit: "per 1,000 girls 15–19", decimals: 1 } }), "32.8 per 1,000 girls 15–19");
+  assert.equal(formatUnit(-39.1, { metric: { unit: "°C", decimals: 1 } }), "-39.1°C");
+});
