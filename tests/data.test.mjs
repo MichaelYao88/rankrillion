@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TIERS, tierForRank, normalizeText } from "../src/game-core.mjs";
+import { TIERS, tierForRank, tierCutoffs, normalizeText } from "../src/game-core.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = rel => JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
@@ -61,7 +61,7 @@ test("answers follow competition ranking, the tier ladder, and tie rules", () =>
       const a = p.answers;
       assert.ok(Array.isArray(a), `${p.id} answers array`);
       assert.equal(p.eligible, a.length, `${p.id} eligible`);
-      assert.ok(a.length >= 20 && a.length <= 1500, `${p.id} eligible size ${a.length}`);
+      assert.ok(a.length >= 5 && a.length <= 1500, `${p.id} eligible size ${a.length}`);
       const dir = p.metric.direction === "low" ? -1 : 1;
       const values = new Set();
       for (let i = 0; i < a.length; i++) {
@@ -82,11 +82,13 @@ test("answers follow competition ranking, the tier ladder, and tie rules", () =>
         const expectedTierName = expectedTiers[tierIdx];
         assert.ok(expectedTierName, `${p.id} tier idx ${tierIdx}`);
       }
-      assert.ok(values.size >= 5, `${p.id} too few distinct values (${values.size})`);
-      const uniqueTop = a.filter(x => x[4] === 1).length === 1;
-      assert.ok(a.filter(x => x[4] === 1).length <= 3, `${p.id} top tie too wide`);
+      assert.ok(values.size >= Math.min(5, a.length), `${p.id} too few distinct values (${values.size})`);
+      const top = a.filter(x => x[4] === 1);
+      const uniqueTop = top.length === 1;
+      const cuts = tierCutoffs(a.length);
+      assert.ok(top.length <= 3, `${p.id} top tie too wide`);
       for (const x of a) {
-        const expected = tierForRank(x[4], uniqueTop);
+        const expected = tierForRank(x[4], uniqueTop, a.length);
         assert.equal(x[5], expected.points, `${p.id} ${x[0]} points`);
         assert.equal(day.tiers[x[6]], expected.id, `${p.id} ${x[0]} tier`);
       }
@@ -94,14 +96,13 @@ test("answers follow competition ranking, the tier ladder, and tie rules", () =>
       const keys = new Set(a.map(x => normalizeText(x[0]) + "|" + x[1]));
       assert.equal(keys.size, a.length, `${p.id} duplicate answers`);
       // Tied #1 means no 100-point answer; unique #1 means exactly one.
-      const top = a.filter(x => x[4] === 1);
       if (uniqueTop) {
         assert.equal(top.length, 1);
         assert.equal(top[0][6], 0);
         assert.equal(top[0][5], 100);
       } else {
         assert.ok(top.every(x => x[6] === 1 && x[5] === 85), `${p.id} tied top should be Deep Cut`);
-        assert.ok(a.filter(x => x[4] <= 3).every(x => x[6] === 1 && x[5] === 85), `${p.id} tied top ranks 1-3`);
+        assert.ok(a.filter(x => x[4] <= cuts.deep).every(x => x[6] === 1 && x[5] === 85), `${p.id} tied-top Deep Cut cutoff`);
       }
     }
   }
@@ -128,6 +129,24 @@ test("schedule respects pair, metric, and frame cooldowns", () => {
       }
       metricDays.set(mk, day.day);
       frameDays.set(fk, day.day);
+    }
+  }
+});
+
+test("sensitive topics are unlocked and used heavily, with subregion frames in rotation", () => {
+  const regions = readJson("content/regions.json");
+  const regionFrames = new Set([...Object.keys(regions), ...Object.keys(regions).map(id => "in-" + id)]);
+  const sensitiveByDay = days.map(day => day.prompts.filter(p => p.metric.sensitive).length);
+  const sensitiveCountryByDay = days.map(day => day.prompts.filter(p => p.metric.sensitive && p.domain === "country").length);
+  assert.ok(sensitiveByDay.every(n => n >= 2), `every day needs sensitive prompts: ${sensitiveByDay}`);
+  assert.ok(sensitiveCountryByDay.every(n => n >= 2 && n <= 3), `country sensitive per day: ${sensitiveCountryByDay}`);
+  assert.ok(sensitiveByDay.reduce((a, b) => a + b, 0) >= 60, "sensitive topics should be a large share of prompts");
+  assert.ok(days.some(day => day.prompts.some(p => regionFrames.has(p.frame.id))), "subregion frames should appear");
+  assert.ok(days.some(day => day.prompts.some(p => p.answers.length < 20)), "small region prompts should be allowed");
+  for (const day of days) {
+    for (const p of day.prompts) {
+      assert.equal(typeof p.metric.sensitive, "boolean");
+      if (p.eligible < 20) assert.equal(p.answers.length, p.eligible);
     }
   }
 });

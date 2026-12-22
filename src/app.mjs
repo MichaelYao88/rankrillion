@@ -4,7 +4,7 @@ import {
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
 } from "./game-core.mjs";
 
-const LS_PREFIX = "rankrillion:v2:";
+const LS_PREFIX = "rankrillion:v3:";
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
 
@@ -140,6 +140,7 @@ function renderPrompt() {
       <div class="prompt-top">
         <span class="chip chip-domain">${domainIcon(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
+        ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
         <span class="prompt-count">Prompt ${state.current + 1} of 7</span>
       </div>
       <h1 id="promptTitle" class="prompt-title">${esc(prompt.title)}</h1>
@@ -158,7 +159,7 @@ function renderPrompt() {
         </div>
         <button type="submit" class="btn btn-primary" id="guessBtn">Lock it in</button>
       </form>
-      <p class="micro help-line">Any eligible ${isCity ? "city" : "country"} scores. <strong>${fmtInt(prompt.eligible)}</strong> eligible with data. One guess, 25 seconds.</p>
+      <p class="micro help-line">Any eligible ${isCity ? "city" : "country"} scores · <strong>${fmtInt(prompt.eligible)}</strong> with data. Invalid answers are blocked, not scored — keep trying until time runs out.</p>
       <p class="form-error" id="formError" role="alert"></p>
     </section>
   `;
@@ -174,9 +175,15 @@ function renderPrompt() {
     const value = input.value.trim();
     if (!value) { showError(`Type a ${isCity ? "city" : "country"} first.`); input.focus(); return; }
     const outcome = submitGuess(value);
-    if (outcome && outcome.status === "ambiguous") {
+    if (outcome && outcome.error === "ambiguous") {
       const names = (outcome.matches || []).slice(0, 3).map(m => m.name).join(" / ");
       showError(`Multiple matches${names ? " — " + names : ""}. Add a country or state.`);
+      return;
+    }
+    if (outcome && outcome.error === "invalid") {
+      showError(`Not an eligible ${isCity ? "city" : "country"} for this prompt. Try again — the clock is still running.`);
+      input.select();
+      return;
     }
   });
 
@@ -248,7 +255,7 @@ function startTimer() {
     if (num) num.textContent = Math.max(0, Math.ceil(left / 1000)) + "s";
     if (left <= 0) {
       clearInterval(timerHandle); timerHandle = null;
-      finishPrompt(null, true);
+      timeoutPrompt();
     }
   };
   tick();
@@ -256,54 +263,32 @@ function startTimer() {
 }
 
 function submitGuess(rawValue) {
-  if (state.phase !== "prompt") return "ignored";
+  if (state.phase !== "prompt") return { error: "ignored" };
   const prompt = day.prompts[state.current];
   const m = matchAnswer(prompt, rawValue);
-  if (m.status === "ambiguous") return m;
-  if (m.status === "ok") {
-    const a = m.answer;
-    const tierIdx = a[6];
-    state.results[state.current] = {
-      status: "scored",
-      guess: a[0],
-      answerIndex: m.answerIndex,
-      tierIdx,
-      tier: TIERS[tierIdx].id,
-      points: a[5],
-    };
-  } else {
-    state.results[state.current] = {
-      status: "missed",
-      guess: rawValue,
-      tierIdx: null,
-      points: 0,
-    };
-  }
+  if (m.status === "ambiguous") return { error: "ambiguous", matches: m.matches };
+  if (m.status !== "ok") return { error: "invalid" };
+  const a = m.answer;
+  const tierIdx = a[6];
+  state.results[state.current] = {
+    status: "scored",
+    guess: a[0],
+    answerIndex: m.answerIndex,
+    tierIdx,
+    tier: TIERS[tierIdx].id,
+    points: a[5],
+  };
   state.phase = "reveal";
   state.promptStartedAt = null;
   saveState();
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   renderReveal();
-  return "done";
+  return { ok: true };
 }
 
-function finishPrompt(rawValue, isTimeout) {
+function timeoutPrompt() {
   if (state.phase !== "prompt") return;
-  const prompt = day.prompts[state.current];
-  if (isTimeout) {
-    state.results[state.current] = { status: "timeout", guess: null, tierIdx: null, points: 0 };
-  } else {
-    const m = matchAnswer(prompt, rawValue || "");
-    if (m.status === "ok") {
-      const a = m.answer;
-      state.results[state.current] = {
-        status: "scored", guess: a[0], answerIndex: m.answerIndex,
-        tierIdx: a[6], tier: TIERS[a[6]].id, points: a[5],
-      };
-    } else {
-      state.results[state.current] = { status: "missed", guess: rawValue || "", tierIdx: null, points: 0 };
-    }
-  }
+  state.results[state.current] = { status: "timeout", guess: null, tierIdx: null, points: 0 };
   state.phase = "reveal";
   state.promptStartedAt = null;
   saveState();
@@ -372,6 +357,8 @@ function renderReveal() {
     <section class="reveal-card ${verdictClass}" aria-live="polite">
       <div class="prompt-top">
         <span class="chip chip-domain">${domainIcon(prompt.domain)} ${domainName(prompt.domain)}</span>
+        <span class="chip">${esc(prompt.metric.category || "Data")}</span>
+        ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
         <span class="prompt-count">Prompt ${idx + 1} of 7</span>
       </div>
       <h1 class="prompt-title small">${esc(prompt.title)}</h1>

@@ -2,7 +2,7 @@
   "snapshot": {
     "repo": "MichaelYao88/rankd",
     "commit": "4b8a89fbd6a67ad35b2230464be8e1754a309041",
-    "syncedAt": "2026-12-22T12:27:21.467Z"
+    "syncedAt": "2026-12-22T19:59:42.288Z"
   },
   "frames": [
     {
@@ -312,6 +312,150 @@
       "contextOnly": true
     },
     {
+      "id": "east-asia",
+      "domain": "country",
+      "label": "East Asian countries",
+      "rule": "UN M49 Eastern Asia (5 countries in the 196-country table; Taiwan is not included)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "southeast-asia",
+      "domain": "country",
+      "label": "Southeast Asian countries",
+      "rule": "UN M49 South-eastern Asia",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "south-asia",
+      "domain": "country",
+      "label": "South Asian countries",
+      "rule": "UN M49 Southern Asia (including Iran)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "central-asia",
+      "domain": "country",
+      "label": "Central Asian countries",
+      "rule": "UN M49 Central Asia",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "western-asia",
+      "domain": "country",
+      "label": "Western Asian countries",
+      "rule": "UN M49 Western Asia (the Caucasus, Cyprus and the Middle East)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "north-africa",
+      "domain": "country",
+      "label": "North African countries",
+      "rule": "UN M49 Northern Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "west-africa",
+      "domain": "country",
+      "label": "West African countries",
+      "rule": "UN M49 Western Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "central-africa",
+      "domain": "country",
+      "label": "Central African countries",
+      "rule": "UN M49 Middle Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "east-africa",
+      "domain": "country",
+      "label": "East African countries",
+      "rule": "UN M49 Eastern Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "southern-africa",
+      "domain": "country",
+      "label": "Southern African countries",
+      "rule": "UN M49 Southern Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "northern-europe",
+      "domain": "country",
+      "label": "Northern European countries",
+      "rule": "UN M49 Northern Europe",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "western-europe",
+      "domain": "country",
+      "label": "Western European countries",
+      "rule": "UN M49 Western Europe",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "southern-europe",
+      "domain": "country",
+      "label": "Southern European countries",
+      "rule": "UN M49 Southern Europe, with Kosovo included",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "eastern-europe",
+      "domain": "country",
+      "label": "Eastern European countries",
+      "rule": "UN M49 Eastern Europe",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "central-america",
+      "domain": "country",
+      "label": "Central American countries",
+      "rule": "UN M49 Central America",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "caribbean",
+      "domain": "country",
+      "label": "Caribbean countries",
+      "rule": "UN M49 Caribbean",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
       "id": "cities",
       "domain": "city",
       "label": "cities worldwide",
@@ -598,6 +742,150 @@
       "source": "UN WUP 2018 + World Bank GDP per capita, 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
       "contextOnly": false
+    },
+    {
+      "id": "in-east-asia",
+      "domain": "city",
+      "label": "East Asian cities",
+      "rule": "UN M49 Eastern Asia (5 countries in the 196-country table; Taiwan is not included)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-southeast-asia",
+      "domain": "city",
+      "label": "Southeast Asian cities",
+      "rule": "UN M49 South-eastern Asia",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-south-asia",
+      "domain": "city",
+      "label": "South Asian cities",
+      "rule": "UN M49 Southern Asia (including Iran)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-central-asia",
+      "domain": "city",
+      "label": "Central Asian cities",
+      "rule": "UN M49 Central Asia",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-western-asia",
+      "domain": "city",
+      "label": "Western Asian cities",
+      "rule": "UN M49 Western Asia (the Caucasus, Cyprus and the Middle East)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-north-africa",
+      "domain": "city",
+      "label": "North African cities",
+      "rule": "UN M49 Northern Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-west-africa",
+      "domain": "city",
+      "label": "West African cities",
+      "rule": "UN M49 Western Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-central-africa",
+      "domain": "city",
+      "label": "Central African cities",
+      "rule": "UN M49 Middle Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-east-africa",
+      "domain": "city",
+      "label": "East African cities",
+      "rule": "UN M49 Eastern Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-southern-africa",
+      "domain": "city",
+      "label": "Southern African cities",
+      "rule": "UN M49 Southern Africa",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-northern-europe",
+      "domain": "city",
+      "label": "Northern European cities",
+      "rule": "UN M49 Northern Europe",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-western-europe",
+      "domain": "city",
+      "label": "Western European cities",
+      "rule": "UN M49 Western Europe",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-southern-europe",
+      "domain": "city",
+      "label": "Southern European cities",
+      "rule": "UN M49 Southern Europe, with Kosovo included",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-eastern-europe",
+      "domain": "city",
+      "label": "Eastern European cities",
+      "rule": "UN M49 Eastern Europe",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-central-america",
+      "domain": "city",
+      "label": "Central American cities",
+      "rule": "UN M49 Central America",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-caribbean",
+      "domain": "city",
+      "label": "Caribbean cities",
+      "rule": "UN M49 Caribbean",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
     }
   ],
   "metrics": [
@@ -613,7 +901,8 @@
       "source": "UN FAO Food Balances via Our World in Data",
       "sourceUrl": "https://ourworldindata.org/explorers/global-food?Food=Potatoes&Metric=Food+available+for+consumption&Per+capita=true&Unit=Kilograms+per+year",
       "caveat": "",
-      "rankdTitle": "Potato Consumption"
+      "rankdTitle": "Potato Consumption",
+      "sensitive": false
     },
     {
       "id": "rice",
@@ -627,7 +916,8 @@
       "source": "UN FAO Food Balances via Our World in Data",
       "sourceUrl": "https://ourworldindata.org/explorers/global-food?Food=Rice&Metric=Food+available+for+consumption&Per+capita=true&Unit=Kilograms+per+year",
       "caveat": "FAO food supply.",
-      "rankdTitle": "Rice Buckets"
+      "rankdTitle": "Rice Buckets",
+      "sensitive": false
     },
     {
       "id": "tomatoes",
@@ -641,7 +931,8 @@
       "source": "UN FAO Food Balances via Our World in Data",
       "sourceUrl": "https://ourworldindata.org/explorers/global-food?Food=Tomatoes&Metric=Food+available+for+consumption&Per+capita=true&Unit=Kilograms+per+year",
       "caveat": "",
-      "rankdTitle": "Tomato Towns"
+      "rankdTitle": "Tomato Towns",
+      "sensitive": false
     },
     {
       "id": "onions",
@@ -655,7 +946,8 @@
       "source": "UN FAO Food Balances via Our World in Data",
       "sourceUrl": "https://ourworldindata.org/explorers/global-food?Food=Onions&Metric=Food+available+for+consumption&Per+capita=true&Unit=Kilograms+per+year",
       "caveat": "",
-      "rankdTitle": "Tear Jerkers"
+      "rankdTitle": "Tear Jerkers",
+      "sensitive": false
     },
     {
       "id": "top-wine",
@@ -669,7 +961,8 @@
       "source": "UN FAO Food Balances via Our World in Data",
       "sourceUrl": "https://ourworldindata.org/explorers/global-food?Food=Wine&Metric=Food+available+for+consumption&Per+capita=true&Unit=Kilograms+per+year",
       "caveat": "",
-      "rankdTitle": "Wine Consumption"
+      "rankdTitle": "Wine Consumption",
+      "sensitive": false
     },
     {
       "id": "top-tea",
@@ -683,7 +976,8 @@
       "source": "Statista, Annual per capita tea consumption worldwide as of 2016 (paywalled; methodology not public) via the archived Wikipedia list (10 Feb 2020 revision, 53 countries). Values are made-tea weight, lb converted to kg, not measured intake. FAOSTAT FBS \"Tea (including mate)\" is not used: its tea series mixes fresh-leaf production with made-tea trade, includes mate and has unit breaks.",
       "sourceUrl": "https://en.wikipedia.org/w/index.php?title=List_of_countries_by_tea_consumption_per_capita&oldid=940149156",
       "caveat": "Caveat: Statista 2016 made-tea consumption via Wikipedia. Only 53 countries; original methodology is not public. FAOSTAT Food Balance Sheets tea supply is not comparable: fresh-leaf production, made-tea trade, mate and unit breaks.",
-      "rankdTitle": "Tea Consumption"
+      "rankdTitle": "Tea Consumption",
+      "sensitive": false
     },
     {
       "id": "fao-coffee-supply-2023",
@@ -697,7 +991,8 @@
       "source": "FAOSTAT Food Balance Sheets, 2023: Coffee and products, food supply quantity (kg/capita/yr), in primary equivalent. FAO flag E (estimated). Food supply, not measured intake.",
       "sourceUrl": "https://www.fao.org/faostat/en/#data/FBS",
       "caveat": "FAOSTAT food supply, 2023, kg per person per year. Includes waste, stock changes and re-exports; FAO flag E (estimated). Not measured intake.",
-      "rankdTitle": "Coffee Consumption"
+      "rankdTitle": "Coffee Consumption",
+      "sensitive": false
     },
     {
       "id": "fao-garlic",
@@ -711,7 +1006,8 @@
       "source": "FAOSTAT (FAO): Crops and livestock production + Trade, garlic (item 406), and Population, 2023 (computed)",
       "sourceUrl": "https://www.fao.org/faostat/en/#data/QCL",
       "caveat": "Caveat: apparent consumption (production + imports − exports per person); it ignores stock changes and waste, so it approximates supply, not what people eat.",
-      "rankdTitle": "Garlic Consumption"
+      "rankdTitle": "Garlic Consumption",
+      "sensitive": false
     },
     {
       "id": "fao-beef-2023",
@@ -725,7 +1021,8 @@
       "source": "Food and Agriculture Organization of the United Nations (2025), processed by Our World in Data. Food Balances, 2023. Kilograms per person per year at the end of the supply chain. It does not count consumer waste, so the amount eaten can be lower.",
       "sourceUrl": "https://ourworldindata.org/grapher/per-capita-meat-type",
       "caveat": "FAO food supply, 2023, via Our World in Data. Not what reaches the plate.",
-      "rankdTitle": "Beef Supply"
+      "rankdTitle": "Beef Supply",
+      "sensitive": false
     },
     {
       "id": "fao-poultry-2023",
@@ -739,7 +1036,8 @@
       "source": "Food and Agriculture Organization of the United Nations (2025), processed by Our World in Data. Food Balances, 2023. Kilograms per person per year at the end of the supply chain. It does not count consumer waste, so the amount eaten can be lower.",
       "sourceUrl": "https://ourworldindata.org/grapher/per-capita-meat-type",
       "caveat": "FAO food supply, 2023, via Our World in Data. Not what reaches the plate.",
-      "rankdTitle": "Poultry Supply"
+      "rankdTitle": "Poultry Supply",
+      "sensitive": false
     },
     {
       "id": "fao-fish-supply-2023",
@@ -753,7 +1051,8 @@
       "source": "Food and Agriculture Organization of the United Nations (2025), processed by Our World in Data. Food Balances, 2023. Kilograms per person per year at the end of the supply chain, not what reaches the plate.",
       "sourceUrl": "https://ourworldindata.org/grapher/per-capita-meat-type",
       "caveat": "Food supply, not a weighed plate.",
-      "rankdTitle": "Fish and seafood supply"
+      "rankdTitle": "Fish and seafood supply",
+      "sensitive": false
     },
     {
       "id": "fao-pork-supply-2023",
@@ -767,7 +1066,8 @@
       "source": "Food and Agriculture Organization of the United Nations (2025), processed by Our World in Data. Food Balances, 2023. Kilograms per person per year at the end of the supply chain, not what reaches the plate.",
       "sourceUrl": "https://ourworldindata.org/grapher/per-capita-meat-type",
       "caveat": "Food supply, not a weighed plate.",
-      "rankdTitle": "Pig meat supply"
+      "rankdTitle": "Pig meat supply",
+      "sensitive": false
     },
     {
       "id": "fao-sheep-supply-2023",
@@ -781,7 +1081,8 @@
       "source": "Food and Agriculture Organization of the United Nations (2025), processed by Our World in Data. Food Balances, 2023. Kilograms per person per year at the end of the supply chain, not what reaches the plate.",
       "sourceUrl": "https://ourworldindata.org/grapher/per-capita-meat-type",
       "caveat": "Food supply, not a weighed plate.",
-      "rankdTitle": "Sheep and goat supply"
+      "rankdTitle": "Sheep and goat supply",
+      "sensitive": false
     },
     {
       "id": "cows-per-person",
@@ -795,7 +1096,8 @@
       "source": "FAO livestock counts (cattle stocks, 2023) via Our World in Data; population from UN World Population Prospects via Our World in Data (2023).",
       "sourceUrl": "https://ourworldindata.org/grapher/cattle-livestock-count-heads",
       "caveat": "FAO cattle stocks for 2023 divided by 2023 population. Cattle includes dairy and beef herds; it is not cattle slaughtered or meat eaten. Entities without both values are excluded.",
-      "rankdTitle": "Cows per Person"
+      "rankdTitle": "Cows per Person",
+      "sensitive": false
     },
     {
       "id": "mcdonalds-per-million-2024",
@@ -809,7 +1111,8 @@
       "source": "Visual Capitalist (Gabriel Cohen), McDonald’s Restaurant Count by Market 2024",
       "sourceUrl": "https://www.visualcapitalist.com/mapped-how-many-mcdonalds-each-country-has-per-person/",
       "caveat": "Locations per 1 million people from McDonald’s Restaurant Count by Market 2024, mapped by Visual Capitalist on Feb 22, 2026. Some totals include nearby territories (the U.S. figure includes Guam, Saipan, and Cuba). Hong Kong and Macau are listed separately. Dependent islands such as St. Maarten are omitted, as is Pakistan. Where two markets tied, the less populous one is left out so every value is unique.",
-      "rankdTitle": "McDonald’s per Million"
+      "rankdTitle": "McDonald’s per Million",
+      "sensitive": false
     },
     {
       "id": "wiki-kfc-outlets",
@@ -823,7 +1126,8 @@
       "source": "Wikipedia, List of countries with KFC franchises; outlets per million people using 2024 population (SP.POP.TOTL, data.worldbank.org; UN WPP 2024 where that series has no figure)",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_KFC_franchises",
       "caveat": "KFC outlets per 1 million people, rounded to 1 decimal. Outlet counts are as published on the Wikipedia list (early 2026). Some country counts are older, including China (12,600 as of September 2025). Where a row's outlets column and its notes disagree, the outlets column is used. Closed markets are omitted. Populations are World Bank SP.POP.TOTL for 2024. Taiwan, Jersey, Guadeloupe, Martinique, French Guiana and Reunion use the UN World Population Prospects 2024 medium projection, because the World Bank series does not publish them.",
-      "rankdTitle": "KFC per Million"
+      "rankdTitle": "KFC per Million",
+      "sensitive": false
     },
     {
       "id": "wb-life-expectancy",
@@ -837,7 +1141,8 @@
       "source": "World Bank (UN Population Division): Life expectancy at birth (SP.DYN.LE00.IN)",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN",
       "caveat": "",
-      "rankdTitle": "Life Expectancy"
+      "rankdTitle": "Life Expectancy",
+      "sensitive": false
     },
     {
       "id": "wb-fertility",
@@ -851,7 +1156,8 @@
       "source": "World Bank (UN Population Division): Fertility rate, total (SP.DYN.TFRT.IN)",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN",
       "caveat": "",
-      "rankdTitle": "Fertility Rate"
+      "rankdTitle": "Fertility Rate",
+      "sensitive": false
     },
     {
       "id": "wb-teen-births",
@@ -865,7 +1171,8 @@
       "source": "World Bank (UN Population Division): Adolescent fertility rate (SP.ADO.TFRT)",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.ADO.TFRT",
       "caveat": "",
-      "rankdTitle": "Teen Birth Rate"
+      "rankdTitle": "Teen Birth Rate",
+      "sensitive": false
     },
     {
       "id": "owid-obesity",
@@ -879,7 +1186,8 @@
       "source": "Our World in Data / WHO (NCD-RisC): Share of adults who are obese",
       "sourceUrl": "https://ourworldindata.org/grapher/share-of-adults-defined-as-obese",
       "caveat": "",
-      "rankdTitle": "Adult Obesity Rate"
+      "rankdTitle": "Adult Obesity Rate",
+      "sensitive": false
     },
     {
       "id": "wb-birth-rate",
@@ -893,7 +1201,8 @@
       "source": "World Bank (UN Population Division): Birth rate, crude (SP.DYN.CBRT.IN)",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.DYN.CBRT.IN",
       "caveat": "",
-      "rankdTitle": "Birth Rate"
+      "rankdTitle": "Birth Rate",
+      "sensitive": false
     },
     {
       "id": "un-wpp-median-age-2023",
@@ -907,7 +1216,8 @@
       "source": "UN World Population Prospects 2024",
       "sourceUrl": "https://population.un.org/wpp/",
       "caveat": "",
-      "rankdTitle": "C in the Middle"
+      "rankdTitle": "C in the Middle",
+      "sensitive": false
     },
     {
       "id": "wb-aged-65",
@@ -921,7 +1231,8 @@
       "source": "World Bank (UN Population Division): Population ages 65 and above (SP.POP.65UP.TO.ZS)",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS",
       "caveat": "",
-      "rankdTitle": "Population Aged 65+"
+      "rankdTitle": "Population Aged 65+",
+      "sensitive": false
     },
     {
       "id": "wb-life-gap",
@@ -935,7 +1246,8 @@
       "source": "World Bank (UN Population Division): Life expectancy at birth, female and male (SP.DYN.LE00.FE.IN / .MA.IN)",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.DYN.LE00.FE.IN",
       "caveat": "Caveat: computed from the World Bank's 2024 estimates (female minus male).",
-      "rankdTitle": "Life Expectancy Gap (Women − Men)"
+      "rankdTitle": "Life Expectancy Gap (Women − Men)",
+      "sensitive": false
     },
     {
       "id": "who-road-deaths",
@@ -949,7 +1261,8 @@
       "source": "World Bank / WHO: Mortality caused by road traffic injury (SH.STA.TRAF.P5)",
       "sourceUrl": "https://data.worldbank.org/indicator/SH.STA.TRAF.P5",
       "caveat": "Caveat: WHO modelled estimates, 2019 (latest).",
-      "rankdTitle": "Road Death Rate"
+      "rankdTitle": "Road Death Rate",
+      "sensitive": false
     },
     {
       "id": "wb-tobacco",
@@ -963,7 +1276,8 @@
       "source": "World Bank / WHO: Prevalence of current tobacco use (SH.PRV.SMOK)",
       "sourceUrl": "https://data.worldbank.org/indicator/SH.PRV.SMOK",
       "caveat": "Caveat: WHO age-standardised estimates, 2024.",
-      "rankdTitle": "Tobacco Use"
+      "rankdTitle": "Tobacco Use",
+      "sensitive": false
     },
     {
       "id": "height-boys-19",
@@ -977,7 +1291,8 @@
       "source": "NCD Risk Factor Collaboration (NCD-RisC), Lancet 2020;396:1511-24",
       "sourceUrl": "https://www.ncdrisc.org/data-downloads-height.html",
       "caveat": "",
-      "rankdTitle": "Tall Guys"
+      "rankdTitle": "Tall Guys",
+      "sensitive": false
     },
     {
       "id": "wb-gdp-pcap-2024",
@@ -991,7 +1306,8 @@
       "source": "World Bank, GDP per capita, current US$ (NY.GDP.PCAP.CD). Latest country year, mostly 2024.",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
       "caveat": "",
-      "rankdTitle": "On Paper"
+      "rankdTitle": "On Paper",
+      "sensitive": false
     },
     {
       "id": "gdp-growth-2020",
@@ -1005,7 +1321,8 @@
       "source": "World Bank national accounts, GDP at constant 2015 prices (NY.GDP.MKTP.KD), 2020 to 2024.",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD",
       "caveat": "Cumulative real GDP growth in constant 2015 US$, not per person or PPP. 2020 was a COVID trough, so rebounds look large. 2024 is the latest year for most countries; a few use 2023. Guyana's oil startup distorts the top, and Ireland's multinational accounting distorts its own figure.",
-      "rankdTitle": "Post-COVID Sprint"
+      "rankdTitle": "Post-COVID Sprint",
+      "sensitive": false
     },
     {
       "id": "undp-hdi-2025",
@@ -1019,7 +1336,8 @@
       "source": "UNDP Human Development Report 2025",
       "sourceUrl": "https://hdr.undp.org/content/human-development-report-2025",
       "caveat": "",
-      "rankdTitle": "S-Tier Living"
+      "rankdTitle": "S-Tier Living",
+      "sensitive": false
     },
     {
       "id": "wb-gini-latest",
@@ -1033,7 +1351,8 @@
       "source": "World Bank, Gini index (SI.POV.GINI), latest survey from 2018 to 2024. This is a household survey, not a wealth Gini. Some countries measure income and some measure consumption, so ranks are not one scale.",
       "sourceUrl": "https://data.worldbank.org/indicator/SI.POV.GINI",
       "caveat": "",
-      "rankdTitle": "Survey Gini"
+      "rankdTitle": "Survey Gini",
+      "sensitive": false
     },
     {
       "id": "owid-work-hours",
@@ -1047,7 +1366,8 @@
       "source": "Our World in Data (Penn World Table / ILO): annual working hours per worker, divided by 52",
       "sourceUrl": "https://ourworldindata.org/grapher/annual-working-hours-per-worker",
       "caveat": "Annual hours divided by 52, rounded to 1 decimal. Latest available year is 2023, except Venezuela (2014).",
-      "rankdTitle": "Hours Worked per Week"
+      "rankdTitle": "Hours Worked per Week",
+      "sensitive": false
     },
     {
       "id": "wb-youth-unemp-2024",
@@ -1061,7 +1381,8 @@
       "source": "World Bank, ILO estimate, unemployment of people aged 15–24 (SL.UEM.1524.ZS), 2024 for almost every country.",
       "sourceUrl": "https://data.worldbank.org/indicator/SL.UEM.1524.ZS",
       "caveat": "",
-      "rankdTitle": "Long Queue"
+      "rankdTitle": "Long Queue",
+      "sensitive": false
     },
     {
       "id": "wb-military",
@@ -1075,7 +1396,8 @@
       "source": "World Bank / SIPRI: Military expenditure (% of GDP) (MS.MIL.XPND.GD.ZS)",
       "sourceUrl": "https://data.worldbank.org/indicator/MS.MIL.XPND.GD.ZS",
       "caveat": "Caveat: SIPRI estimates; share of GDP, not dollars.",
-      "rankdTitle": "Military Spending (% of GDP)"
+      "rankdTitle": "Military Spending (% of GDP)",
+      "sensitive": false
     },
     {
       "id": "wb-internet",
@@ -1089,7 +1411,8 @@
       "source": "World Bank / ITU: Individuals using the Internet (IT.NET.USER.ZS)",
       "sourceUrl": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
       "caveat": "Caveat: ITU estimates of people who used the internet in the last 3 months.",
-      "rankdTitle": "Internet Users"
+      "rankdTitle": "Internet Users",
+      "sensitive": false
     },
     {
       "id": "wb-urban",
@@ -1103,7 +1426,8 @@
       "source": "World Bank (UN World Urbanization Prospects): Urban population (SP.URB.TOTL.IN.ZS)",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
       "caveat": "Caveat: each country uses its own definition of 'urban'.",
-      "rankdTitle": "Urban Population"
+      "rankdTitle": "Urban Population",
+      "sensitive": false
     },
     {
       "id": "wb-women-parliament",
@@ -1117,7 +1441,8 @@
       "source": "World Bank / IPU: Proportion of seats held by women in national parliaments (SG.GEN.PARL.ZS)",
       "sourceUrl": "https://data.worldbank.org/indicator/SG.GEN.PARL.ZS",
       "caveat": "",
-      "rankdTitle": "Women in Parliament"
+      "rankdTitle": "Women in Parliament",
+      "sensitive": false
     },
     {
       "id": "wb-women-work",
@@ -1131,7 +1456,8 @@
       "source": "World Bank / ILO: Labor force participation rate, female (SL.TLF.CACT.FE.ZS)",
       "sourceUrl": "https://data.worldbank.org/indicator/SL.TLF.CACT.FE.ZS",
       "caveat": "Caveat: ILO modelled estimates, which count informal and farm work.",
-      "rankdTitle": "Women in the Workforce"
+      "rankdTitle": "Women in the Workforce",
+      "sensitive": false
     },
     {
       "id": "wb-tertiary-women-2024",
@@ -1145,7 +1471,8 @@
       "source": "World Bank, school enrollment, university education (tertiary), gender parity index (SE.ENR.TERT.FM.ZS). Stored as women per 100 men, the index times 100, rounded. Gross enrollment, so one person can be counted more than once. Years differ.",
       "sourceUrl": "https://data.worldbank.org/indicator/SE.ENR.TERT.FM.ZS",
       "caveat": "",
-      "rankdTitle": "Women Enrolled"
+      "rankdTitle": "Women Enrolled",
+      "sensitive": false
     },
     {
       "id": "stem-women",
@@ -1159,7 +1486,8 @@
       "source": "UNESCO Institute for Statistics via World Bank, World Development Indicators",
       "sourceUrl": "https://data.worldbank.org/indicator/SE.TER.GRAD.FE.SI.ZS",
       "caveat": "Each country uses its latest World Bank figure between 2018 and 2024. The 129-country rank compares those latest values, not one survey year.",
-      "rankdTitle": "Lab Coats"
+      "rankdTitle": "Lab Coats",
+      "sensitive": false
     },
     {
       "id": "education-spending-gdp-2023",
@@ -1173,7 +1501,8 @@
       "source": "World Bank, government expenditure on education, total (% of GDP) (SE.XPD.TOTL.GD.ZS), compiled from UNESCO Institute for Statistics, 2023.",
       "sourceUrl": "https://data.worldbank.org/indicator/SE.XPD.TOTL.GD.ZS",
       "caveat": "Government expenditure on education as a share of GDP, 2023. This is not spending per pupil, and the ratio can rise in a recession even if spending is flat.",
-      "rankdTitle": "School Share, Iceland to Singapore"
+      "rankdTitle": "School Share, Iceland to Singapore",
+      "sensitive": false
     },
     {
       "id": "forbes-billionaires-2026",
@@ -1187,7 +1516,8 @@
       "source": "Forbes, The Countries With The Most Billionaires, 11 March 2026.",
       "sourceUrl": "https://www.forbes.com/sites/samellefson/2026/03/11/the-countries-with-the-most-billionaires/",
       "caveat": "Forbes estimates, net worth as of 1 March 2026. Mainland China excludes Hong Kong (71).",
-      "rankdTitle": "The Rich List"
+      "rankdTitle": "The Rich List",
+      "sensitive": false
     },
     {
       "id": "wid-wealth-top1",
@@ -1201,7 +1531,8 @@
       "source": "World Inequality Database (WID.world) via Our World in Data",
       "sourceUrl": "https://ourworldindata.org/grapher/wealth-share-richest?quantile=richest_1pct",
       "caveat": "WID equal-split adults, net personal wealth, 2024. That paper runs through 2016, so it explains the pattern rather than this year's figure. Some country-years are modeled.",
-      "rankdTitle": "The top 1% own everything"
+      "rankdTitle": "The top 1% own everything",
+      "sensitive": false
     },
     {
       "id": "wid-wealth-bottom50",
@@ -1215,7 +1546,8 @@
       "source": "World Inequality Database (WID.world), World Inequality Report 2026",
       "sourceUrl": "https://wid.world/data/",
       "caveat": "WID equal-split adults, net personal wealth, 2024. Assets minus debts; public pension entitlements are not counted. Some country-years are modeled.",
-      "rankdTitle": "The bottom half's slice"
+      "rankdTitle": "The bottom half's slice",
+      "sensitive": false
     },
     {
       "id": "eiu-democracy-2024",
@@ -1229,7 +1561,8 @@
       "source": "EIU Democracy Index 2024",
       "sourceUrl": "https://image.b.economist.com/lib/fe8d13727c61047f7c/m/1/609fbc8d-4724-440d-b827-2c7b7300353d.pdf",
       "caveat": "",
-      "rankdTitle": "The Democracy Index"
+      "rankdTitle": "The Democracy Index",
+      "sensitive": false
     },
     {
       "id": "owid-happiness",
@@ -1243,7 +1576,8 @@
       "source": "Our World in Data / World Happiness Report (Gallup): Self-reported life satisfaction",
       "sourceUrl": "https://ourworldindata.org/grapher/happiness-cantril-ladder",
       "caveat": "Caveat: Gallup survey averages over three years.",
-      "rankdTitle": "Life Satisfaction"
+      "rankdTitle": "Life Satisfaction",
+      "sensitive": false
     },
     {
       "id": "gallup-safe-night",
@@ -1257,7 +1591,8 @@
       "source": "Gallup Global Safety Report / World Poll, 2024",
       "sourceUrl": "https://www.gallup.com/analytics/693542/what-is-global-safety.aspx",
       "caveat": "Caveat: % Yes to “Do you feel safe walking alone at night in the city or area where you live?” Gallup World Poll 2024 (adults 15+), from the regional tables on Gallup’s What Is Global Safety page plus the US (71%) and Canada (75%) figures on that page. Margins of error are about ±3.3 to ±5.4 points, so close countries can be statistically tied. Northern Cyprus (77% on the Middle East and North Africa table) is left out because it is not in the country list. This is every other place with a 2024 figure on that page, not necessarily all 144 surveyed.",
-      "rankdTitle": "Safe at Night"
+      "rankdTitle": "Safe at Night",
+      "sensitive": false
     },
     {
       "id": "loneliness-gallup",
@@ -1271,7 +1606,8 @@
       "source": "Gallup World Poll 2023, via Gallup News, “Over 1 in 5 People Worldwide Feel Lonely a Lot”.",
       "sourceUrl": "https://news.gallup.com/poll/646718/people-worldwide-feel-lonely-lot.aspx",
       "caveat": "Gallup World Poll 2023, about 1,000 adults per country, one question: did you experience loneliness during a lot of the day yesterday? Self-reported and translated, so cultural norms and question wording affect answers. Not the same as living alone.",
-      "rankdTitle": "Lonely Planet"
+      "rankdTitle": "Lonely Planet",
+      "sensitive": false
     },
     {
       "id": "one-person-households",
@@ -1285,7 +1621,8 @@
       "source": "UN, national statistical agencies, OECD and Deutschland in Daten (2021), via Our World in Data. Latest available year per country.",
       "sourceUrl": "https://ourworldindata.org/grapher/one-person-households",
       "caveat": "Latest available census or survey year per country, mostly 2018; the range is 1994–2018. A one-person household is one person living alone in a housing unit, not the same as feeling lonely. Definitions and survey years differ, so read the order as a rough ranking.",
-      "rankdTitle": "Living Solo"
+      "rankdTitle": "Living Solo",
+      "sensitive": false
     },
     {
       "id": "wb-marriage-age-gap",
@@ -1299,7 +1636,8 @@
       "source": "World Bank Gender Data Portal / United Nations World Marriage Data 2019: mean age at first marriage by sex (SP.DYN.SMAM.FE and SP.DYN.SMAM.MA), latest year with both figures",
       "sourceUrl": "https://genderdata.worldbank.org/en/indicator/sp-dyn-smam",
       "caveat": "Men minus women, mean age at first marriage, latest year with both figures. Years differ by country; some countries report median ages or include all marriages.",
-      "rankdTitle": "Marriage Age Gap (Men − Women)"
+      "rankdTitle": "Marriage Age Gap (Men − Women)",
+      "sensitive": false
     },
     {
       "id": "henley-passport-2026-04-13",
@@ -1313,7 +1651,8 @@
       "source": "Henley Passport Index, 13 April 2026 (IATA Timatic)",
       "sourceUrl": "https://cdn.henleyglobal.com/storage/app/media/HPI/Henley%20Passport%20Index%202026%20April%20Global%20Ranking.pdf",
       "caveat": "",
-      "rankdTitle": "Open Doors"
+      "rankdTitle": "Open Doors",
+      "sensitive": false
     },
     {
       "id": "english-speakers",
@@ -1327,7 +1666,8 @@
       "source": "Wikipedia, List of countries by English-speaking population, total English speakers column",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_by_English-speaking_population",
       "caveat": "Total English speakers as published. Years and definitions differ by country. Fiji has no total in the table and is left out. People who say they speak English were not tested.",
-      "rankdTitle": "Not Just the UK"
+      "rankdTitle": "Not Just the UK",
+      "sensitive": false
     },
     {
       "id": "ef-epi-country",
@@ -1341,7 +1681,8 @@
       "source": "Wikipedia: EF English Proficiency Index (EF EPI 2025)",
       "sourceUrl": "https://en.wikipedia.org/wiki/EF_English_Proficiency_Index",
       "caveat": "Caveat: EF EPI 2025 (tests in 2024); self-selected online test takers, not a population sample.",
-      "rankdTitle": "English Proficiency"
+      "rankdTitle": "English Proficiency",
+      "sensitive": false
     },
     {
       "id": "statcounter-ios-share-2026",
@@ -1355,7 +1696,8 @@
       "source": "StatCounter Global Stats: Mobile Operating System Market Share, November 2026",
       "sourceUrl": "https://gs.statcounter.com/os-market-share/mobile/worldwide",
       "caveat": "Share of mobile page views, not people or installed phones. November 2026; StatCounter revises recent months.",
-      "rankdTitle": "iPhone Share of Mobile Web Traffic"
+      "rankdTitle": "iPhone Share of Mobile Web Traffic",
+      "sensitive": false
     },
     {
       "id": "wpb-prison",
@@ -1369,7 +1711,8 @@
       "source": "Our World in Data / World Prison Brief: Prison population rate",
       "sourceUrl": "https://ourworldindata.org/grapher/prison-population-rate",
       "caveat": "Caveat: World Prison Brief counts people held in prisons and jails (pre-trial included); latest year per country, so years differ.",
-      "rankdTitle": "Incarceration Rate"
+      "rankdTitle": "Incarceration Rate",
+      "sensitive": false
     },
     {
       "id": "space-first",
@@ -1383,7 +1726,8 @@
       "source": "Wikipedia: Timeline of space travel by nationality",
       "sourceUrl": "https://en.wikipedia.org/wiki/Timeline_of_space_travel_by_nationality",
       "caveat": "nationality at launch. Only China flew its own rocket.",
-      "rankdTitle": "Space Race"
+      "rankdTitle": "Space Race",
+      "sensitive": false
     },
     {
       "id": "co2-territorial",
@@ -1397,7 +1741,8 @@
       "source": "Global Carbon Budget (Global Carbon Project) via Our World in Data",
       "sourceUrl": "https://ourworldindata.org/grapher/co-emissions-per-capita",
       "caveat": "territorial fossil CO2, not imports.",
-      "rankdTitle": "Smokestacks"
+      "rankdTitle": "Smokestacks",
+      "sensitive": false
     },
     {
       "id": "renewables",
@@ -1411,7 +1756,8 @@
       "source": "World Bank (IEA, IRENA, UN Statistics Division, WHO, World Bank: SDG 7.2 tracking)",
       "sourceUrl": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS",
       "caveat": "share of final energy, 2021.",
-      "rankdTitle": "Green Machines"
+      "rankdTitle": "Green Machines",
+      "sensitive": false
     },
     {
       "id": "wb-forest",
@@ -1425,7 +1771,8 @@
       "source": "World Bank / FAO: Forest area (% of land area) (AG.LND.FRST.ZS)",
       "sourceUrl": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS",
       "caveat": "",
-      "rankdTitle": "Forest Cover"
+      "rankdTitle": "Forest Cover",
+      "sensitive": false
     },
     {
       "id": "cia-coastline",
@@ -1439,7 +1786,8 @@
       "source": "CIA World Factbook, final public edition, 22 January 2026, Geography: Coastline. Public domain.",
       "sourceUrl": "https://www.cia.gov/the-world-factbook/field/coastline/",
       "caveat": "Factbook coastline lengths. Countries measure coastlines differently, and the figures include islands and overseas territory as the Factbook reports them. Greenland and Antarctica are excluded.",
-      "rankdTitle": "Longest Coastline"
+      "rankdTitle": "Longest Coastline",
+      "sensitive": false
     },
     {
       "id": "cia-mean-elevation",
@@ -1453,7 +1801,8 @@
       "source": "CIA World Factbook mean elevation, 2026 compilation",
       "sourceUrl": "https://www.cia.gov/the-world-factbook/field/elevation/",
       "caveat": "",
-      "rankdTitle": "High Ground"
+      "rankdTitle": "High Ground",
+      "sensitive": false
     },
     {
       "id": "oil-proved-reserves",
@@ -1467,7 +1816,8 @@
       "source": "U.S. Energy Information Administration, International Energy Data (archival), via Our World in Data. Proved reserves at the end of 2021, converted from cubic metres at 1 barrel = 0.158987 m3.",
       "sourceUrl": "https://ourworldindata.org/grapher/oil-proved-reserves",
       "caveat": "EIA proved reserves at end-2021, converted from cubic metres. Countries that round to zero are omitted. Reserves are not production; Venezuela's extra-heavy crude is expensive to extract.",
-      "rankdTitle": "Oil Reserves"
+      "rankdTitle": "Oil Reserves",
+      "sensitive": false
     },
     {
       "id": "gvp-holocene-volcanoes",
@@ -1481,7 +1831,8 @@
       "source": "Smithsonian Institution Global Volcanism Program, Volcanoes of the World database, Holocene volcanoes. Accessed November 2026.",
       "sourceUrl": "https://volcano.si.edu/volcanolist_countries.cfm",
       "caveat": "Counts of volcanoes with at least one eruption in the Holocene (about the last 11,700 years). Cross-border and disputed volcanoes are counted for each claimant, matching GVP's country table. Antarctica is excluded.",
-      "rankdTitle": "Holocene Volcanoes"
+      "rankdTitle": "Holocene Volcanoes",
+      "sensitive": false
     },
     {
       "id": "wpr-elephants",
@@ -1495,7 +1846,8 @@
       "source": "World Population Review, elephant population by country. African and Asian counts are added.",
       "sourceUrl": "https://worldpopulationreview.com/country-rankings/elephant-population-by-country",
       "caveat": "",
-      "rankdTitle": "Heavy Herds"
+      "rankdTitle": "Heavy Herds",
+      "sensitive": false
     },
     {
       "id": "ember-nuclear-share",
@@ -1509,7 +1861,8 @@
       "source": "Ember (2026), share of electricity generated by nuclear, via Our World in Data. Latest available year, 2023-2025.",
       "sourceUrl": "https://ourworldindata.org/grapher/share-electricity-nuclear",
       "caveat": "Share of electricity generation, latest year (2025 for most countries, 2024 for the UAE). Countries without a 2023-2025 figure are excluded, so older peaks such as Lithuania's 2009 are not ranked.",
-      "rankdTitle": "Nuclear Share"
+      "rankdTitle": "Nuclear Share",
+      "sensitive": false
     },
     {
       "id": "wiki-time-zones",
@@ -1523,7 +1876,8 @@
       "source": "Wikipedia, List of time zones by country. The number is the table's own count of standard UTC offsets. Dependent territories are included, Antarctic claims are not, and daylight saving is not an extra zone. Unofficial offsets count only when the table lists them, so Australia includes UTC+08:45 and China does not include Xinjiang Time. France is 12, not 13.",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_time_zones_by_country",
       "caveat": "Dependent territories are counted inside the sovereign country and are not separate rows. Antarctic claims are excluded. Kosovo is not on the Wikipedia table. Hong Kong, Macao, and Taiwan each have their own row of 1. Vatican City is 1 on Wikipedia and is not in the practice country list.",
-      "rankdTitle": "Many Clocks"
+      "rankdTitle": "Many Clocks",
+      "sensitive": false
     },
     {
       "id": "top1-pop-density",
@@ -1537,7 +1891,8 @@
       "source": "World Bank: Population density (EN.POP.DNST) and Population, total (SP.POP.TOTL)",
       "sourceUrl": "https://data.worldbank.org/indicator/EN.POP.DNST",
       "caveat": "World Bank population density (people per sq. km of land area), 2024, with the 1 million cutoff from population totals the same year. Nicaragua's latest density year here is 2023.",
-      "rankdTitle": "Packed In"
+      "rankdTitle": "Packed In",
+      "sensitive": false
     },
     {
       "id": "number-world-highest",
@@ -1551,7 +1906,368 @@
       "source": "CIA World Factbook, final public edition, 22 January 2026, Geography: Elevation, highest point. Public domain. Peak names and metres are the Factbook's own text.",
       "sourceUrl": "https://www.cia.gov/the-world-factbook/field/elevation/",
       "caveat": "CIA World Factbook highest point, metres above sea level. Antarctica is not included.",
-      "rankdTitle": "Highest Point"
+      "rankdTitle": "Highest Point",
+      "sensitive": false
+    },
+    {
+      "id": "autism",
+      "domain": "country",
+      "title": "Estimated autism rate",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Estimated autism cases per 100 people",
+      "unit": "per 100",
+      "year": "2023",
+      "source": "IHME Global Burden of Disease 2023 via Our World in Data",
+      "sourceUrl": "https://ourworldindata.org/grapher/share-with-neurodevelopmental-disorders-by-type",
+      "caveat": "IHME model built on surveys from relatively few countries.",
+      "rankdTitle": "Autism Rates",
+      "sensitive": true
+    },
+    {
+      "id": "equaldex-legal",
+      "domain": "country",
+      "title": "LGBT legal rights",
+      "category": "Society",
+      "direction": "high",
+      "stat": "Equaldex Legal Index (0–100; higher = better legal rights for LGBT people)",
+      "unit": "%",
+      "year": "Equaldex live (scraped 2026-10-23)",
+      "source": "Equaldex Equality Index",
+      "sourceUrl": "https://www.equaldex.com/equality-index",
+      "caveat": "Caveat: Equaldex composite indexes (Legal / Public Opinion); scores update as Equaldex adds data and laws change.",
+      "rankdTitle": "LGBT Legal Index",
+      "sensitive": true
+    },
+    {
+      "id": "equaldex-opinion",
+      "domain": "country",
+      "title": "Positive opinion of LGBT people",
+      "category": "Society",
+      "direction": "high",
+      "stat": "Positive opinion of LGBT people, Equaldex index (0–100; higher = more positive)",
+      "unit": "%",
+      "year": "Equaldex live (scraped 2026-10-23)",
+      "source": "Equaldex Equality Index",
+      "sourceUrl": "https://www.equaldex.com/equality-index",
+      "caveat": "Caveat: Equaldex Public Opinion Index; scores measure positive opinion of LGBT people, not the share who are LGBT, and update as Equaldex adds data and laws change.",
+      "rankdTitle": "Positive Opinion of LGBT People",
+      "sensitive": true
+    },
+    {
+      "id": "h2-gambling-losses-2022",
+      "domain": "country",
+      "title": "Gambling losses",
+      "category": "Society",
+      "direction": "high",
+      "stat": "Annual gambling losses per adult",
+      "unit": "US$ per adult",
+      "year": "2022",
+      "source": "H2 Gambling Capital 2022, converted to US dollars at the 2022 average rate (A$1 = US$0.695), as printed by the Grattan Institute's A better bet and The Conversation's top-ten chart.",
+      "sourceUrl": "https://grattan.edu.au/report/a-better-bet-how-australia-should-prevent-gambling-harm/",
+      "caveat": "Top ten only. H2's full country table is not public. Original figures in Australian dollars, converted at the 2022 average A$1 = US$0.695; per adult.",
+      "rankdTitle": "Bad Bets",
+      "sensitive": true
+    },
+    {
+      "id": "holocaust-jewish-losses",
+      "domain": "country",
+      "title": "Jewish population decline",
+      "category": "History",
+      "direction": "high",
+      "stat": "Decline in Jewish population, pre-war to 2020",
+      "unit": "% decline",
+      "year": "1937–2020",
+      "source": "USHMM Holocaust Encyclopedia, 'Jewish Losses during the Holocaust: By Country' (pre-war populations); Wikipedia, 'Jewish population by country' (2020 core populations, Sergio DellaPergola).",
+      "sourceUrl": "https://encyclopedia.ushmm.org/content/en/article/jewish-losses-during-the-holocaust-by-country",
+      "caveat": "Pre-war figures are 1937–1941 estimates (USHMM), and current figures are 2020 core Jewish populations (DellaPergola, via Wikipedia). The decline includes Holocaust deaths, post-war emigration and later assimilation, so it is not a direct count of Holocaust victims. Border changes make comparisons approximate.",
+      "rankdTitle": "Jewish Population Decline",
+      "sensitive": true
+    },
+    {
+      "id": "ihme-drug-deaths",
+      "domain": "country",
+      "title": "Drug-use deaths",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Deaths from drug use disorders per 100,000 people (IHME Global Burden of Disease), 2021",
+      "unit": "per 100k",
+      "year": "2021",
+      "source": "Our World in Data / IHME GBD: Death rate from drug use disorders",
+      "sourceUrl": "https://ourworldindata.org/grapher/death-rate-from-drug-use-disorders",
+      "caveat": "Caveat: IHME modelled estimates; counts deaths from drug use disorders (mostly overdoses), not drug-related violence.",
+      "rankdTitle": "Drug-death rate",
+      "sensitive": true
+    },
+    {
+      "id": "ipsos-bisexual",
+      "domain": "country",
+      "title": "Bisexual identification",
+      "category": "Society",
+      "direction": "high",
+      "stat": "Share of adults who identify as bisexual (Ipsos online survey of 27 countries, 2021)",
+      "unit": "%",
+      "year": "2021",
+      "source": "Ipsos LGBT+ Pride 2021 Global Survey",
+      "sourceUrl": "https://www.ipsos.com/sites/default/files/ct/news/documents/2021-06/LGBT%20Pride%202021%20Global%20Survey%20Report%20-%20Rev%203.pdf",
+      "caveat": "Caveat: online survey; in some countries the sample is more urban and educated than average.",
+      "rankdTitle": "Bisexual Identification",
+      "sensitive": true
+    },
+    {
+      "id": "ipsos-gender-2023",
+      "domain": "country",
+      "title": "Trans or non-binary identification",
+      "category": "Society",
+      "direction": "high",
+      "stat": "Ipsos, 30 countries, Feb–Mar 2023",
+      "unit": "% of adults",
+      "year": "2023",
+      "source": "Ipsos LGBT+ Pride 2023 Global Survey (30 countries; online adults, mostly 16-74, fieldwork 17 Feb–3 Mar 2023), gender identity by country: net of transgender, non-binary/gender non-conforming/gender-fluid, or other than male or female",
+      "sourceUrl": "https://www.ipsos.com/sites/default/files/ct/news/documents/2023-05/Ipsos%20LGBT+%20Pride%202023%20Global%20Survey%20Report%20-%20rev.pdf",
+      "caveat": "Ipsos online survey of adults, 2023. Thailand's sample is more urban and educated than the country. Across the 30 countries, 6% of Gen Z identify this way versus 1% of Boomers. Thailand (5%) and Japan (3%) both rank above the United States (2%). Switzerland leads at 6%, and Argentina is tied for last at 1%. Note: Ipsos online survey of adults, 2023. Thailand's sample is more urban and educated than the country. Japan and the United States are general adult samples of about 1,000, and Ipsos puts the credibility interval at about 3.5 points, so a one-point gap is rough. Across the 30 countries, 6% of Gen Z identify this way versus 1% of Boomers.",
+      "rankdTitle": "Counted In",
+      "sensitive": true
+    },
+    {
+      "id": "irreligion-pew-2012",
+      "domain": "country",
+      "title": "No religious affiliation",
+      "category": "Society",
+      "direction": "high",
+      "stat": "Share with no religious affiliation, 2012",
+      "unit": "%",
+      "year": "2012",
+      "source": "Pew Research Center, 2012, via Wikipedia's List of countries by irreligion",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_by_irreligion",
+      "caveat": "Pew Research Center 2012 estimates of people with no religious affiliation (2010 data), via Wikipedia. Other columns use different polls and years; this dataset uses the Pew column for 97 countries, storing \"<0.1%\" as 0.1%. Unaffiliated is not the same as atheist.",
+      "rankdTitle": "Irreligion",
+      "sensitive": true
+    },
+    {
+      "id": "isaps-procedures-per-capita",
+      "domain": "country",
+      "title": "Aesthetic procedures",
+      "category": "Society",
+      "direction": "high",
+      "stat": "ISAPS aesthetic procedures per capita",
+      "unit": "per 1,000 per capita",
+      "year": "2023",
+      "source": "ISAPS Global Survey, procedures performed in 2023, total surgical and non-surgical procedures, divided by World Bank population for 2024. Countries are only those ISAPS published.",
+      "sourceUrl": "https://www.isaps.org/media/rxnfqibn/isaps-global-survey_2023.pdf",
+      "caveat": "ISAPS 2023 total procedures divided by 2024 population, per 1,000 people. South Korea is not in the published country table. The Insider Monkey ranking is not used.",
+      "rankdTitle": "New Faces",
+      "sensitive": true
+    },
+    {
+      "id": "maternal-mortality",
+      "domain": "country",
+      "title": "Maternal mortality",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Maternal mortality ratio (deaths per 100,000 live births), 2020",
+      "unit": "per 100k births",
+      "year": "",
+      "source": "Wikipedia: List of countries by maternal mortality ratio (WHO Global Health Observatory / UN MMEIG estimates via Our World in Data), 2020 column",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_by_maternal_mortality_ratio",
+      "caveat": "UN modelled estimates, 2020. Small countries swing year to year.",
+      "rankdTitle": "Maternal Mortality",
+      "sensitive": true
+    },
+    {
+      "id": "pew-israel-unfavorable",
+      "domain": "country",
+      "title": "Unfavorable view of Israel",
+      "category": "Politics",
+      "direction": "high",
+      "stat": "% of adults with an unfavorable view of Israel (Pew Research Center, spring 2026)",
+      "unit": "%",
+      "year": "",
+      "source": "Pew Research Center, Spring 2026 Global Attitudes Survey (short read, June 4 2026)",
+      "sourceUrl": "https://www.pewresearch.org/short-reads/2026/06/04/most-people-across-36-countries-have-negative-views-of-israel-and-little-confidence-in-netanyahu/",
+      "caveat": "spring 2026. Most interviews came after the US-Israel campaign in Iran began on 28 Feb.",
+      "rankdTitle": "Views of Israel",
+      "sensitive": true
+    },
+    {
+      "id": "radford-serial-killers",
+      "domain": "country",
+      "title": "Serial killers per capita",
+      "category": "Crime",
+      "direction": "high",
+      "stat": "Ratio of a country's share of the world's known serial killers to its share of world population (Radford/FGCU database)",
+      "unit": "ratio",
+      "year": "2016",
+      "source": "Aamodt, M.G. (2016). Serial Killer Statistics. Radford University/FGCU Serial Killer Database",
+      "sourceUrl": "https://maamodt.asp.radford.edu/serial%20killer%20information%20center/serial%20killer%20statistics.pdf",
+      "caveat": "Caveat: the database has a strong reporting bias. It mostly measures how well killers are caught and documented in English-language sources, not true prevalence.",
+      "rankdTitle": "Serial Killers per Capita",
+      "sensitive": true
+    },
+    {
+      "id": "stretched-length",
+      "domain": "country",
+      "title": "Measured stretched penis length",
+      "category": "Mature",
+      "direction": "high",
+      "stat": "Mean stretched penis length",
+      "unit": "cm, stretched length (measured)",
+      "year": "1991-2021",
+      "source": "Veale et al. 2015, BJU International, Table 1 / original studies, measured by clinicians",
+      "sourceUrl": "https://doi.org/10.1111/bju.13010",
+      "caveat": "One row per country from Veale et al. 2015, Table 1, using the largest or most comparable sample where a country had more than one study. Turkey is Süylemez et al. 2011 (13.98; Aslan 2011 is 13.7 and Sengezer 2002 is 8.98). Egypt is Shalaby et al. 2014 (13.84; Kamel 2009 is 12.9). The US is Wessells et al. 1996 (12.45; Savoie 2003, pre-radical prostatectomy, is 17.5). China (Chen XB et al. 2014) and Nigeria (Takure et al. 2021) are newer additions outside the review. Stretched length measured by clinicians, not self-reported.",
+      "rankdTitle": "Measured Up",
+      "sensitive": true
+    },
+    {
+      "id": "unodc-cannabis",
+      "domain": "country",
+      "title": "Cannabis use",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Annual prevalence of cannabis use",
+      "unit": "% of adults (15–64)",
+      "year": "2023-2024",
+      "source": "UNODC World Drug Report 2026, Statistical Annex, Table 1.2",
+      "sourceUrl": "https://www.unodc.org/unodc/en/data-and-analysis/world-drug-report-2026-annex.html",
+      "caveat": "latest survey per country, 2023 or 2024. Household surveys. Age bands differ. Canada is ages 15+, France is 18-64, and the US figure is UNODC's adjustment to 15-64.",
+      "rankdTitle": "High Society",
+      "sensitive": true
+    },
+    {
+      "id": "unodc-cocaine-destination",
+      "domain": "country",
+      "title": "Cocaine use",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Annual prevalence of cocaine use",
+      "unit": "% of adults (15–64)",
+      "year": "2016-2024",
+      "source": "UNODC World Drug Report 2026, Statistical Annex, Table 1.2",
+      "sourceUrl": "https://www.unodc.org/unodc/en/data-and-analysis/world-drug-report-2026-annex.html",
+      "caveat": "latest survey per country. Mexico is ages 12-65 (2016). Colombia is ages 12-65 and includes basuco. The US figure is UNODC's adjustment from a published 12+ rate to ages 15-64. Brazil is ages 14+ (2023).",
+      "rankdTitle": "Long Haul",
+      "sensitive": true
+    },
+    {
+      "id": "unodc-homicide",
+      "domain": "country",
+      "title": "Homicide rate",
+      "category": "Crime",
+      "direction": "high",
+      "stat": "Intentional homicides per 100,000 people (UNODC via World Bank)",
+      "unit": "per 100k",
+      "year": "2018–2019–2020–2021–2022–2023",
+      "source": "World Bank / UNODC: Intentional homicides (VC.IHR.PSRC.P5)",
+      "sourceUrl": "https://data.worldbank.org/indicator/VC.IHR.PSRC.P5",
+      "caveat": "Caveat: police-recorded homicides; latest year available per country (2018 or later), so years differ.",
+      "rankdTitle": "Homicide Rate",
+      "sensitive": true
+    },
+    {
+      "id": "unodc-homicide-female",
+      "domain": "country",
+      "title": "Women murdered",
+      "category": "Crime",
+      "direction": "high",
+      "stat": "Women murdered per 100,000",
+      "unit": "per 100k women",
+      "year": "2000–2023",
+      "source": "World Bank / UNODC: Intentional homicides, female (VC.IHR.PSRC.FE.P5)",
+      "sourceUrl": "https://data.worldbank.org/indicator/VC.IHR.PSRC.FE.P5",
+      "caveat": "Police-recorded data for 151 countries, latest available year 2000–2023; small countries can swing a lot from year to year.",
+      "rankdTitle": "Women Murdered",
+      "sensitive": true
+    },
+    {
+      "id": "wb-alcohol",
+      "domain": "country",
+      "title": "Alcohol consumption",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Total alcohol per capita (age 15+), litres of pure alcohol, 2020",
+      "unit": "L/yr/capita (15+)",
+      "year": "2020",
+      "source": "World Bank / WHO: Total alcohol consumption per capita (SH.ALC.PCAP.LI)",
+      "sourceUrl": "https://data.worldbank.org/indicator/SH.ALC.PCAP.LI",
+      "caveat": "",
+      "rankdTitle": "Alcohol Consumption",
+      "sensitive": true
+    },
+    {
+      "id": "wb-infant-mortality",
+      "domain": "country",
+      "title": "Infant mortality",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Infant deaths per 1,000 live births, 2024",
+      "unit": "per 1,000 births",
+      "year": "2024",
+      "source": "World Bank (UN IGME): Mortality rate, infant (SP.DYN.IMRT.IN)",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.DYN.IMRT.IN",
+      "caveat": "Caveat: UN Inter-agency Group (IGME) modelled estimates, 2024.",
+      "rankdTitle": "Infant mortality rate",
+      "sensitive": true
+    },
+    {
+      "id": "who-abortion-rate",
+      "domain": "country",
+      "title": "Abortion rate",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Abortion rate, 2019 estimate",
+      "unit": "per 1,000 women 15-49",
+      "year": "2019",
+      "source": "WHO Global Health Observatory, abortion rate estimate (SRH_ABORTION_RATE), from Bearak et al. 2022, BMJ Global Health. 2015-2019 annual average.",
+      "sourceUrl": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/SRH_ABORTION_RATE",
+      "caveat": "Model-based estimates for 2015-2019, annual average per 1,000 women aged 15-49. Uncertainty is wide, especially where abortion is restricted or under-reported. Not every country has an estimate.",
+      "rankdTitle": "Abortion Rates",
+      "sensitive": true
+    },
+    {
+      "id": "who-suicide",
+      "domain": "country",
+      "title": "Suicide rate",
+      "category": "Health",
+      "direction": "high",
+      "stat": "Age-standardized suicide rate, both sexes",
+      "unit": "per 100k",
+      "year": "2023",
+      "source": "WHO Global Health Observatory, indicator MH_12 (Global Health Estimates)",
+      "sourceUrl": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/age-standardized-suicide-rates-(per-100-000-population)",
+      "caveat": "WHO modelled, age-standardized, 2023. Guyana's rate is the world's highest, and pesticide poisoning is the leading method, especially in farming areas. Note: WHO modelled, 2023. Uncertainty is wide where death records are weak.",
+      "rankdTitle": "Suicide Rates",
+      "sensitive": true
+    },
+    {
+      "id": "who-ipv-lifetime",
+      "domain": "country",
+      "title": "Partner violence against women",
+      "category": "Society",
+      "direction": "high",
+      "stat": "% of women who have ever experienced partner violence",
+      "unit": "%",
+      "year": "2023",
+      "source": "WHO Global Health Observatory, 2023",
+      "sourceUrl": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/intimate-partner-violence-lifetime",
+      "caveat": "Ever-partnered women aged 15+, lifetime, WHO 2023. Disclosure differs by country.",
+      "rankdTitle": "Partner Violence",
+      "sensitive": true
+    },
+    {
+      "id": "wpr-stabbing-deaths-2023",
+      "domain": "country",
+      "title": "Stabbing deaths",
+      "category": "Crime",
+      "direction": "high",
+      "stat": "Stabbing deaths per 100,000 people",
+      "unit": "per 100k",
+      "year": "2023",
+      "source": "World Population Review, Stabbing Deaths by Country 2026 (2023 data). UK rate calculated from 31 deaths and a 2023 population of 68,526,000 (World Bank).",
+      "sourceUrl": "https://worldpopulationreview.com/country-rankings/stabbing-deaths-by-country",
+      "caveat": "World Population Review's 55-country table, 2023 rates per 100,000 people. The UK rate uses the whole-UK count of 31 deaths and a 2023 population of 68,526,000 (World Bank), rounded to 0.05; Scotland and Northern Ireland report separately in the source.",
+      "rankdTitle": "Stabbing Deaths by Country",
+      "sensitive": true
     },
     {
       "id": "city-traffic-congestion",
@@ -1565,7 +2281,8 @@
       "source": "TomTom Traffic Index 2025, average congestion level across each city's road network.",
       "sourceUrl": "https://www.tomtom.com/traffic-index/ranking/",
       "caveat": "Congestion level is the extra travel time compared with free-flow traffic, averaged across the day and the city's road network. City areas follow TomTom's index.",
-      "rankdTitle": "Traffic Congestion"
+      "rankdTitle": "Traffic Congestion",
+      "sensitive": false
     },
     {
       "id": "city-metro-length",
@@ -1579,7 +2296,8 @@
       "source": "Wikipedia, List of metro systems, summing all listed metro systems in each city (accessed December 2026).",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_metro_systems",
       "caveat": "System lengths are as published in Wikipedia's list of metro systems and are summed where a city has more than one metro system. Light rail and commuter rail are excluded.",
-      "rankdTitle": "Metro Network Length"
+      "rankdTitle": "Metro Network Length",
+      "sensitive": false
     },
     {
       "id": "city-tallest-building",
@@ -1593,7 +2311,8 @@
       "source": "Wikipedia, List of tallest buildings by city (completed buildings, accessed December 2026).",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_by_city",
       "caveat": "Heights are architectural heights of completed buildings. Cities are ranked by their tallest single building, not by how many tall buildings they have.",
-      "rankdTitle": "Tallest Building"
+      "rankdTitle": "Tallest Building",
+      "sensitive": false
     },
     {
       "id": "city-airport-passengers",
@@ -1607,7 +2326,8 @@
       "source": "Wikipedia, List of busiest airports by passenger traffic, 2025 total passengers (accessed December 2026).",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_busiest_airports_by_passenger_traffic",
       "caveat": "Each city is represented by its busiest single airport. Cities with two airports in the top 50, such as Beijing and Shanghai, are not summed. Figures are 2025 airport totals.",
-      "rankdTitle": "Airport Passengers"
+      "rankdTitle": "Airport Passengers",
+      "sensitive": false
     },
     {
       "id": "us-metro-median-home-price",
@@ -1621,7 +2341,8 @@
       "source": "Zillow Research, Median Sale Price for single-family homes and condos, metro areas, October 2026.",
       "sourceUrl": "https://www.zillow.com/research/data/",
       "caveat": "Median sale price of existing single-family homes and condos, not asking prices. Metro areas follow Zillow's definitions, and small resort markets can rank near the top.",
-      "rankdTitle": "US Metro Median Home Price"
+      "rankdTitle": "US Metro Median Home Price",
+      "sensitive": false
     },
     {
       "id": "city-price-to-income",
@@ -1635,7 +2356,8 @@
       "source": "Demographia International Housing Affordability, 2026 Edition, Table 4 (median multiple, 2025 third quarter).",
       "sourceUrl": "http://www.demographia.com/dhi.pdf",
       "caveat": "The median multiple divides the median house price by gross median household income. It covers 96 major metropolitan markets in eight economies and uses 2025 third-quarter data.",
-      "rankdTitle": "Price to Income"
+      "rankdTitle": "Price to Income",
+      "sensitive": false
     },
     {
       "id": "city-liveability",
@@ -1649,7 +2371,8 @@
       "source": "Economist Intelligence Unit, Global Liveability Index 2020, full 140-city table via Wikipedia.",
       "sourceUrl": "https://en.wikipedia.org/wiki/Global_Liveability_Index",
       "caveat": "The EIU index scores stability, healthcare, culture and environment, education and infrastructure on a 100-point scale. This is the full 140-city 2020 table; newer editions publish only partial lists.",
-      "rankdTitle": "Global Liveability"
+      "rankdTitle": "Global Liveability",
+      "sensitive": false
     },
     {
       "id": "city-pm25",
@@ -1663,7 +2386,8 @@
       "source": "WHO Ambient Air Quality Database, 2026 update (v8.0), city annual mean PM2.5 concentrations.",
       "sourceUrl": "https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database",
       "caveat": "WHO compiles ground-monitor measurements, so station counts and the latest available year vary by city (2019–2025). Higher readings mean more fine particulate pollution.",
-      "rankdTitle": "PM2.5 Air Pollution"
+      "rankdTitle": "PM2.5 Air Pollution",
+      "sensitive": false
     },
     {
       "id": "us-city-life-expectancy",
@@ -1677,7 +2401,8 @@
       "source": "City Health Dashboard (NYU Langone Health), life expectancy at birth, 2022–2024 three-year estimate for US cities.",
       "sourceUrl": "https://www.cityhealthdashboard.com/",
       "caveat": "Life expectancy at birth is a three-year estimate ending in 2024 from the National Vital Statistics System. Small cities can have noisy estimates.",
-      "rankdTitle": "US City Life Expectancy"
+      "rankdTitle": "US City Life Expectancy",
+      "sensitive": false
     },
     {
       "id": "us-city-obesity",
@@ -1691,7 +2416,8 @@
       "source": "City Health Dashboard (NYU Langone Health), adult obesity modeled estimate from CDC PLACES, 2023 release, US cities.",
       "sourceUrl": "https://www.cityhealthdashboard.com/",
       "caveat": "Adult obesity prevalence is a model-based estimate for 2023 from CDC PLACES. Estimates reflect local age, income and demographic patterns and are not direct measurements of every resident.",
-      "rankdTitle": "US City Obesity"
+      "rankdTitle": "US City Obesity",
+      "sensitive": false
     },
     {
       "id": "city-metro-population",
@@ -1705,7 +2431,8 @@
       "source": "United Nations, World Urbanization Prospects: The 2018 Revision, File 22, population of urban agglomerations with 300,000 or more inhabitants.",
       "sourceUrl": "https://population.un.org/wup/",
       "caveat": "UN urban agglomerations are defined by each country and often extend beyond city limits. Figures are 2018 estimates from the 2018 revision of World Urbanization Prospects.",
-      "rankdTitle": "Metro Population"
+      "rankdTitle": "Metro Population",
+      "sensitive": false
     },
     {
       "id": "city-population-density",
@@ -1719,7 +2446,8 @@
       "source": "OECD Local Data Portal, Cities: population density (city-level, latest available year).",
       "sourceUrl": "https://localdataportal.oecd.org/",
       "caveat": "Density uses administrative city boundaries, not metro areas. The latest year varies from 2019 to 2026, and the table covers OECD member and partner cities.",
-      "rankdTitle": "City Population Density"
+      "rankdTitle": "City Population Density",
+      "sensitive": false
     },
     {
       "id": "city-elevation",
@@ -1733,7 +2461,8 @@
       "source": "GeoNames, cities with at least 100,000 people; elevation from the GeoNames digital elevation model (DEM) field.",
       "sourceUrl": "https://www.geonames.org/",
       "caveat": "Elevation is the GeoNames DEM value for each city point, not a surveyed city-centre altitude. The table covers cities with at least 100,000 residents in GeoNames.",
-      "rankdTitle": "City Elevation"
+      "rankdTitle": "City Elevation",
+      "sensitive": false
     },
     {
       "id": "city-record-low",
@@ -1747,7 +2476,8 @@
       "source": "Wikipedia city climate tables (Weather box templates), all-time station records.",
       "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
       "caveat": "Records are the all-time station extremes listed in each city's Wikipedia climate table. Stations and record periods differ by city, and some cities have records going back to the 1800s.",
-      "rankdTitle": "Record Low"
+      "rankdTitle": "Record Low",
+      "sensitive": false
     },
     {
       "id": "city-record-high",
@@ -1761,7 +2491,8 @@
       "source": "Wikipedia city climate tables (Weather box templates), all-time station records.",
       "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
       "caveat": "Records are the all-time station extremes listed in each city's Wikipedia climate table. Stations and record periods differ by city, so nearby cities are not always directly comparable.",
-      "rankdTitle": "Record High"
+      "rankdTitle": "Record High",
+      "sensitive": false
     },
     {
       "id": "city-annual-rainfall",
@@ -1775,7 +2506,8 @@
       "source": "Wikipedia city climate tables (Weather box templates), 1991–2020 normals where published.",
       "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
       "caveat": "Annual precipitation sums the monthly normals in each city's Wikipedia climate table. Most use 1991–2020 normals, but a few cities use other official periods.",
-      "rankdTitle": "Annual Rainfall"
+      "rankdTitle": "Annual Rainfall",
+      "sensitive": false
     },
     {
       "id": "city-sunshine-hours",
@@ -1789,7 +2521,8 @@
       "source": "Wikipedia city climate tables (Weather box templates), annual sunshine normals where published.",
       "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
       "caveat": "Sunshine hours sum the monthly sunshine normals in each city's Wikipedia climate table. Most use 1991–2020 normals, but some stations report different periods.",
-      "rankdTitle": "Sunshine Hours"
+      "rankdTitle": "Sunshine Hours",
+      "sensitive": false
     },
     {
       "id": "city-snow-days",
@@ -1803,7 +2536,8 @@
       "source": "Wikipedia city climate tables (Weather box templates), annual snow-day normals where published.",
       "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
       "caveat": "Snow days count days with measurable snowfall from the Wikipedia climate table. Only cities whose tables publish a snow-day normal are included, so tropical cities are mostly absent.",
-      "rankdTitle": "Snow Days"
+      "rankdTitle": "Snow Days",
+      "sensitive": false
     },
     {
       "id": "city-days-above-35",
@@ -1817,7 +2551,38 @@
       "source": "OECD Local Data Portal, Cities: hot days above 35°C (HOT_DAYS_35), 2021–2025 five-year average.",
       "sourceUrl": "https://localdataportal.oecd.org/",
       "caveat": "Hot days count days per year whose maximum temperature exceeds 35°C, averaged over 2021–2025. The OECD indicator covers its member and partner cities and uses gridded climate data.",
-      "rankdTitle": "Days Above 35°C"
+      "rankdTitle": "Days Above 35°C",
+      "sensitive": false
+    },
+    {
+      "id": "city-homicide-world",
+      "domain": "city",
+      "title": "City homicide rate",
+      "category": "Crime",
+      "direction": "high",
+      "stat": "Intentional homicides per 100,000 residents, 2024",
+      "unit": "per 100k",
+      "year": "2024",
+      "source": "Consejo Ciudadano para la Seguridad Pública y la Justicia Penal (CCSPJP, Mexico), \"Ranking 2024 de las 50 ciudades más violentas del mundo\"",
+      "sourceUrl": "https://geoenlace.net/seguridadjusticiaypaz/archivo/e9ae6b%5Fcb50e61af0.pdf",
+      "caveat": "an NGO list of 50 cities. It mixes metro areas with city limits, and its US counts run above FBI figures.",
+      "rankdTitle": "City Homicide",
+      "sensitive": true
+    },
+    {
+      "id": "city-homicide-mixed",
+      "domain": "city",
+      "title": "City homicide rate (mixed sources)",
+      "category": "Crime",
+      "direction": "high",
+      "stat": "Homicides per 100,000 residents, 2024 (official city/police figures; sources differ by country)",
+      "unit": "per 100k",
+      "year": "2024",
+      "source": "FBI Crime Data Explorer (Memphis PD, Chicago PD, 2024); SESNSP via Observatorio Interactivo de Incidencia Delictiva (Mexico City); SSP-SP (São Paulo city); ONS year ending Dec 2024 (Greater London)",
+      "sourceUrl": "https://cde.ucr.cjis.gov/",
+      "caveat": "official figures from different agencies. Chicago's own count is higher, but the order holds.",
+      "rankdTitle": "City Homicide, Mixed",
+      "sensitive": true
     }
   ]
 }

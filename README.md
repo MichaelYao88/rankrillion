@@ -8,37 +8,42 @@ Live site: **https://michaelyao88.github.io/rankrillion/**
 
 ## How scoring works
 
-| Tier | Rank in the prompt | Points |
-|---|---|---:|
-| 💎 **One in a Rankrillion** | unique #1 | 100 |
-| ⛏️ **Deep Cut** | #2–3, or #1–3 when #1 is tied | 85 |
-| 🎥 **IshowSpeed** (Cultural Ambassador) | #4–9 | 60 |
-| 🛂 **Immigrant** | #10–19 | 30 |
-| 🧳 **Tourist** | #20–40 | 15 |
-| 🧍 **NPC** | #41+ | 10 |
+Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the classic rank column below, while larger city/frame fields scale the cutoffs proportionally and small region fields keep at least one answer per tier until they run out. Exact cutoffs are computed per prompt and frozen.
+
+| Tier | 196-country reference | General cutoff | Points |
+|---|---|---|---:|
+| 💎 **One in a Rankrillion** | #1 | unique #1 only | 100 |
+| ⛏️ **Deep Cut** | #2–3 | top ~1.53% | 85 |
+| 🎥 **IshowSpeed** (Cultural Ambassador) | #4–9 | top ~4.59% | 60 |
+| 🛂 **Immigrant** | #10–19 | top ~9.69% | 30 |
+| 🧳 **Tourist** | #20–40 | top ~20.41% | 15 |
+| 🧍 **NPC** | #41+ | rest | 10 |
 
 - Ties use competition ranking and stay together.
-- If #1 is tied, there is no One in a Rankrillion for that prompt; every entry tied at #1 plus the next rank gets Deep Cut.
+- If #1 is tied, there is no One in a Rankrillion for that prompt; every entry through the Deep Cut cutoff gets Deep Cut.
 - Maximum per day is **700** — seven One in a Rankrillions.
+- Examples: a 1,200-answer field cuts at ranks 19 / 56 / 117 / 245. A 55-answer field cuts at ranks 2 / 3 / 6 / 12.
 
 ## What's in a day
 
 - 7 prompts: 4 country + 3 city, shuffled.
-- 25 seconds and one answer per prompt.
-- Any eligible answer scores; 20–1,500 eligible entries per prompt.
-- After each answer: tier, points, top five, frame rule and metric source.
+- 25 seconds and **one valid answer** per prompt. Invalid answers are blocked with an error and do not score or end the prompt; keep trying until the clock hits zero.
+- Any eligible answer scores; 5–1,500 eligible entries per prompt (subregion frames like East Asia are small; large city tables are percentage-scaled).
+- **Sensitive topics are unlocked and heavily scheduled:** 2–3 of the 4 country prompts each day use sensitive datasets (crime, drugs, suicide, sexuality, religion, political opinion, mature data, and more), plus sensitive city metrics; the rest of the day is lighter. Prompt cards mark them with a **Sensitive topic** chip. Explicit child-abuse datasets are excluded.
+- After each accepted answer: tier, points, top five, frame rule, metric source and caveat.
 - Same prompts for everyone, rolled over at 00:00 UTC.
-- No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v2:<date>`).
+- No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v3:<date>`).
 
 ## Repo layout
 
 ```text
 content/
   countries.json         196-country snapshot from rankd country_attributes.csv
-  catalog.json           normalized metric rows from rankd (68 country + 19 city metrics)
-  metrics.json           curated metric allowlist and prompt wording
-  frames.json            66 country and city frame definitions
+  catalog.json           normalized metric rows from rankd (92 country + 21 city metrics; 26 sensitive)
+  metrics.json           curated metric allowlist and prompt wording (sensitive flags)
+  frames.json            98 frame definitions (50 country incl. USA context-only + 48 city)
   clubs.json             10 curated club/culture memberships (EU, OECD, NATO, Arab League, former communist, island nations, …)
+  regions.json           16 UN M49 subregions (East/Southeast/South/Central/Western Asia, African/European subregions, Central America, Caribbean)
   country-aliases.json   common country name aliases
   city-aliases.json      common city aliases
 PLAN.md                  founding plan and decisions log
@@ -99,7 +104,7 @@ Frames can be:
 - `all` — any country/city in the data.
 - `countryAttr` — condition on a country attribute (continent, region, population, landlocked, monarchy, …).
 - `countryMetric` — income bands from GDP per capita.
-- `club` — curated membership set from `content/clubs.json` (EU, OECD, NATO, Arab League, former communist countries, island nations, language groups, left-hand traffic, …).
+- `club` — curated membership set from `content/clubs.json` or `content/regions.json` (EU, OECD, NATO, Arab League, former communist countries, island nations, language groups, left-hand traffic, UN M49 subregions, …).
 - `cityCapitals` — capital keys from the national capitals table.
 - `cityMetric` — metro population bands (megacities, big metros, million-plus metros).
 - `cityCountry` — city whose country is in a country frame.
@@ -107,7 +112,7 @@ Frames can be:
 
 Frames are meant to be instantly recognisable groups — geography, population bands, income, clubs, language and history — not arbitrary thresholds on another dataset.
 
-Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule; same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; at least 20 eligible entries; 5+ distinct values. See `tools/build-days.mjs`.
+Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule; same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; 5–1,500 eligible entries; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots. See `tools/build-days.mjs`.
 
 ## Deployment
 

@@ -30,10 +30,11 @@ test("country snapshot has 196 unique countries with attributes and sources", ()
   assert.equal(byIso.has("HKG"), false, "territories stay out of the country table");
 });
 
-test("metric config and catalog agree, with no sensitive datasets", () => {
+test("metric config and catalog agree, including the unlocked sensitive datasets", () => {
   const cfg = readJson("content/metrics.json");
   const catalog = readJson("content/catalog.json");
-  const ids = [...cfg.country, ...cfg.city].map(m => m.id);
+  const all = [...cfg.country, ...cfg.city];
+  const ids = all.map(m => m.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.length, Object.keys(catalog.datasets).length);
   assert.match(catalog.source.commit, /^[0-9a-f]{40}$/);
@@ -42,41 +43,54 @@ test("metric config and catalog agree, with no sensitive datasets", () => {
       const ds = catalog.datasets[m.id];
       assert.ok(ds, `missing catalog dataset ${m.id}`);
       assert.equal(ds.domain, domain);
-      assert.ok(ds.rows.length >= 20, `${m.id} has too few rows`);
+      assert.ok(ds.rows.length >= 5, `${m.id} has too few rows`);
       assert.ok(ds.src && ds.url && ds.stat && ds.unit !== undefined, `${m.id} metadata`);
       assert.match(ds.url, /^https?:\/\//);
-      assert.equal(ds.sens, undefined, "sensitive flag should never be present");
-      assert.notEqual(ds.sensitive, true);
+      assert.equal(ds.sensitive, !!m.sensitive, `${m.id} sensitive flag matches config`);
       assert.ok(m.title.length > 1);
       assert.ok(["high", "low"].includes(m.direction));
       assert.ok(m.deep.length > 5);
     }
   }
-  assert.equal(cfg.city.length, 19);
-  assert.ok(cfg.country.length >= 50);
+  assert.equal(cfg.city.length, 21);
+  assert.ok(cfg.country.length >= 90);
+  const sens = all.filter(m => m.sensitive);
+  assert.ok(sens.length >= 20, `expected lots of sensitive topics, got ${sens.length}`);
+  for (const id of ["who-suicide", "maternal-mortality", "equaldex-legal", "holocaust-jewish-losses", "unodc-homicide", "stretched-length", "wb-infant-mortality", "city-homicide-world", "city-homicide-mixed"]) {
+    assert.ok(sens.some(m => m.id === id), `sensitive topic ${id} should be in the pool`);
+  }
+  // Explicit child-abuse datasets are not in the game pool.
+  for (const id of ["nl-child-abuse-sentences", "us-federal-child-porn-offenders-race-fy23", "match-child-rape-penalties"]) {
+    assert.equal(ids.includes(id), false, `${id} should stay out`);
+  }
 });
 
 test("frames are well formed and uniquely identified", () => {
   const frames = readJson("content/frames.json");
   const clubs = readJson("content/clubs.json");
+  const regions = readJson("content/regions.json");
+  const groups = { ...clubs, ...regions };
   const countrySet = new Set(readJson("content/countries.json").countries.map(c => c.iso3));
   const all = [...frames.country, ...frames.city];
   assert.equal(new Set(all.map(f => f.id)).size, all.length);
   const countryIds = new Set(frames.country.map(f => f.id));
   const cityIds = new Set(frames.city.map(f => f.id));
   const countryById = new Map(frames.country.map(f => [f.id, f]));
-  for (const [clubId, club] of Object.entries(clubs)) {
-    assert.ok(club.label && club.rule && club.source, clubId);
-    assert.match(club.sourceUrl, /^https?:\/\//);
-    assert.ok(club.members.length >= 20, `${clubId} has fewer than 20 members`);
-    assert.equal(new Set(club.members).size, club.members.length, `${clubId} duplicate members`);
-    for (const m of club.members) assert.ok(countrySet.has(m), `${clubId} bad member ${m}`);
+  for (const [groupId, group] of Object.entries(groups)) {
+    assert.ok(group.label && group.rule && group.source, groupId);
+    assert.match(group.sourceUrl, /^https?:\/\//);
+    assert.ok(group.members.length >= 5, `${groupId} has fewer than 5 members`);
+    assert.equal(new Set(group.members).size, group.members.length, `${groupId} duplicate members`);
+    for (const m of group.members) assert.ok(countrySet.has(m), `${groupId} bad member ${m}`);
   }
+  assert.deepEqual(regions["east-asia"].members.sort(), ["CHN", "JPN", "KOR", "MNG", "PRK"]);
+  assert.equal(regions["southeast-asia"].members.length, 11);
+  assert.equal(regions["south-asia"].members.length, 9);
   const resolve = f => {
     if (f.type === "club") {
-      assert.ok(clubs[f.club], `${f.id} missing club ${f.club}`);
-      const club = clubs[f.club];
-      return { ...f, rule: f.rule || club.rule, ruleShort: f.ruleShort || club.label, source: f.source || club.source, sourceUrl: f.sourceUrl || club.sourceUrl };
+      assert.ok(groups[f.club], `${f.id} missing group ${f.club}`);
+      const group = groups[f.club];
+      return { ...f, rule: f.rule || group.rule, ruleShort: f.ruleShort || group.label, source: f.source || group.source, sourceUrl: f.sourceUrl || group.sourceUrl };
     }
     if (f.type === "cityCountry") {
       assert.ok(countryIds.has(f.countryFrame), f.id);
@@ -95,13 +109,13 @@ test("frames are well formed and uniquely identified", () => {
     if (f.type === "cityAllOf") for (const id of f.allOf) assert.ok(cityIds.has(id), `${f.id} -> ${id}`);
     for (const m of f.avoidMetrics || []) assert.ok(m.length > 0);
   }
-  const countryFrames = ["rich", "very-rich", "middle-income", "lower-income", "africa", "asia", "europe", "north-america", "south-america", "oceania", "latin-america", "landlocked", "mediterranean", "microstates", "small-countries", "big-countries", "giant-countries", "monarchies", "female-leader", "mcdonalds", "no-mcdonalds", "southern-hemisphere", "eu", "oecd", "nato", "arab-league", "former-communist", "island-nations", "english-speaking", "french-speaking", "spanish-speaking", "drives-left"];
+  const countryFrames = ["rich", "very-rich", "middle-income", "lower-income", "africa", "asia", "europe", "north-america", "south-america", "oceania", "latin-america", "landlocked", "mediterranean", "microstates", "small-countries", "big-countries", "giant-countries", "monarchies", "female-leader", "mcdonalds", "no-mcdonalds", "southern-hemisphere", "eu", "oecd", "nato", "arab-league", "former-communist", "island-nations", "english-speaking", "french-speaking", "spanish-speaking", "drives-left", "east-asia", "southeast-asia", "south-asia", "central-asia", "western-asia", "north-africa", "west-africa", "central-africa", "east-africa", "southern-africa", "northern-europe", "western-europe", "southern-europe", "eastern-europe", "central-america", "caribbean"];
   for (const id of countryFrames) assert.ok(countryIds.has(id), `missing country frame ${id}`);
   // Interpreting-a-dataset thresholds were removed: frames must be recognisable groups.
   for (const id of ["high-renewables", "high-obesity", "high-forest", "high-internet", "fast-growers", "full-democracies", "nuclear-power", "young-countries", "aging-countries", "multi-timezone"]) {
     assert.equal(countryIds.has(id), false, `unexpected data-threshold frame ${id}`);
   }
-  for (const id of ["cities", "capitals", "megacities", "big-metros", "million-plus", "in-rich", "in-very-rich", "in-asia", "in-europe", "in-africa", "in-usa", "in-eu", "in-oecd", "in-nato", "in-arab-league", "in-former-communist", "in-island-nations", "in-drives-left", "capital-rich", "megacity-asia", "megacity-rich", "capital-landlocked"]) {
+  for (const id of ["cities", "capitals", "megacities", "big-metros", "million-plus", "in-rich", "in-very-rich", "in-asia", "in-europe", "in-africa", "in-usa", "in-eu", "in-oecd", "in-nato", "in-arab-league", "in-former-communist", "in-island-nations", "in-drives-left", "in-east-asia", "in-southeast-asia", "in-south-asia", "in-southern-europe", "capital-rich", "megacity-asia", "megacity-rich", "capital-landlocked"]) {
     assert.ok(cityIds.has(id), `missing city frame ${id}`);
   }
   for (const id of ["rainy", "dry", "sunny", "snowy", "hot", "freezing", "warm-winters", "polluted", "skyscraper-cities", "metros", "high-elevation", "very-high-elevation"]) {

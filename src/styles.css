@@ -147,6 +147,7 @@ button, input { font: inherit; }
   border: 1px solid var(--line); color: var(--muted); background: rgba(255, 255, 255, 0.03);
 }
 .chip-domain { color: var(--gold-soft); border-color: rgba(246, 196, 83, 0.4); background: rgba(246, 196, 83, 0.08); }
+.chip-sensitive { color: #ffb3a7; border-color: rgba(255, 122, 89, 0.45); background: rgba(255, 122, 89, 0.12); }
 
 .micro { font-size: 0.78rem; color: var(--faint); }
 .muted { color: var(--muted); }

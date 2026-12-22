@@ -1,412 +1,1012 @@
 {
   "country": [
     {
-      "id": "all-countries", "domain": "country", "type": "all",
-      "label": "countries worldwide", "articleNoun": "a country",
+      "id": "all-countries",
+      "domain": "country",
+      "type": "all",
+      "label": "countries worldwide",
+      "articleNoun": "a country",
       "rule": "Any of the 196 countries in the rankd country table",
       "ruleShort": "all 196 countries",
       "source": "rankd country attributes table (196 countries), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_sovereign_states"
     },
     {
-      "id": "rich", "domain": "country", "type": "countryMetric", "datasetId": "wb-gdp-pcap-2024", "op": ">", "value": 20000,
-      "label": "rich countries", "articleNoun": "a rich country",
+      "id": "rich",
+      "domain": "country",
+      "type": "countryMetric",
+      "datasetId": "wb-gdp-pcap-2024",
+      "op": ">",
+      "value": 20000,
+      "label": "rich countries",
+      "articleNoun": "a rich country",
       "rule": "GDP per capita over $20,000 (World Bank, 2024)",
       "ruleShort": "GDP per capita > $20,000",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-      "avoidMetrics": ["wb-gdp-pcap-2024"]
+      "avoidMetrics": [
+        "wb-gdp-pcap-2024"
+      ]
     },
     {
-      "id": "very-rich", "domain": "country", "type": "countryMetric", "datasetId": "wb-gdp-pcap-2024", "op": ">", "value": 50000,
-      "label": "very rich countries", "articleNoun": "a very rich country",
+      "id": "very-rich",
+      "domain": "country",
+      "type": "countryMetric",
+      "datasetId": "wb-gdp-pcap-2024",
+      "op": ">",
+      "value": 50000,
+      "label": "very rich countries",
+      "articleNoun": "a very rich country",
       "rule": "GDP per capita over $50,000 (World Bank, 2024)",
       "ruleShort": "GDP per capita > $50,000",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-      "avoidMetrics": ["wb-gdp-pcap-2024"]
+      "avoidMetrics": [
+        "wb-gdp-pcap-2024"
+      ]
     },
     {
-      "id": "middle-income", "domain": "country", "type": "countryMetric", "datasetId": "wb-gdp-pcap-2024", "op": "range", "min": 5000, "max": 20000,
-      "label": "middle-income countries", "articleNoun": "a middle-income country",
+      "id": "middle-income",
+      "domain": "country",
+      "type": "countryMetric",
+      "datasetId": "wb-gdp-pcap-2024",
+      "op": "range",
+      "min": 5000,
+      "max": 20000,
+      "label": "middle-income countries",
+      "articleNoun": "a middle-income country",
       "rule": "GDP per capita between $5,000 and $20,000 (World Bank, 2024)",
       "ruleShort": "GDP per capita $5,000–$20,000",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-      "avoidMetrics": ["wb-gdp-pcap-2024"]
+      "avoidMetrics": [
+        "wb-gdp-pcap-2024"
+      ]
     },
     {
-      "id": "lower-income", "domain": "country", "type": "countryMetric", "datasetId": "wb-gdp-pcap-2024", "op": "<", "value": 5000,
-      "label": "lower-income countries", "articleNoun": "a lower-income country",
+      "id": "lower-income",
+      "domain": "country",
+      "type": "countryMetric",
+      "datasetId": "wb-gdp-pcap-2024",
+      "op": "<",
+      "value": 5000,
+      "label": "lower-income countries",
+      "articleNoun": "a lower-income country",
       "rule": "GDP per capita under $5,000 (World Bank, 2024)",
       "ruleShort": "GDP per capita < $5,000",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-      "avoidMetrics": ["wb-gdp-pcap-2024"]
+      "avoidMetrics": [
+        "wb-gdp-pcap-2024"
+      ]
     },
     {
-      "id": "africa", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Africa",
-      "label": "African countries", "articleNoun": "an African country",
+      "id": "africa",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "continent",
+      "op": "==",
+      "value": "Africa",
+      "label": "African countries",
+      "articleNoun": "an African country",
       "rule": "Countries in Africa",
       "ruleShort": "continent = Africa",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
-      "id": "asia", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Asia",
-      "label": "Asian countries", "articleNoun": "an Asian country",
+      "id": "asia",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "continent",
+      "op": "==",
+      "value": "Asia",
+      "label": "Asian countries",
+      "articleNoun": "an Asian country",
       "rule": "Countries in Asia",
       "ruleShort": "continent = Asia",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
-      "id": "europe", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Europe",
-      "label": "European countries", "articleNoun": "a European country",
+      "id": "europe",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "continent",
+      "op": "==",
+      "value": "Europe",
+      "label": "European countries",
+      "articleNoun": "a European country",
       "rule": "Countries in Europe",
       "ruleShort": "continent = Europe",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
-      "id": "north-america", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "North America",
-      "label": "North American countries", "articleNoun": "a North American country",
+      "id": "north-america",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "continent",
+      "op": "==",
+      "value": "North America",
+      "label": "North American countries",
+      "articleNoun": "a North American country",
       "rule": "Countries in North America, including Central America and the Caribbean",
       "ruleShort": "continent = North America",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
-      "id": "south-america", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "South America",
-      "label": "South American countries", "articleNoun": "a South American country",
+      "id": "south-america",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "continent",
+      "op": "==",
+      "value": "South America",
+      "label": "South American countries",
+      "articleNoun": "a South American country",
       "rule": "Countries in South America",
       "ruleShort": "continent = South America",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
-      "id": "oceania", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Oceania",
-      "label": "Oceanian countries", "articleNoun": "an Oceanian country",
+      "id": "oceania",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "continent",
+      "op": "==",
+      "value": "Oceania",
+      "label": "Oceanian countries",
+      "articleNoun": "an Oceanian country",
       "rule": "Countries in Oceania",
       "ruleShort": "continent = Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
-      "id": "latin-america", "domain": "country", "type": "countryAttr", "field": "region", "op": "==", "value": "Latin America & Caribbean",
-      "label": "Latin American and Caribbean countries", "articleNoun": "a Latin American or Caribbean country",
+      "id": "latin-america",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "region",
+      "op": "==",
+      "value": "Latin America & Caribbean",
+      "label": "Latin American and Caribbean countries",
+      "articleNoun": "a Latin American or Caribbean country",
       "rule": "World Bank region: Latin America and the Caribbean",
       "ruleShort": "region = Latin America & Caribbean",
       "source": "World Bank country and lending groups (via rankd country_info.csv), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
-      "id": "landlocked", "domain": "country", "type": "countryAttr", "field": "landlocked", "op": "==", "value": "yes",
-      "label": "landlocked countries", "articleNoun": "a landlocked country",
+      "id": "landlocked",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "landlocked",
+      "op": "==",
+      "value": "yes",
+      "label": "landlocked countries",
+      "articleNoun": "a landlocked country",
       "rule": "Countries with no coastline",
       "ruleShort": "landlocked",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country"
     },
     {
-      "id": "mediterranean", "domain": "country", "type": "countryAttr", "field": "mediterraneanCoast", "op": "==", "value": "yes",
-      "label": "Mediterranean countries", "articleNoun": "a Mediterranean country",
+      "id": "mediterranean",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "mediterraneanCoast",
+      "op": "==",
+      "value": "yes",
+      "label": "Mediterranean countries",
+      "articleNoun": "a Mediterranean country",
       "rule": "Countries with a Mediterranean coastline",
       "ruleShort": "Mediterranean coast",
       "source": "rankd country attributes table, 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mediterranean_countries"
     },
     {
-      "id": "microstates", "domain": "country", "type": "countryAttr", "field": "population", "op": "<", "value": 500000,
-      "label": "microstates", "articleNoun": "a microstate",
+      "id": "microstates",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "population",
+      "op": "<",
+      "value": 500000,
+      "label": "microstates",
+      "articleNoun": "a microstate",
       "rule": "Population under 500,000 (World Bank, 2024)",
       "ruleShort": "population < 500,000",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
     },
     {
-      "id": "small-countries", "domain": "country", "type": "countryAttr", "field": "population", "op": "<", "value": 5000000,
-      "label": "small countries (under 5 million people)", "articleNoun": "a country under 5 million people",
+      "id": "small-countries",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "population",
+      "op": "<",
+      "value": 5000000,
+      "label": "small countries (under 5 million people)",
+      "articleNoun": "a country under 5 million people",
       "rule": "Population under 5 million (World Bank, 2024)",
       "ruleShort": "population < 5 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
     },
     {
-      "id": "big-countries", "domain": "country", "type": "countryAttr", "field": "population", "op": ">", "value": 50000000,
-      "label": "countries over 50 million people", "articleNoun": "a country over 50 million people",
+      "id": "big-countries",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "population",
+      "op": ">",
+      "value": 50000000,
+      "label": "countries over 50 million people",
+      "articleNoun": "a country over 50 million people",
       "rule": "Population over 50 million (World Bank, 2024)",
       "ruleShort": "population > 50 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
     },
     {
-      "id": "giant-countries", "domain": "country", "type": "countryAttr", "field": "population", "op": ">", "value": 100000000,
-      "label": "countries over 100 million people", "articleNoun": "a country over 100 million people",
+      "id": "giant-countries",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "population",
+      "op": ">",
+      "value": 100000000,
+      "label": "countries over 100 million people",
+      "articleNoun": "a country over 100 million people",
       "rule": "Population over 100 million (World Bank, 2024)",
       "ruleShort": "population > 100 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
     },
     {
-      "id": "monarchies", "domain": "country", "type": "countryAttr", "field": "isMonarchy", "op": "==", "value": "yes",
-      "label": "monarchies", "articleNoun": "a monarchy",
+      "id": "monarchies",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "isMonarchy",
+      "op": "==",
+      "value": "yes",
+      "label": "monarchies",
+      "articleNoun": "a monarchy",
       "rule": "Current monarchies (a reigning monarch is head of state)",
       "ruleShort": "current monarchy",
       "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies"
     },
     {
-      "id": "female-leader", "domain": "country", "type": "countryAttr", "field": "everFemaleLeader", "op": "==", "value": "yes",
-      "label": "countries that have had a female leader", "articleNoun": "a country that has had a female leader",
+      "id": "female-leader",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "everFemaleLeader",
+      "op": "==",
+      "value": "yes",
+      "label": "countries that have had a female leader",
+      "articleNoun": "a country that has had a female leader",
       "rule": "Has had an elected or appointed female head of state or government",
       "ruleShort": "has had a female leader",
       "source": "rankd country attributes table (Wikipedia list), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_elected_and_appointed_female_heads_of_state_and_government"
     },
     {
-      "id": "mcdonalds", "domain": "country", "type": "countryAttr", "field": "hasMcdonalds", "op": "==", "value": "yes",
-      "label": "McDonald's countries", "articleNoun": "a McDonald's country",
+      "id": "mcdonalds",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "hasMcdonalds",
+      "op": "==",
+      "value": "yes",
+      "label": "McDonald's countries",
+      "articleNoun": "a McDonald's country",
       "rule": "Has at least one open McDonald's restaurant (2025)",
       "ruleShort": "has McDonald's",
       "source": "rankd country attributes table (Wikipedia list), 2025",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants"
     },
     {
-      "id": "no-mcdonalds", "domain": "country", "type": "countryAttr", "field": "hasMcdonalds", "op": "==", "value": "no",
-      "label": "countries without McDonald's", "articleNoun": "a country without McDonald's",
+      "id": "no-mcdonalds",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "hasMcdonalds",
+      "op": "==",
+      "value": "no",
+      "label": "countries without McDonald's",
+      "articleNoun": "a country without McDonald's",
       "rule": "Has no open McDonald's restaurant (2025)",
       "ruleShort": "no McDonald's",
       "source": "rankd country attributes table (Wikipedia list), 2025",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants"
     },
     {
-      "id": "southern-hemisphere", "domain": "country", "type": "countryAttr", "field": "capitalLat", "op": "<", "value": 0,
-      "label": "the Southern Hemisphere", "articleNoun": "a Southern Hemisphere country",
+      "id": "southern-hemisphere",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "capitalLat",
+      "op": "<",
+      "value": 0,
+      "label": "the Southern Hemisphere",
+      "articleNoun": "a Southern Hemisphere country",
       "rule": "Capital city lies south of the Equator",
       "ruleShort": "capital latitude < 0°",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
     },
     {
-      "id": "eu", "domain": "country", "type": "club", "club": "eu",
-      "label": "EU countries", "articleNoun": "an EU country"
+      "id": "eu",
+      "domain": "country",
+      "type": "club",
+      "club": "eu",
+      "label": "EU countries",
+      "articleNoun": "an EU country"
     },
     {
-      "id": "oecd", "domain": "country", "type": "club", "club": "oecd",
-      "label": "OECD countries", "articleNoun": "an OECD country"
+      "id": "oecd",
+      "domain": "country",
+      "type": "club",
+      "club": "oecd",
+      "label": "OECD countries",
+      "articleNoun": "an OECD country"
     },
     {
-      "id": "nato", "domain": "country", "type": "club", "club": "nato",
-      "label": "NATO countries", "articleNoun": "a NATO country"
+      "id": "nato",
+      "domain": "country",
+      "type": "club",
+      "club": "nato",
+      "label": "NATO countries",
+      "articleNoun": "a NATO country"
     },
     {
-      "id": "arab-league", "domain": "country", "type": "club", "club": "arab-league",
-      "label": "Arab countries", "articleNoun": "an Arab country"
+      "id": "arab-league",
+      "domain": "country",
+      "type": "club",
+      "club": "arab-league",
+      "label": "Arab countries",
+      "articleNoun": "an Arab country"
     },
     {
-      "id": "former-communist", "domain": "country", "type": "club", "club": "former-communist",
-      "label": "former communist countries", "articleNoun": "a former communist country"
+      "id": "former-communist",
+      "domain": "country",
+      "type": "club",
+      "club": "former-communist",
+      "label": "former communist countries",
+      "articleNoun": "a former communist country"
     },
     {
-      "id": "island-nations", "domain": "country", "type": "club", "club": "island-nations",
-      "label": "island nations", "articleNoun": "an island nation"
+      "id": "island-nations",
+      "domain": "country",
+      "type": "club",
+      "club": "island-nations",
+      "label": "island nations",
+      "articleNoun": "an island nation"
     },
     {
-      "id": "english-speaking", "domain": "country", "type": "club", "club": "english-speaking",
-      "label": "English-speaking countries", "articleNoun": "an English-speaking country"
+      "id": "english-speaking",
+      "domain": "country",
+      "type": "club",
+      "club": "english-speaking",
+      "label": "English-speaking countries",
+      "articleNoun": "an English-speaking country"
     },
     {
-      "id": "french-speaking", "domain": "country", "type": "club", "club": "french-speaking",
-      "label": "French-speaking countries", "articleNoun": "a French-speaking country"
+      "id": "french-speaking",
+      "domain": "country",
+      "type": "club",
+      "club": "french-speaking",
+      "label": "French-speaking countries",
+      "articleNoun": "a French-speaking country"
     },
     {
-      "id": "spanish-speaking", "domain": "country", "type": "club", "club": "spanish-speaking",
-      "label": "Spanish-speaking countries", "articleNoun": "a Spanish-speaking country"
+      "id": "spanish-speaking",
+      "domain": "country",
+      "type": "club",
+      "club": "spanish-speaking",
+      "label": "Spanish-speaking countries",
+      "articleNoun": "a Spanish-speaking country"
     },
     {
-      "id": "drives-left", "domain": "country", "type": "club", "club": "drives-left",
-      "label": "countries that drive on the left", "articleNoun": "a country that drives on the left"
+      "id": "drives-left",
+      "domain": "country",
+      "type": "club",
+      "club": "drives-left",
+      "label": "countries that drive on the left",
+      "articleNoun": "a country that drives on the left"
     },
     {
-      "id": "usa", "domain": "country", "type": "countryAttr", "field": "iso3", "op": "==", "value": "USA",
+      "id": "usa",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "iso3",
+      "op": "==",
+      "value": "USA",
       "contextOnly": true,
-      "label": "the United States", "articleNoun": "a US city",
+      "label": "the United States",
+      "articleNoun": "a US city",
       "rule": "Country is the United States",
       "ruleShort": "country = United States",
       "source": "rankd country attributes table, 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/United_States"
+    },
+    {
+      "id": "east-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "east-asia",
+      "label": "East Asian countries",
+      "articleNoun": "an East Asian country"
+    },
+    {
+      "id": "southeast-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "southeast-asia",
+      "label": "Southeast Asian countries",
+      "articleNoun": "a Southeast Asian country"
+    },
+    {
+      "id": "south-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "south-asia",
+      "label": "South Asian countries",
+      "articleNoun": "a South Asian country"
+    },
+    {
+      "id": "central-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "central-asia",
+      "label": "Central Asian countries",
+      "articleNoun": "a Central Asian country"
+    },
+    {
+      "id": "western-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "western-asia",
+      "label": "Western Asian countries",
+      "articleNoun": "a Western Asian country"
+    },
+    {
+      "id": "north-africa",
+      "domain": "country",
+      "type": "club",
+      "club": "north-africa",
+      "label": "North African countries",
+      "articleNoun": "a North African country"
+    },
+    {
+      "id": "west-africa",
+      "domain": "country",
+      "type": "club",
+      "club": "west-africa",
+      "label": "West African countries",
+      "articleNoun": "a West African country"
+    },
+    {
+      "id": "central-africa",
+      "domain": "country",
+      "type": "club",
+      "club": "central-africa",
+      "label": "Central African countries",
+      "articleNoun": "a Central African country"
+    },
+    {
+      "id": "east-africa",
+      "domain": "country",
+      "type": "club",
+      "club": "east-africa",
+      "label": "East African countries",
+      "articleNoun": "an East African country"
+    },
+    {
+      "id": "southern-africa",
+      "domain": "country",
+      "type": "club",
+      "club": "southern-africa",
+      "label": "Southern African countries",
+      "articleNoun": "a Southern African country"
+    },
+    {
+      "id": "northern-europe",
+      "domain": "country",
+      "type": "club",
+      "club": "northern-europe",
+      "label": "Northern European countries",
+      "articleNoun": "a Northern European country"
+    },
+    {
+      "id": "western-europe",
+      "domain": "country",
+      "type": "club",
+      "club": "western-europe",
+      "label": "Western European countries",
+      "articleNoun": "a Western European country"
+    },
+    {
+      "id": "southern-europe",
+      "domain": "country",
+      "type": "club",
+      "club": "southern-europe",
+      "label": "Southern European countries",
+      "articleNoun": "a Southern European country"
+    },
+    {
+      "id": "eastern-europe",
+      "domain": "country",
+      "type": "club",
+      "club": "eastern-europe",
+      "label": "Eastern European countries",
+      "articleNoun": "an Eastern European country"
+    },
+    {
+      "id": "central-america",
+      "domain": "country",
+      "type": "club",
+      "club": "central-america",
+      "label": "Central American countries",
+      "articleNoun": "a Central American country"
+    },
+    {
+      "id": "caribbean",
+      "domain": "country",
+      "type": "club",
+      "club": "caribbean",
+      "label": "Caribbean countries",
+      "articleNoun": "a Caribbean country"
     }
   ],
   "city": [
     {
-      "id": "cities", "domain": "city", "type": "all",
-      "label": "cities worldwide", "articleNoun": "a city",
+      "id": "cities",
+      "domain": "city",
+      "type": "all",
+      "label": "cities worldwide",
+      "articleNoun": "a city",
       "rule": "Any city in the metric's table",
       "ruleShort": "all cities in the data",
       "source": "rankd city datasets, 2026",
       "sourceUrl": "https://github.com/MichaelYao88/rankd"
     },
     {
-      "id": "capitals", "domain": "city", "type": "cityCapitals",
-      "label": "capital cities", "articleNoun": "a capital city",
+      "id": "capitals",
+      "domain": "city",
+      "type": "cityCapitals",
+      "label": "capital cities",
+      "articleNoun": "a capital city",
       "rule": "National capital city (rankd national capitals table)",
       "ruleShort": "national capital",
       "source": "rankd national capitals table (Wikidata P625), 2026",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
     },
     {
-      "id": "megacities", "domain": "city", "type": "cityMetric", "datasetId": "city-metro-population", "op": ">=", "value": 10000000,
-      "label": "megacities", "articleNoun": "a megacity",
+      "id": "megacities",
+      "domain": "city",
+      "type": "cityMetric",
+      "datasetId": "city-metro-population",
+      "op": ">=",
+      "value": 10000000,
+      "label": "megacities",
+      "articleNoun": "a megacity",
       "rule": "Metro population of at least 10 million (UN WUP, 2018)",
       "ruleShort": "metro population ≥ 10M",
       "source": "UN World Urbanization Prospects 2018",
       "sourceUrl": "https://population.un.org/wup/",
-      "avoidMetrics": ["city-metro-population"]
+      "avoidMetrics": [
+        "city-metro-population"
+      ]
     },
     {
-      "id": "big-metros", "domain": "city", "type": "cityMetric", "datasetId": "city-metro-population", "op": ">=", "value": 5000000,
-      "label": "big metros", "articleNoun": "a metro area over 5 million people",
+      "id": "big-metros",
+      "domain": "city",
+      "type": "cityMetric",
+      "datasetId": "city-metro-population",
+      "op": ">=",
+      "value": 5000000,
+      "label": "big metros",
+      "articleNoun": "a metro area over 5 million people",
       "rule": "Metro population of at least 5 million (UN WUP, 2018)",
       "ruleShort": "metro population ≥ 5M",
       "source": "UN World Urbanization Prospects 2018",
       "sourceUrl": "https://population.un.org/wup/",
-      "avoidMetrics": ["city-metro-population"]
+      "avoidMetrics": [
+        "city-metro-population"
+      ]
     },
     {
-      "id": "million-plus", "domain": "city", "type": "cityMetric", "datasetId": "city-metro-population", "op": ">=", "value": 1000000,
-      "label": "million-plus metros", "articleNoun": "a metro area over 1 million people",
+      "id": "million-plus",
+      "domain": "city",
+      "type": "cityMetric",
+      "datasetId": "city-metro-population",
+      "op": ">=",
+      "value": 1000000,
+      "label": "million-plus metros",
+      "articleNoun": "a metro area over 1 million people",
       "rule": "Metro population of at least 1 million (UN WUP, 2018)",
       "ruleShort": "metro population ≥ 1M",
       "source": "UN World Urbanization Prospects 2018",
       "sourceUrl": "https://population.un.org/wup/",
-      "avoidMetrics": ["city-metro-population"]
+      "avoidMetrics": [
+        "city-metro-population"
+      ]
     },
     {
-      "id": "in-rich", "domain": "city", "type": "cityCountry", "countryFrame": "rich",
-      "label": "cities in rich countries", "articleNoun": "a city in a rich country"
+      "id": "in-rich",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "rich",
+      "label": "cities in rich countries",
+      "articleNoun": "a city in a rich country"
     },
     {
-      "id": "in-very-rich", "domain": "city", "type": "cityCountry", "countryFrame": "very-rich",
-      "label": "cities in very rich countries", "articleNoun": "a city in a very rich country"
+      "id": "in-very-rich",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "very-rich",
+      "label": "cities in very rich countries",
+      "articleNoun": "a city in a very rich country"
     },
     {
-      "id": "in-africa", "domain": "city", "type": "cityCountry", "countryFrame": "africa",
-      "label": "African cities", "articleNoun": "an African city"
+      "id": "in-africa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "africa",
+      "label": "African cities",
+      "articleNoun": "an African city"
     },
     {
-      "id": "in-asia", "domain": "city", "type": "cityCountry", "countryFrame": "asia",
-      "label": "Asian cities", "articleNoun": "an Asian city"
+      "id": "in-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "asia",
+      "label": "Asian cities",
+      "articleNoun": "an Asian city"
     },
     {
-      "id": "in-europe", "domain": "city", "type": "cityCountry", "countryFrame": "europe",
-      "label": "European cities", "articleNoun": "a European city"
+      "id": "in-europe",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "europe",
+      "label": "European cities",
+      "articleNoun": "a European city"
     },
     {
-      "id": "in-north-america", "domain": "city", "type": "cityCountry", "countryFrame": "north-america",
-      "label": "North American cities", "articleNoun": "a North American city"
+      "id": "in-north-america",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "north-america",
+      "label": "North American cities",
+      "articleNoun": "a North American city"
     },
     {
-      "id": "in-south-america", "domain": "city", "type": "cityCountry", "countryFrame": "south-america",
-      "label": "South American cities", "articleNoun": "a South American city"
+      "id": "in-south-america",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "south-america",
+      "label": "South American cities",
+      "articleNoun": "a South American city"
     },
     {
-      "id": "in-oceania", "domain": "city", "type": "cityCountry", "countryFrame": "oceania",
-      "label": "Oceanian cities", "articleNoun": "an Oceanian city"
+      "id": "in-oceania",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "oceania",
+      "label": "Oceanian cities",
+      "articleNoun": "an Oceanian city"
     },
     {
-      "id": "in-latin-america", "domain": "city", "type": "cityCountry", "countryFrame": "latin-america",
-      "label": "Latin American and Caribbean cities", "articleNoun": "a Latin American or Caribbean city"
+      "id": "in-latin-america",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "latin-america",
+      "label": "Latin American and Caribbean cities",
+      "articleNoun": "a Latin American or Caribbean city"
     },
     {
-      "id": "in-landlocked", "domain": "city", "type": "cityCountry", "countryFrame": "landlocked",
-      "label": "cities in landlocked countries", "articleNoun": "a city in a landlocked country"
+      "id": "in-landlocked",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "landlocked",
+      "label": "cities in landlocked countries",
+      "articleNoun": "a city in a landlocked country"
     },
     {
-      "id": "in-monarchies", "domain": "city", "type": "cityCountry", "countryFrame": "monarchies",
-      "label": "cities in monarchies", "articleNoun": "a city in a monarchy"
+      "id": "in-monarchies",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "monarchies",
+      "label": "cities in monarchies",
+      "articleNoun": "a city in a monarchy"
     },
     {
-      "id": "in-mcdonalds", "domain": "city", "type": "cityCountry", "countryFrame": "mcdonalds",
-      "label": "cities in McDonald's countries", "articleNoun": "a city in a McDonald's country"
+      "id": "in-mcdonalds",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "mcdonalds",
+      "label": "cities in McDonald's countries",
+      "articleNoun": "a city in a McDonald's country"
     },
     {
-      "id": "in-usa", "domain": "city", "type": "cityCountry", "countryFrame": "usa",
-      "label": "US cities", "articleNoun": "a US city"
+      "id": "in-usa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "usa",
+      "label": "US cities",
+      "articleNoun": "a US city"
     },
     {
-      "id": "in-eu", "domain": "city", "type": "cityCountry", "countryFrame": "eu",
-      "label": "cities in EU countries", "articleNoun": "a city in an EU country"
+      "id": "in-eu",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "eu",
+      "label": "cities in EU countries",
+      "articleNoun": "a city in an EU country"
     },
     {
-      "id": "in-oecd", "domain": "city", "type": "cityCountry", "countryFrame": "oecd",
-      "label": "cities in OECD countries", "articleNoun": "a city in an OECD country"
+      "id": "in-oecd",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "oecd",
+      "label": "cities in OECD countries",
+      "articleNoun": "a city in an OECD country"
     },
     {
-      "id": "in-nato", "domain": "city", "type": "cityCountry", "countryFrame": "nato",
-      "label": "cities in NATO countries", "articleNoun": "a city in a NATO country"
+      "id": "in-nato",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "nato",
+      "label": "cities in NATO countries",
+      "articleNoun": "a city in a NATO country"
     },
     {
-      "id": "in-arab-league", "domain": "city", "type": "cityCountry", "countryFrame": "arab-league",
-      "label": "cities in Arab countries", "articleNoun": "a city in an Arab country"
+      "id": "in-arab-league",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "arab-league",
+      "label": "cities in Arab countries",
+      "articleNoun": "a city in an Arab country"
     },
     {
-      "id": "in-former-communist", "domain": "city", "type": "cityCountry", "countryFrame": "former-communist",
-      "label": "cities in former communist countries", "articleNoun": "a city in a former communist country"
+      "id": "in-former-communist",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "former-communist",
+      "label": "cities in former communist countries",
+      "articleNoun": "a city in a former communist country"
     },
     {
-      "id": "in-island-nations", "domain": "city", "type": "cityCountry", "countryFrame": "island-nations",
-      "label": "cities in island nations", "articleNoun": "a city in an island nation"
+      "id": "in-island-nations",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "island-nations",
+      "label": "cities in island nations",
+      "articleNoun": "a city in an island nation"
     },
     {
-      "id": "in-english-speaking", "domain": "city", "type": "cityCountry", "countryFrame": "english-speaking",
-      "label": "cities in English-speaking countries", "articleNoun": "a city in an English-speaking country"
+      "id": "in-english-speaking",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "english-speaking",
+      "label": "cities in English-speaking countries",
+      "articleNoun": "a city in an English-speaking country"
     },
     {
-      "id": "in-french-speaking", "domain": "city", "type": "cityCountry", "countryFrame": "french-speaking",
-      "label": "cities in French-speaking countries", "articleNoun": "a city in a French-speaking country"
+      "id": "in-french-speaking",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "french-speaking",
+      "label": "cities in French-speaking countries",
+      "articleNoun": "a city in a French-speaking country"
     },
     {
-      "id": "in-spanish-speaking", "domain": "city", "type": "cityCountry", "countryFrame": "spanish-speaking",
-      "label": "cities in Spanish-speaking countries", "articleNoun": "a city in a Spanish-speaking country"
+      "id": "in-spanish-speaking",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "spanish-speaking",
+      "label": "cities in Spanish-speaking countries",
+      "articleNoun": "a city in a Spanish-speaking country"
     },
     {
-      "id": "in-drives-left", "domain": "city", "type": "cityCountry", "countryFrame": "drives-left",
-      "label": "cities in countries that drive on the left", "articleNoun": "a city in a country that drives on the left"
+      "id": "in-drives-left",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "drives-left",
+      "label": "cities in countries that drive on the left",
+      "articleNoun": "a city in a country that drives on the left"
     },
     {
-      "id": "capital-rich", "domain": "city", "type": "cityAllOf", "allOf": ["capitals", "in-rich"],
-      "label": "capital cities in rich countries", "articleNoun": "a capital city in a rich country",
+      "id": "capital-rich",
+      "domain": "city",
+      "type": "cityAllOf",
+      "allOf": [
+        "capitals",
+        "in-rich"
+      ],
+      "label": "capital cities in rich countries",
+      "articleNoun": "a capital city in a rich country",
       "rule": "National capital in a country with GDP per capita over $20,000",
       "ruleShort": "capital + rich country",
       "source": "rankd national capitals table + World Bank GDP per capita, 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD"
     },
     {
-      "id": "megacity-asia", "domain": "city", "type": "cityAllOf", "allOf": ["megacities", "in-asia"],
-      "label": "Asian megacities", "articleNoun": "an Asian megacity",
+      "id": "megacity-asia",
+      "domain": "city",
+      "type": "cityAllOf",
+      "allOf": [
+        "megacities",
+        "in-asia"
+      ],
+      "label": "Asian megacities",
+      "articleNoun": "an Asian megacity",
       "rule": "Metro population ≥ 10 million in an Asian country",
       "ruleShort": "megacity + Asia",
       "source": "UN World Urbanization Prospects 2018 + rankd country attributes",
       "sourceUrl": "https://population.un.org/wup/",
-      "avoidMetrics": ["city-metro-population"]
+      "avoidMetrics": [
+        "city-metro-population"
+      ]
     },
     {
-      "id": "capital-landlocked", "domain": "city", "type": "cityAllOf", "allOf": ["capitals", "in-landlocked"],
-      "label": "capital cities in landlocked countries", "articleNoun": "a capital city in a landlocked country",
+      "id": "capital-landlocked",
+      "domain": "city",
+      "type": "cityAllOf",
+      "allOf": [
+        "capitals",
+        "in-landlocked"
+      ],
+      "label": "capital cities in landlocked countries",
+      "articleNoun": "a capital city in a landlocked country",
       "rule": "National capital in a country with no coastline",
       "ruleShort": "capital + landlocked country",
       "source": "rankd national capitals + country attributes tables, 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country"
     },
     {
-      "id": "megacity-rich", "domain": "city", "type": "cityAllOf", "allOf": ["megacities", "in-rich"],
-      "label": "megacities in rich countries", "articleNoun": "a megacity in a rich country",
+      "id": "megacity-rich",
+      "domain": "city",
+      "type": "cityAllOf",
+      "allOf": [
+        "megacities",
+        "in-rich"
+      ],
+      "label": "megacities in rich countries",
+      "articleNoun": "a megacity in a rich country",
       "rule": "Metro population ≥ 10 million in a country with GDP per capita over $20,000",
       "ruleShort": "megacity + rich country",
       "source": "UN WUP 2018 + World Bank GDP per capita, 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-      "avoidMetrics": ["city-metro-population"]
+      "avoidMetrics": [
+        "city-metro-population"
+      ]
+    },
+    {
+      "id": "in-east-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "east-asia",
+      "label": "East Asian cities",
+      "articleNoun": "an East Asian city"
+    },
+    {
+      "id": "in-southeast-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "southeast-asia",
+      "label": "Southeast Asian cities",
+      "articleNoun": "a Southeast Asian city"
+    },
+    {
+      "id": "in-south-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "south-asia",
+      "label": "South Asian cities",
+      "articleNoun": "a South Asian city"
+    },
+    {
+      "id": "in-central-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "central-asia",
+      "label": "Central Asian cities",
+      "articleNoun": "a Central Asian city"
+    },
+    {
+      "id": "in-western-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "western-asia",
+      "label": "Western Asian cities",
+      "articleNoun": "a Western Asian city"
+    },
+    {
+      "id": "in-north-africa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "north-africa",
+      "label": "North African cities",
+      "articleNoun": "a North African city"
+    },
+    {
+      "id": "in-west-africa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "west-africa",
+      "label": "West African cities",
+      "articleNoun": "a West African city"
+    },
+    {
+      "id": "in-central-africa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "central-africa",
+      "label": "Central African cities",
+      "articleNoun": "a Central African city"
+    },
+    {
+      "id": "in-east-africa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "east-africa",
+      "label": "East African cities",
+      "articleNoun": "an East African city"
+    },
+    {
+      "id": "in-southern-africa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "southern-africa",
+      "label": "Southern African cities",
+      "articleNoun": "a Southern African city"
+    },
+    {
+      "id": "in-northern-europe",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "northern-europe",
+      "label": "Northern European cities",
+      "articleNoun": "a Northern European city"
+    },
+    {
+      "id": "in-western-europe",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "western-europe",
+      "label": "Western European cities",
+      "articleNoun": "a Western European city"
+    },
+    {
+      "id": "in-southern-europe",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "southern-europe",
+      "label": "Southern European cities",
+      "articleNoun": "a Southern European city"
+    },
+    {
+      "id": "in-eastern-europe",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "eastern-europe",
+      "label": "Eastern European cities",
+      "articleNoun": "an Eastern European city"
+    },
+    {
+      "id": "in-central-america",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "central-america",
+      "label": "Central American cities",
+      "articleNoun": "a Central American city"
+    },
+    {
+      "id": "in-caribbean",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "caribbean",
+      "label": "Caribbean cities",
+      "articleNoun": "a Caribbean city"
     }
   ]
 }

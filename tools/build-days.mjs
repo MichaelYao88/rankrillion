@@ -8,6 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { TIERS as TIER_DEFS, tierForRank } from "../src/game-core.mjs";
+const TIERS = TIER_DEFS.map(t => t.id);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
@@ -24,30 +26,31 @@ const framesCfg = readJson("content/frames.json");
 const countryAliases = readJson("content/country-aliases.json");
 const cityAliases = readJson("content/city-aliases.json");
 const clubs = readJson("content/clubs.json");
+const regions = readJson("content/regions.json");
+const groups = { ...clubs, ...regions };
 
 const countries = countriesFile.countries;
 const countryByIso = new Map(countries.map(c => [c.iso3, c]));
 const canonical = new Set(countries.map(c => c.iso3));
 const datasets = catalog.datasets;
-const clubMembers = new Map();
-for (const [clubId, club] of Object.entries(clubs)) {
-  const bad = (club.members || []).filter(m => !canonical.has(m));
-  if (bad.length) throw new Error(`club ${clubId} has non-country members: ${bad.join(", ")}`);
-  if (!club.label || !club.rule || !club.source || !club.sourceUrl) throw new Error(`club ${clubId} is missing metadata`);
-  clubMembers.set(clubId, new Set(club.members));
+const groupMembers = new Map();
+for (const [groupId, group] of Object.entries(groups)) {
+  const bad = (group.members || []).filter(m => !canonical.has(m));
+  if (bad.length) throw new Error(`group ${groupId} has non-country members: ${bad.join(", ")}`);
+  if (!group.label || !group.rule || !group.source || !group.sourceUrl) throw new Error(`group ${groupId} is missing metadata`);
+  groupMembers.set(groupId, new Set(group.members));
 }
-
-export const TIERS = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
-export const TIER_POINTS = [100, 85, 60, 30, 15, 10];
 
 const START_DATE = "2026-12-22";
 const DAY_COUNT = 30;
 const COUNTRY_PER_DAY = 4;
 const CITY_PER_DAY = 3;
-const MIN_ELIGIBLE = 20;
+const MIN_ELIGIBLE = 5;
 const MAX_ELIGIBLE = 1500;
 const METRIC_GAP = 4;
 const FRAME_GAP = 3;
+const SENSITIVE_PER_DAY = 2;
+const SENSITIVE_BOOST = 4;
 const SCHEDULE_SEED = 20261222;
 
 // ---------------------------------------------------------------------------
@@ -111,12 +114,12 @@ const countryFrameSets = new Map();
 // Club frames and city-to-country frames inherit their visible rule/source text.
 for (const frame of framesCfg.country) {
   if (frame.type === "club") {
-    const club = clubs[frame.club];
-    if (!club) throw new Error(`unknown club ${frame.club}`);
-    frame.rule = frame.rule || club.rule;
-    frame.ruleShort = frame.ruleShort || club.label;
-    frame.source = frame.source || club.source;
-    frame.sourceUrl = frame.sourceUrl || club.sourceUrl;
+    const group = groups[frame.club];
+    if (!group) throw new Error(`unknown group ${frame.club}`);
+    frame.rule = frame.rule || group.rule;
+    frame.ruleShort = frame.ruleShort || group.label;
+    frame.source = frame.source || group.source;
+    frame.sourceUrl = frame.sourceUrl || group.sourceUrl;
   }
 }
 for (const frame of framesCfg.city) {
@@ -179,8 +182,8 @@ function countryFrameMembers(frameId, stack = new Set()) {
       }
     }
   } else if (frame.type === "club") {
-    const membersSet = clubMembers.get(frame.club);
-    if (!membersSet) throw new Error(`unknown club ${frame.club}`);
+    const membersSet = groupMembers.get(frame.club);
+    if (!membersSet) throw new Error(`unknown group ${frame.club}`);
     for (const iso3 of membersSet) if (canonical.has(iso3)) members.add(iso3);
   } else if (frame.type === "countryAllOf") {
     const sets = frame.allOf.map(id => countryFrameMembers(id, stack));
@@ -257,15 +260,9 @@ function frameAvoidMetrics(frameId, domain) {
 // ---------------------------------------------------------------------------
 // Prompt candidate builder
 // ---------------------------------------------------------------------------
-const TIER_INDEX = new Map(TIERS.map((name, i) => [name, i]));
-
-function scoreForRank(rank, uniqueTop) {
-  if (rank === 1 && uniqueTop) return { tierIdx: 0, points: TIER_POINTS[0] };
-  if (rank <= 3) return { tierIdx: 1, points: TIER_POINTS[1] };
-  if (rank <= 9) return { tierIdx: 2, points: TIER_POINTS[2] };
-  if (rank <= 19) return { tierIdx: 3, points: TIER_POINTS[3] };
-  if (rank <= 40) return { tierIdx: 4, points: TIER_POINTS[4] };
-  return { tierIdx: 5, points: TIER_POINTS[5] };
+function scoreForRank(rank, uniqueTop, total) {
+  const t = tierForRank(rank, uniqueTop, total);
+  return { tierIdx: t.tierIdx, points: t.points };
 }
 
 function countryAnswerAliases(iso3) {
@@ -301,7 +298,7 @@ function makeCandidate(domain, metric, frame, rawEntries) {
   }
   const uniqueTop = sorted.filter(e => e.rank === 1).length === 1;
   const answers = sorted.map(e => {
-    const { tierIdx, points } = scoreForRank(e.rank, uniqueTop);
+    const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, sorted.length);
     return [e.name, e.iso3, e.emoji, e.value, e.rank, points, tierIdx, e.aliases];
   });
   return {
@@ -344,6 +341,7 @@ function buildCandidatesForDomain(domain) {
       emoji: ds.emoji || "",
       scope: ds.scope || "",
       rankdTitle: ds.rankdTitle || mcfg.id,
+      sensitive: !!mcfg.sensitive,
     };
     const perSignature = new Map();
     for (const frame of frameList) {
@@ -385,7 +383,7 @@ function buildCandidatesForDomain(domain) {
       if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) continue;
       // Drop degenerate prompts where nearly everything ties (e.g. landlocked coastline length).
       const distinctValues = new Set(rawEntries.map(e => e.value)).size;
-      if (distinctValues < 5) continue;
+      if (distinctValues < Math.min(5, rawEntries.length)) continue;
       const topValue = metric.direction === "low"
         ? Math.min(...rawEntries.map(e => e.value))
         : Math.max(...rawEntries.map(e => e.value));
@@ -407,8 +405,8 @@ function buildCandidatesForDomain(domain) {
 // ---------------------------------------------------------------------------
 // Scheduler: independent per domain. Randomised greedy with deterministic seed.
 // ---------------------------------------------------------------------------
-function scheduleDomain(candidates, perDay, seed, label) {
-  const byPair = new Map(candidates.map(c => [c.pairKey, c]));
+function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, maxSensitive = perDay } = {}) {
+  if (minSensitive > perDay) throw new Error(`${label}: minSensitive ${minSensitive} exceeds perDay ${perDay}`);
   for (let attempt = 0; attempt < 4000; attempt++) {
     const rng = mulberry32(seed + attempt * 104729);
     const lastMetric = new Map();
@@ -422,6 +420,7 @@ function scheduleDomain(candidates, perDay, seed, label) {
       const chosen = [];
       const framesToday = new Set();
       const metricsToday = new Set();
+      let sensitiveToday = 0;
       for (let slot = 0; slot < perDay; slot++) {
         const available = candidates.filter(c =>
           !framesToday.has(c.frameId) &&
@@ -431,16 +430,25 @@ function scheduleDomain(candidates, perDay, seed, label) {
           (!lastFrame.has(c.frameId) || day - lastFrame.get(c.frameId) >= FRAME_GAP)
         );
         if (!available.length) { ok = false; break; }
-        const weights = available.map(c => {
+        let pool = available;
+        if (slot < minSensitive) {
+          pool = available.filter(c => c.metric.sensitive);
+        } else if (sensitiveToday >= maxSensitive) {
+          pool = available.filter(c => !c.metric.sensitive);
+        }
+        if (!pool.length) { ok = false; break; }
+        const weights = pool.map(c => {
           const mUse = usageMetric.get(c.metricId) || 0;
           const fUse = usageFrame.get(c.frameId) || 0;
           // Prefer under-used metrics/frames so scarce metrics are not left behind.
-          return 1 / (1 + mUse * 2 + fUse);
+          const base = 1 / (1 + mUse * 2 + fUse);
+          return base * (c.metric.sensitive ? SENSITIVE_BOOST : 1);
         });
-        const pick = pickWeighted(available, weights, rng);
+        const pick = pickWeighted(pool, weights, rng);
         chosen.push(pick);
         framesToday.add(pick.frameId);
         metricsToday.add(pick.metricId);
+        if (pick.metric.sensitive) sensitiveToday += 1;
         usedPairs.add(pick.pairKey);
         usageMetric.set(pick.metricId, (usageMetric.get(pick.metricId) || 0) + 1);
         usageFrame.set(pick.frameId, (usageFrame.get(pick.frameId) || 0) + 1);
@@ -469,7 +477,7 @@ function buildAll() {
   console.log("City metric candidates:", cityResult.candidates.length);
   for (const d of cityResult.diagnostics) console.log(` city ${d.metricId}: ${d.count} (${d.frames.slice(0, 8).join(", ")}${d.frames.length > 8 ? ", …" : ""})`);
 
-  const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country");
+  const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1 });
   const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city");
 
   const days = [];
@@ -508,6 +516,7 @@ function buildAll() {
         direction: c.metric.direction,
         deep: c.metric.deep,
         category: c.metric.category,
+        sensitive: !!c.metric.sensitive,
       },
       eligible: c.eligible,
       answers: c.answers,
@@ -538,7 +547,7 @@ function buildAll() {
       return {
         id: m.id, domain: ds.domain, title: m.title, category: m.category, direction: m.direction,
         stat: ds.stat, unit: ds.unit, year: ds.year, source: ds.src, sourceUrl: ds.url, caveat: ds.caveat,
-        rankdTitle: ds.rankdTitle,
+        rankdTitle: ds.rankdTitle, sensitive: !!m.sensitive,
       };
     }),
   };

@@ -1,0 +1,114 @@
+{
+  "east-asia": {
+    "label": "East Asian countries",
+    "rule": "UN M49 Eastern Asia (5 countries in the 196-country table; Taiwan is not included)",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["CHN", "PRK", "KOR", "JPN", "MNG"]
+  },
+  "southeast-asia": {
+    "label": "Southeast Asian countries",
+    "rule": "UN M49 South-eastern Asia",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["BRN", "KHM", "IDN", "LAO", "MYS", "MMR", "PHL", "SGP", "THA", "TLS", "VNM"]
+  },
+  "south-asia": {
+    "label": "South Asian countries",
+    "rule": "UN M49 Southern Asia (including Iran)",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["AFG", "BGD", "BTN", "IND", "IRN", "MDV", "NPL", "PAK", "LKA"]
+  },
+  "central-asia": {
+    "label": "Central Asian countries",
+    "rule": "UN M49 Central Asia",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["KAZ", "KGZ", "TJK", "TKM", "UZB"]
+  },
+  "western-asia": {
+    "label": "Western Asian countries",
+    "rule": "UN M49 Western Asia (the Caucasus, Cyprus and the Middle East)",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["ARM", "AZE", "BHR", "CYP", "GEO", "IRQ", "ISR", "JOR", "KWT", "LBN", "OMN", "PSE", "QAT", "SAU", "SYR", "TUR", "ARE", "YEM"]
+  },
+  "north-africa": {
+    "label": "North African countries",
+    "rule": "UN M49 Northern Africa",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["DZA", "EGY", "LBY", "MAR", "SDN", "TUN"]
+  },
+  "west-africa": {
+    "label": "West African countries",
+    "rule": "UN M49 Western Africa",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["BEN", "BFA", "CPV", "CIV", "GMB", "GHA", "GIN", "GNB", "LBR", "MLI", "MRT", "NER", "NGA", "SEN", "SLE", "TGO"]
+  },
+  "central-africa": {
+    "label": "Central African countries",
+    "rule": "UN M49 Middle Africa",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["AGO", "CMR", "CAF", "TCD", "COG", "COD", "GNQ", "GAB", "STP"]
+  },
+  "east-africa": {
+    "label": "East African countries",
+    "rule": "UN M49 Eastern Africa",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["BDI", "COM", "DJI", "ERI", "ETH", "KEN", "MDG", "MWI", "MUS", "MOZ", "RWA", "SYC", "SOM", "SSD", "TZA", "UGA", "ZMB", "ZWE"]
+  },
+  "southern-africa": {
+    "label": "Southern African countries",
+    "rule": "UN M49 Southern Africa",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["BWA", "SWZ", "LSO", "NAM", "ZAF"]
+  },
+  "northern-europe": {
+    "label": "Northern European countries",
+    "rule": "UN M49 Northern Europe",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["DNK", "EST", "FIN", "ISL", "IRL", "LVA", "LTU", "NOR", "SWE", "GBR"]
+  },
+  "western-europe": {
+    "label": "Western European countries",
+    "rule": "UN M49 Western Europe",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["AUT", "BEL", "FRA", "DEU", "LIE", "LUX", "MCO", "NLD", "CHE"]
+  },
+  "southern-europe": {
+    "label": "Southern European countries",
+    "rule": "UN M49 Southern Europe, with Kosovo included",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["ALB", "AND", "BIH", "HRV", "GRC", "ITA", "MLT", "MNE", "MKD", "PRT", "SMR", "SRB", "SVN", "ESP", "VAT", "XKX"]
+  },
+  "eastern-europe": {
+    "label": "Eastern European countries",
+    "rule": "UN M49 Eastern Europe",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["BLR", "BGR", "CZE", "HUN", "MDA", "POL", "ROU", "RUS", "SVK", "UKR"]
+  },
+  "central-america": {
+    "label": "Central American countries",
+    "rule": "UN M49 Central America",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["BLZ", "CRI", "SLV", "GTM", "HND", "MEX", "NIC", "PAN"]
+  },
+  "caribbean": {
+    "label": "Caribbean countries",
+    "rule": "UN M49 Caribbean",
+    "source": "UN Statistics Division, M49 standard country or area codes",
+    "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+    "members": ["ATG", "BHS", "BRB", "CUB", "DMA", "DOM", "GRD", "HTI", "JAM", "KNA", "LCA", "VCT", "TTO"]
+  }
+}

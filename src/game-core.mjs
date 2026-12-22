@@ -2,17 +2,32 @@
 
 export const TIERS = [
   { id: "rankrillion", name: "One in a Rankrillion", glyph: "💎", points: 100, blurb: "The unique #1 answer." },
-  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "#2–3, or #1–3 when #1 is tied." },
-  { id: "ishowspeed", name: "IshowSpeed", subtitle: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "#4–9." },
-  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "#10–19." },
-  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "#20–40." },
-  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "#41+." },
+  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~1.5% (ranks 2–3 in a 196-country field)." },
+  { id: "ishowspeed", name: "IshowSpeed", subtitle: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~5% (ranks 4–9 in a 196-country field)." },
+  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~10% (ranks 10–19 in a 196-country field)." },
+  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Top ~20% (ranks 20–40 in a 196-country field)." },
+  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "The rest of the eligible field." },
 ];
 
 export const TIER_BY_ID = new Map(TIERS.map(t => [t.id, t]));
 export const MISS_GLYPH = "⬛";
 export const PROMPT_LIMIT_MS = 25_000;
 export const MAX_SCORE = 700;
+export const BASELINE_FIELD = 196;
+
+// Percentage cuts are anchored to the original 196-country ladder:
+// unique #1 + ranks 2-3 Deep Cut (top 1.53%), ranks 4-9 IshowSpeed (top 4.59%),
+// ranks 10-19 Immigrant (top 9.69%), ranks 20-40 Tourist (top 20.41%).
+// Small fields keep at least one answer per tier where possible; large city fields scale up.
+export function tierCutoffs(total) {
+  const n = Math.max(0, Number(total) || 0);
+  const pct = k => Math.ceil((n * k) / BASELINE_FIELD);
+  const deep = Math.max(2, pct(3));
+  const ishow = Math.max(deep + 1, pct(9));
+  const immigrant = Math.max(ishow + 1, pct(19));
+  const tourist = Math.max(immigrant + 1, pct(40));
+  return { deep, ishow, immigrant, tourist };
+}
 
 export function normalizeText(value) {
   return String(value || "")
@@ -30,12 +45,13 @@ export function baseCityName(name) {
   return String(name || "").replace(/,\s*(?:[A-Za-z]{2}|D\.?\s*C\.?)\s*$/i, "").trim();
 }
 
-export function tierForRank(rank, uniqueTop) {
+export function tierForRank(rank, uniqueTop, total = BASELINE_FIELD) {
   if (rank === 1 && uniqueTop) return { tierIdx: 0, points: 100, id: "rankrillion" };
-  if (rank <= 3) return { tierIdx: 1, points: 85, id: "deepcut" };
-  if (rank <= 9) return { tierIdx: 2, points: 60, id: "ishowspeed" };
-  if (rank <= 19) return { tierIdx: 3, points: 30, id: "immigrant" };
-  if (rank <= 40) return { tierIdx: 4, points: 15, id: "tourist" };
+  const cuts = tierCutoffs(total);
+  if (rank <= cuts.deep) return { tierIdx: 1, points: 85, id: "deepcut" };
+  if (rank <= cuts.ishow) return { tierIdx: 2, points: 60, id: "ishowspeed" };
+  if (rank <= cuts.immigrant) return { tierIdx: 3, points: 30, id: "immigrant" };
+  if (rank <= cuts.tourist) return { tierIdx: 4, points: 15, id: "tourist" };
   return { tierIdx: 5, points: 10, id: "npc" };
 }
 

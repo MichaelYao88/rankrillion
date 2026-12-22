@@ -101,7 +101,7 @@ const summary = [];
 for (const domain of ["country", "city"]) {
   for (const cfg of metricConfig[domain] || []) {
     const j = loadDataset(cfg.id);
-    if (j.sens) throw new Error(`${cfg.id} is flagged sensitive in rankd`);
+    if (j.sens && !cfg.sensitive) throw new Error(`${cfg.id} is flagged sensitive in rankd; mark it "sensitive": true in content/metrics.json`);
     let rows;
     if (domain === "country") {
       rows = [];
@@ -149,9 +149,10 @@ for (const domain of ["country", "city"]) {
       caveat: j.caveat || "",
       hi: j.hi || "top",
       scope: scope || "",
+      sensitive: !!(j.sens || cfg.sensitive),
       rows,
     };
-    summary.push(`${cfg.id}: ${rows.length}`);
+    summary.push(`${cfg.id}: ${rows.length}${j.sens ? " (sensitive)" : ""}`);
   }
 }
 

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
-  matchAnswer, scoreResults, tierOfResult, formatShare, utcDateString,
+  tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
 } from "../src/game-core.mjs";
 
@@ -29,7 +29,7 @@ test("tier ladder matches the agreed ranks and points", () => {
     [10, 3, 30], [19, 3, 30], [20, 4, 15], [40, 4, 15], [41, 5, 10], [300, 5, 10],
   ];
   for (const [rank, tierIdx, points] of expected) {
-    const got = tierForRank(rank, true);
+    const got = tierForRank(rank, true, 196);
     assert.equal(got.tierIdx, tierIdx, `rank ${rank} tier`);
     assert.equal(got.points, points, `rank ${rank} points`);
     assert.equal(got.id, tiers[tierIdx]);
@@ -39,11 +39,35 @@ test("tier ladder matches the agreed ranks and points", () => {
   assert.equal(MAX_SCORE, 700);
 });
 
-test("tied #1 removes One in a Rankrillion and puts ranks 1-3 in Deep Cut", () => {
-  assert.equal(tierForRank(1, false).id, "deepcut");
-  assert.equal(tierForRank(1, false).points, 85);
-  assert.equal(tierForRank(3, false).id, "deepcut");
-  assert.equal(tierForRank(4, false).id, "ishowspeed");
+test("tier cutoffs scale by percentage from the 196-country baseline", () => {
+  assert.deepEqual(tierCutoffs(196), { deep: 3, ishow: 9, immigrant: 19, tourist: 40 });
+  assert.deepEqual(tierCutoffs(1200), { deep: 19, ishow: 56, immigrant: 117, tourist: 245 });
+  assert.deepEqual(tierCutoffs(100), { deep: 2, ishow: 5, immigrant: 10, tourist: 21 });
+  assert.deepEqual(tierCutoffs(55), { deep: 2, ishow: 3, immigrant: 6, tourist: 12 });
+  assert.deepEqual(tierCutoffs(20), { deep: 2, ishow: 3, immigrant: 4, tourist: 5 });
+  assert.deepEqual(tierCutoffs(5), { deep: 2, ishow: 3, immigrant: 4, tourist: 5 });
+  assert.equal(tierForRank(19, true, 1200).id, "deepcut");
+  assert.equal(tierForRank(20, true, 1200).id, "ishowspeed");
+  assert.equal(tierForRank(56, true, 1200).id, "ishowspeed");
+  assert.equal(tierForRank(57, true, 1200).id, "immigrant");
+  assert.equal(tierForRank(117, true, 1200).id, "immigrant");
+  assert.equal(tierForRank(118, true, 1200).id, "tourist");
+  assert.equal(tierForRank(245, true, 1200).id, "tourist");
+  assert.equal(tierForRank(246, true, 1200).id, "npc");
+  assert.equal(tierForRank(2, true, 5).id, "deepcut");
+  assert.equal(tierForRank(3, true, 5).id, "ishowspeed");
+  assert.equal(tierForRank(4, true, 5).id, "immigrant");
+  assert.equal(tierForRank(5, true, 5).id, "tourist");
+});
+
+test("tied #1 removes One in a Rankrillion and puts ranks through the Deep Cut cutoff in Deep Cut", () => {
+  assert.equal(tierForRank(1, false, 196).id, "deepcut");
+  assert.equal(tierForRank(1, false, 196).points, 85);
+  assert.equal(tierForRank(3, false, 196).id, "deepcut");
+  assert.equal(tierForRank(4, false, 196).id, "ishowspeed");
+  assert.equal(tierForRank(1, false, 55).id, "deepcut");
+  assert.equal(tierForRank(2, false, 55).id, "deepcut");
+  assert.equal(tierForRank(3, false, 55).id, "ishowspeed");
 });
 
 const samplePrompt = {
