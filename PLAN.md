@@ -56,30 +56,30 @@ Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · and ⬛ for a mi
 
 ## 4. Frames
 
-A frame always has a visible rule, a year, and a source link. Implemented in `content/frames.json`.
+A frame always has a visible rule, a year, and a source link. Implemented in `content/frames.json`, with curated membership sets in `content/clubs.json`.
 
-### Country frames (30)
+Frames are meant to be **instantly recognisable groups** — geography, population, income, history, clubs and language — not arbitrary thresholds on another dataset. (An early draft included frames like “high-renewables countries” and “highly connected countries”; those were removed after the first playtest because they felt like a random category filter.)
 
-- **Income:** rich (GDP pc > $20k), very rich (> $50k), middle income ($5k–$20k), lower income (< $5k)
-- **Geography:** Africa, Asia, Europe, North America (incl. Central America & Caribbean), South America, Oceania, landlocked, Mediterranean coast, Southern Hemisphere (capital south of the Equator)
-- **Size and people:** microstates (< 500k), countries over 50 million people, young countries (median age < 25), aging countries (65+ > 20%)
-- **Politics and society:** monarchies, countries that have had a female leader, full democracies (EIU > 8), countries without McDonald’s, highly connected countries (internet > 85%)
-- **Data-defined frames:** fast-growing economies (real GDP growth > 25%, 2020–24), high-obesity countries (> 30%), high-renewables countries (> 40%), heavily forested countries (> 50%), nuclear-power countries, countries with multiple time zones
+### Country frames (33 scheduled + United States context-only)
+
+- **Income:** rich (GDP pc > $20k), very rich (> $50k), middle-income ($5k–$20k), lower-income (< $5k)
+- **Geography:** African countries, Asian countries, European countries, North American countries (incl. Central America & Caribbean), South American countries, Oceanian countries, Latin American and Caribbean countries, landlocked countries, Mediterranean countries, the Southern Hemisphere (capital south of the Equator)
+- **Population:** microstates (< 500k), small countries (< 5M), countries over 50 million people, countries over 100 million people
+- **Politics and society:** monarchies, countries that have had a female leader, McDonald's countries, countries without McDonald's
+- **Clubs and culture (curated in `content/clubs.json`):** EU countries, OECD countries, NATO countries, Arab countries, former communist countries, island nations, English-speaking countries, French-speaking countries, Spanish-speaking countries, countries that drive on the left
 - **Context only:** United States (used by city joins; not scheduled as a country prompt)
 - **Fallback:** countries worldwide
 
-### City frames (36)
+### City frames (32)
 
-- **City-native:** capital cities, megacities (metro ≥ 10M), big metros (≥ 5M), million-plus metros, high-elevation cities (≥ 1,000 m), cities above 2,000 m, rainy cities (≥ 1,500 mm/yr), dry cities (≤ 400 mm/yr), sunny cities (≥ 3,000 h/yr), snowy cities (≥ 20 days/yr), hot cities (≥ 75 days above 35°C), freezing-winter cities (record low ≤ −20°C), frost-free cities (record low > 0°C), cities with a metro, skyscraper cities (tallest building ≥ 300 m), polluted cities (PM2.5 ≥ 35 µg/m³)
-- **Country-joined:** cities in rich countries, cities in very rich countries, African / Asian / European / North American / South American / Oceanian cities, cities in landlocked countries, cities in monarchies, cities in McDonald’s countries, cities in countries with female leaders, US cities
-- **Composites:** capital cities in rich countries, Asian megacities, capital cities in landlocked countries, megacities in rich countries, snowy cities in rich countries
-- **Fallback:** cities worldwide
+- **City-native:** capital cities, megacities (metro ≥ 10M), big metros (≥ 5M), million-plus metros (≥ 1M), cities worldwide
+- **Country-joined:** cities in rich countries, cities in very rich countries, African / Asian / European / North American / South American / Oceanian / Latin American and Caribbean cities, cities in landlocked countries, cities in monarchies, cities in McDonald’s countries, US cities, cities in EU countries, cities in OECD countries, cities in NATO countries, cities in Arab countries, cities in former communist countries, cities in island nations, cities in English-speaking countries, cities in French-speaking countries, cities in Spanish-speaking countries, cities in countries that drive on the left
+- **Composites:** capital cities in rich countries, Asian megacities, megacities in rich countries, capital cities in landlocked countries
 
-### Later frames (need small curated tables)
+### Possible later frames
 
-- **Clubs:** EU, Eurozone, Schengen, OECD, NATO, G7, G20, OPEC, ASEAN, African Union, Arab League, GCC, Mercosur, Commonwealth, La Francophonie, CPLP, Nordic Council, CARICOM, Pacific Islands Forum, Visegrád, Baltic states, Balkans.
-- **Culture/language:** official English / French / Spanish / Portuguese / Arabic; drives on the left; island nations; coastal cities.
-- Club membership must be dated, since clubs change.
+- More dated clubs and regions (ASEAN, OPEC, Nordic Council, Commonwealth, Eurozone, Schengen, G7/G20 where membership size is enough for the ladder).
+- Coastal / island-city frames once city coordinates are in the city table.
 
 ## 5. Metrics
 
@@ -115,7 +115,8 @@ content/
   countries.json        196 countries: attributes, region, capital lat/lon, GDP pc
   catalog.json          normalized rows for 87 datasets, pinned to rankd commit SHA
   metrics.json          allowlist + prompt wording + direction + category
-  frames.json           66 frame definitions
+  frames.json           66 frame definitions (33 scheduled country + USA context + 32 city)
+  clubs.json            10 curated club/culture membership sets with sources
   country-aliases.json  common country aliases
   city-aliases.json     common city aliases
 src/
@@ -148,7 +149,7 @@ Key decisions:
 - Daily flow: prompt → 25s timer/one guess → reveal (tier, points, top 5, definitions, sources) → next → results.
 - Results: score /700, share text with emoji ladder, breakdown, next-puzzle countdown.
 - Autocomplete suggests from global countries/cities, never only the valid set.
-- `localStorage` key `rankrillion:v1:<date>` stores per-prompt results and remaining timer. Reload resumes mid-prompt or jumps to reveal/results.
+- `localStorage` key `rankrillion:v2:<date>` stores per-prompt results and remaining timer. Reload resumes mid-prompt or jumps to reveal/results.
 - Archive lists past days up to today; replay uses the frozen day file and local saved state.
 - Sources page generated from the snapshot: every frame and metric with links and caveats.
 - Mobile-first, keyboard accessible, reduced-motion supported, no external fonts or trackers.
@@ -165,10 +166,11 @@ Key decisions:
 - [x] Scaffold: static site, CI, Pages workflow.
 - [x] Country + city snapshot from rankd `4b8a89f`; 196 countries; 87 metrics.
 - [x] Frame registry (66 frames) and deterministic 30-day day builder with frozen files.
+- [x] Clean, recognisable frames: geography, population, income, history, clubs and language (10 curated club sets), with data-threshold frames removed after feedback.
 - [x] Game UI: timer, matching, tiers, ties, reveal, results, share, localStorage resume, archive, how to play, sources, about.
 - [x] Tests: scoring, tie rules, alias matching, data invariants, cooldowns, source metadata, static assets, deterministic build check.
 - [ ] Extend the schedule past 2027-01-20.
-- [ ] Add v2 club/culture frames and more city metrics.
+- [ ] Add more clubs/culture frames and more city attributes/metrics.
 - [ ] Licence decision and custom domain (optional).
 
 ## 10. Tests
@@ -207,3 +209,4 @@ Key decisions:
 | 2026-12-22 | Score by metric rank inside the frame, not by country population or rarity. |
 | 2026-12-22 | v1 uses the 196-country rankd attribute set; Taiwan excluded and documented. |
 | 2026-12-22 | Snapshot pinned to rankd `4b8a89f`; first 30 days frozen 2026-12-22 → 2027-01-20. |
+| 2026-12-22 | Frame cleanup: removed metric-threshold frames (high-renewables, high-obesity, young/aging, fast-growers, etc.) and derived city climate frames. Replaced with recognisable groups: income bands, continents/regions, population bands, and curated clubs/culture sets (EU, OECD, NATO, Arab countries, former communist countries, island nations, language groups, left-hand traffic). `localStorage` key bumped to v2. |

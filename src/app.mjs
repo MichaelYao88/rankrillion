@@ -4,7 +4,7 @@ import {
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
 } from "./game-core.mjs";
 
-const LS_PREFIX = "rankrillion:v1:";
+const LS_PREFIX = "rankrillion:v2:";
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
 

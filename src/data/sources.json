@@ -53,7 +53,7 @@
     {
       "id": "africa",
       "domain": "country",
-      "label": "Africa",
+      "label": "African countries",
       "rule": "Countries in Africa",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -62,7 +62,7 @@
     {
       "id": "asia",
       "domain": "country",
-      "label": "Asia",
+      "label": "Asian countries",
       "rule": "Countries in Asia",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -71,7 +71,7 @@
     {
       "id": "europe",
       "domain": "country",
-      "label": "Europe",
+      "label": "European countries",
       "rule": "Countries in Europe",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -80,7 +80,7 @@
     {
       "id": "north-america",
       "domain": "country",
-      "label": "North America",
+      "label": "North American countries",
       "rule": "Countries in North America, including Central America and the Caribbean",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -89,7 +89,7 @@
     {
       "id": "south-america",
       "domain": "country",
-      "label": "South America",
+      "label": "South American countries",
       "rule": "Countries in South America",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -98,9 +98,18 @@
     {
       "id": "oceania",
       "domain": "country",
-      "label": "Oceania",
+      "label": "Oceanian countries",
       "rule": "Countries in Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "latin-america",
+      "domain": "country",
+      "label": "Latin American and Caribbean countries",
+      "rule": "World Bank region: Latin America and the Caribbean",
+      "source": "World Bank country and lending groups (via rankd country_info.csv), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     },
@@ -123,19 +132,19 @@
       "contextOnly": false
     },
     {
-      "id": "monarchies",
-      "domain": "country",
-      "label": "monarchies",
-      "rule": "Current monarchies (a reigning monarch is head of state)",
-      "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies",
-      "contextOnly": false
-    },
-    {
       "id": "microstates",
       "domain": "country",
       "label": "microstates",
       "rule": "Population under 500,000 (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
+      "id": "small-countries",
+      "domain": "country",
+      "label": "small countries (under 5 million people)",
+      "rule": "Population under 5 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "contextOnly": false
@@ -147,6 +156,24 @@
       "rule": "Population over 50 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
+      "id": "giant-countries",
+      "domain": "country",
+      "label": "countries over 100 million people",
+      "rule": "Population over 100 million (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
+      "id": "monarchies",
+      "domain": "country",
+      "label": "monarchies",
+      "rule": "Current monarchies (a reigning monarch is head of state)",
+      "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies",
       "contextOnly": false
     },
     {
@@ -177,78 +204,6 @@
       "contextOnly": false
     },
     {
-      "id": "young-countries",
-      "domain": "country",
-      "label": "young countries",
-      "rule": "Median age under 25 (UN World Population Prospects, 2023)",
-      "source": "UN World Population Prospects 2024 (median age, 2023)",
-      "sourceUrl": "https://population.un.org/wpp/",
-      "contextOnly": false
-    },
-    {
-      "id": "aging-countries",
-      "domain": "country",
-      "label": "aging countries",
-      "rule": "Over 20% of the population is aged 65+ (World Bank, 2025)",
-      "source": "World Bank (UN Population Division), 2025",
-      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS",
-      "contextOnly": false
-    },
-    {
-      "id": "full-democracies",
-      "domain": "country",
-      "label": "full democracies",
-      "rule": "Democracy Index score above 8.0 (EIU, 2024)",
-      "source": "EIU Democracy Index 2024",
-      "sourceUrl": "https://www.eiu.com/n/campaigns/democracy-index-2024/",
-      "contextOnly": false
-    },
-    {
-      "id": "nuclear-power",
-      "domain": "country",
-      "label": "nuclear-power countries",
-      "rule": "Generates electricity from nuclear power (Ember, latest year)",
-      "source": "Ember via Our World in Data, 2023–2025",
-      "sourceUrl": "https://ourworldindata.org/grapher/share-electricity-nuclear",
-      "contextOnly": false
-    },
-    {
-      "id": "fast-growers",
-      "domain": "country",
-      "label": "fast-growing economies",
-      "rule": "Cumulative real GDP growth above 25%, 2020–2024 (World Bank)",
-      "source": "World Bank national accounts (NY.GDP.MKTP.KD)",
-      "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD",
-      "contextOnly": false
-    },
-    {
-      "id": "high-obesity",
-      "domain": "country",
-      "label": "high-obesity countries",
-      "rule": "Over 30% of adults have obesity (OWID / WHO, 2024)",
-      "source": "Our World in Data / WHO (NCD-RisC), 2024",
-      "sourceUrl": "https://ourworldindata.org/grapher/share-of-adults-defined-as-obese",
-      "contextOnly": false
-    },
-    {
-      "id": "high-renewables",
-      "domain": "country",
-      "label": "high-renewables countries",
-      "rule": "Renewables supply over 40% of final energy use (World Bank, 2021)",
-      "source": "World Bank (SDG 7.2 tracking), 2021",
-      "sourceUrl": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS",
-      "contextOnly": false
-    },
-    {
-      "id": "high-forest",
-      "domain": "country",
-      "label": "heavily forested countries",
-      "rule": "Forest covers over 50% of land area (World Bank / FAO, 2024)",
-      "source": "World Bank / FAO (AG.LND.FRST.ZS), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS",
-      "contextOnly": false
-    },
-    {
       "id": "southern-hemisphere",
       "domain": "country",
       "label": "the Southern Hemisphere",
@@ -258,21 +213,93 @@
       "contextOnly": false
     },
     {
-      "id": "multi-timezone",
+      "id": "eu",
       "domain": "country",
-      "label": "countries with multiple time zones",
-      "rule": "More than one time zone in Wikipedia's country table",
-      "source": "Wikipedia, List of time zones by country",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_time_zones_by_country",
+      "label": "EU countries",
+      "rule": "European Union member states (27)",
+      "source": "European Union, member countries",
+      "sourceUrl": "https://european-union.europa.eu/principles-countries-history/country-profiles_en",
       "contextOnly": false
     },
     {
-      "id": "high-internet",
+      "id": "oecd",
       "domain": "country",
-      "label": "highly connected countries",
-      "rule": "Over 85% of people use the internet (World Bank / ITU, 2024)",
-      "source": "World Bank / ITU (IT.NET.USER.ZS), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
+      "label": "OECD countries",
+      "rule": "OECD member countries (38)",
+      "source": "OECD, member countries",
+      "sourceUrl": "https://www.oecd.org/about/members-and-partners/",
+      "contextOnly": false
+    },
+    {
+      "id": "nato",
+      "domain": "country",
+      "label": "NATO countries",
+      "rule": "NATO member countries (32)",
+      "source": "NATO, member countries",
+      "sourceUrl": "https://www.nato.int/cps/en/natohq/topics_52044.htm",
+      "contextOnly": false
+    },
+    {
+      "id": "arab-league",
+      "domain": "country",
+      "label": "Arab countries",
+      "rule": "Arab League member states (22)",
+      "source": "League of Arab States, member states",
+      "sourceUrl": "https://www.leagueofarabstates.net/",
+      "contextOnly": false
+    },
+    {
+      "id": "former-communist",
+      "domain": "country",
+      "label": "former communist countries",
+      "rule": "Post-communist states of the former USSR, Eastern Bloc and Yugoslavia, plus Mongolia (30)",
+      "source": "Wikipedia, List of former communist states",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_former_communist_states",
+      "contextOnly": false
+    },
+    {
+      "id": "island-nations",
+      "domain": "country",
+      "label": "island nations",
+      "rule": "Sovereign island states (42)",
+      "source": "Wikipedia, List of island countries",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_island_countries",
+      "contextOnly": false
+    },
+    {
+      "id": "english-speaking",
+      "domain": "country",
+      "label": "English-speaking countries",
+      "rule": "Countries where English is an official language (57)",
+      "source": "Wikipedia, List of countries and territories where English is an official language",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_English_is_an_official_language",
+      "contextOnly": false
+    },
+    {
+      "id": "french-speaking",
+      "domain": "country",
+      "label": "French-speaking countries",
+      "rule": "Countries where French is an official language (29)",
+      "source": "Wikipedia, List of countries and territories where French is an official language",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language",
+      "contextOnly": false
+    },
+    {
+      "id": "spanish-speaking",
+      "domain": "country",
+      "label": "Spanish-speaking countries",
+      "rule": "Countries where Spanish is an official language (20)",
+      "source": "Wikipedia, List of countries and territories where Spanish is an official language",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_Spanish_is_an_official_language",
+      "contextOnly": false
+    },
+    {
+      "id": "drives-left",
+      "domain": "country",
+      "label": "countries that drive on the left",
+      "rule": "Countries that drive on the left (58)",
+      "source": "Wikipedia, List of countries by traffic direction",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic",
       "contextOnly": false
     },
     {
@@ -330,118 +357,10 @@
       "contextOnly": false
     },
     {
-      "id": "high-elevation",
-      "domain": "city",
-      "label": "high-elevation cities",
-      "rule": "Elevation at least 1,000 m above sea level (GeoNames)",
-      "source": "GeoNames city elevation, 2026",
-      "sourceUrl": "https://www.geonames.org/",
-      "contextOnly": false
-    },
-    {
-      "id": "very-high-elevation",
-      "domain": "city",
-      "label": "cities above 2,000 m",
-      "rule": "Elevation at least 2,000 m above sea level (GeoNames)",
-      "source": "GeoNames city elevation, 2026",
-      "sourceUrl": "https://www.geonames.org/",
-      "contextOnly": false
-    },
-    {
-      "id": "rainy",
-      "domain": "city",
-      "label": "rainy cities",
-      "rule": "At least 1,500 mm of rain a year (1991–2020 normals)",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "contextOnly": false
-    },
-    {
-      "id": "dry",
-      "domain": "city",
-      "label": "dry cities",
-      "rule": "At most 400 mm of rain a year (1991–2020 normals)",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "contextOnly": false
-    },
-    {
-      "id": "sunny",
-      "domain": "city",
-      "label": "sunny cities",
-      "rule": "At least 3,000 sunshine hours a year (1991–2020 normals)",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "contextOnly": false
-    },
-    {
-      "id": "snowy",
-      "domain": "city",
-      "label": "snowy cities",
-      "rule": "At least 20 snow days a year (1991–2020 normals)",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "contextOnly": false
-    },
-    {
-      "id": "hot",
-      "domain": "city",
-      "label": "hot cities",
-      "rule": "At least 75 days a year above 35°C (2021–2025 average, OECD)",
-      "source": "OECD Local Data Portal, 2021–2025",
-      "sourceUrl": "https://localdataportal.oecd.org/",
-      "contextOnly": false
-    },
-    {
-      "id": "freezing",
-      "domain": "city",
-      "label": "freezing-winter cities",
-      "rule": "All-time record low of −20°C or colder",
-      "source": "Wikipedia city climate tables (Weather box)",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "contextOnly": false
-    },
-    {
-      "id": "warm-winters",
-      "domain": "city",
-      "label": "frost-free cities",
-      "rule": "All-time record low above 0°C",
-      "source": "Wikipedia city climate tables (Weather box)",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "contextOnly": false
-    },
-    {
-      "id": "metros",
-      "domain": "city",
-      "label": "cities with a metro",
-      "rule": "Has a listed metro system in Wikipedia's list of metro systems",
-      "source": "Wikipedia, List of metro systems, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_metro_systems",
-      "contextOnly": false
-    },
-    {
-      "id": "skyscraper-cities",
-      "domain": "city",
-      "label": "skyscraper cities",
-      "rule": "Tallest completed building is at least 300 m",
-      "source": "Wikipedia, List of tallest buildings by city, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_by_city",
-      "contextOnly": false
-    },
-    {
-      "id": "polluted",
-      "domain": "city",
-      "label": "polluted cities",
-      "rule": "Annual mean PM2.5 of at least 35 µg/m³ (WHO)",
-      "source": "WHO Ambient Air Quality Database, 2026 update",
-      "sourceUrl": "https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database",
-      "contextOnly": false
-    },
-    {
       "id": "in-rich",
       "domain": "city",
       "label": "cities in rich countries",
-      "rule": "City's country has GDP per capita over $20,000 (World Bank, 2024)",
+      "rule": "GDP per capita over $20,000 (World Bank, 2024)",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
       "contextOnly": false
@@ -450,7 +369,7 @@
       "id": "in-very-rich",
       "domain": "city",
       "label": "cities in very rich countries",
-      "rule": "City's country has GDP per capita over $50,000 (World Bank, 2024)",
+      "rule": "GDP per capita over $50,000 (World Bank, 2024)",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
       "contextOnly": false
@@ -459,8 +378,8 @@
       "id": "in-africa",
       "domain": "city",
       "label": "African cities",
-      "rule": "City in an African country",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Countries in Africa",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     },
@@ -468,8 +387,8 @@
       "id": "in-asia",
       "domain": "city",
       "label": "Asian cities",
-      "rule": "City in an Asian country",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Countries in Asia",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     },
@@ -477,8 +396,8 @@
       "id": "in-europe",
       "domain": "city",
       "label": "European cities",
-      "rule": "City in a European country",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Countries in Europe",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     },
@@ -486,8 +405,8 @@
       "id": "in-north-america",
       "domain": "city",
       "label": "North American cities",
-      "rule": "City in a North American country, including Central America and the Caribbean",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Countries in North America, including Central America and the Caribbean",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     },
@@ -495,8 +414,8 @@
       "id": "in-south-america",
       "domain": "city",
       "label": "South American cities",
-      "rule": "City in a South American country",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Countries in South America",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     },
@@ -504,8 +423,17 @@
       "id": "in-oceania",
       "domain": "city",
       "label": "Oceanian cities",
-      "rule": "City in an Oceanian country",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Countries in Oceania",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-latin-america",
+      "domain": "city",
+      "label": "Latin American and Caribbean cities",
+      "rule": "World Bank region: Latin America and the Caribbean",
+      "source": "World Bank country and lending groups (via rankd country_info.csv), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     },
@@ -513,8 +441,8 @@
       "id": "in-landlocked",
       "domain": "city",
       "label": "cities in landlocked countries",
-      "rule": "City in a country with no coastline",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Countries with no coastline",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country",
       "contextOnly": false
     },
@@ -522,8 +450,8 @@
       "id": "in-monarchies",
       "domain": "city",
       "label": "cities in monarchies",
-      "rule": "City in a current monarchy",
-      "source": "rankd country attributes table, 2026",
+      "rule": "Current monarchies (a reigning monarch is head of state)",
+      "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies",
       "contextOnly": false
     },
@@ -531,27 +459,108 @@
       "id": "in-mcdonalds",
       "domain": "city",
       "label": "cities in McDonald's countries",
-      "rule": "City in a country with at least one open McDonald's",
-      "source": "rankd country attributes table, 2025",
+      "rule": "Has at least one open McDonald's restaurant (2025)",
+      "source": "rankd country attributes table (Wikipedia list), 2025",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants",
-      "contextOnly": false
-    },
-    {
-      "id": "in-female-leader",
-      "domain": "city",
-      "label": "cities in countries with female leaders",
-      "rule": "City in a country that has had an elected or appointed female head of state or government",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_elected_and_appointed_female_heads_of_state_and_government",
       "contextOnly": false
     },
     {
       "id": "in-usa",
       "domain": "city",
       "label": "US cities",
-      "rule": "City in the United States",
+      "rule": "Country is the United States",
       "source": "rankd country attributes table, 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/United_States",
+      "contextOnly": false
+    },
+    {
+      "id": "in-eu",
+      "domain": "city",
+      "label": "cities in EU countries",
+      "rule": "European Union member states (27)",
+      "source": "European Union, member countries",
+      "sourceUrl": "https://european-union.europa.eu/principles-countries-history/country-profiles_en",
+      "contextOnly": false
+    },
+    {
+      "id": "in-oecd",
+      "domain": "city",
+      "label": "cities in OECD countries",
+      "rule": "OECD member countries (38)",
+      "source": "OECD, member countries",
+      "sourceUrl": "https://www.oecd.org/about/members-and-partners/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-nato",
+      "domain": "city",
+      "label": "cities in NATO countries",
+      "rule": "NATO member countries (32)",
+      "source": "NATO, member countries",
+      "sourceUrl": "https://www.nato.int/cps/en/natohq/topics_52044.htm",
+      "contextOnly": false
+    },
+    {
+      "id": "in-arab-league",
+      "domain": "city",
+      "label": "cities in Arab countries",
+      "rule": "Arab League member states (22)",
+      "source": "League of Arab States, member states",
+      "sourceUrl": "https://www.leagueofarabstates.net/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-former-communist",
+      "domain": "city",
+      "label": "cities in former communist countries",
+      "rule": "Post-communist states of the former USSR, Eastern Bloc and Yugoslavia, plus Mongolia (30)",
+      "source": "Wikipedia, List of former communist states",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_former_communist_states",
+      "contextOnly": false
+    },
+    {
+      "id": "in-island-nations",
+      "domain": "city",
+      "label": "cities in island nations",
+      "rule": "Sovereign island states (42)",
+      "source": "Wikipedia, List of island countries",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_island_countries",
+      "contextOnly": false
+    },
+    {
+      "id": "in-english-speaking",
+      "domain": "city",
+      "label": "cities in English-speaking countries",
+      "rule": "Countries where English is an official language (57)",
+      "source": "Wikipedia, List of countries and territories where English is an official language",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_English_is_an_official_language",
+      "contextOnly": false
+    },
+    {
+      "id": "in-french-speaking",
+      "domain": "city",
+      "label": "cities in French-speaking countries",
+      "rule": "Countries where French is an official language (29)",
+      "source": "Wikipedia, List of countries and territories where French is an official language",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language",
+      "contextOnly": false
+    },
+    {
+      "id": "in-spanish-speaking",
+      "domain": "city",
+      "label": "cities in Spanish-speaking countries",
+      "rule": "Countries where Spanish is an official language (20)",
+      "source": "Wikipedia, List of countries and territories where Spanish is an official language",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_Spanish_is_an_official_language",
+      "contextOnly": false
+    },
+    {
+      "id": "in-drives-left",
+      "domain": "city",
+      "label": "cities in countries that drive on the left",
+      "rule": "Countries that drive on the left (58)",
+      "source": "Wikipedia, List of countries by traffic direction",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic",
       "contextOnly": false
     },
     {
@@ -588,15 +597,6 @@
       "rule": "Metro population ≥ 10 million in a country with GDP per capita over $20,000",
       "source": "UN WUP 2018 + World Bank GDP per capita, 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
-      "contextOnly": false
-    },
-    {
-      "id": "snowy-rich",
-      "domain": "city",
-      "label": "snowy cities in rich countries",
-      "rule": "20+ snow days a year in a country with GDP per capita over $20,000",
-      "source": "Wikipedia climate tables + World Bank GDP per capita, 2024",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
       "contextOnly": false
     }
   ],

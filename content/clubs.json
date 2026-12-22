@@ -1,0 +1,72 @@
+{
+  "eu": {
+    "label": "European Union",
+    "rule": "European Union member states (27)",
+    "source": "European Union, member countries",
+    "sourceUrl": "https://european-union.europa.eu/principles-countries-history/country-profiles_en",
+    "members": ["AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE"]
+  },
+  "oecd": {
+    "label": "OECD",
+    "rule": "OECD member countries (38)",
+    "source": "OECD, member countries",
+    "sourceUrl": "https://www.oecd.org/about/members-and-partners/",
+    "members": ["AUS", "AUT", "BEL", "CAN", "CHL", "COL", "CRI", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "ISL", "IRL", "ISR", "ITA", "JPN", "KOR", "LVA", "LTU", "LUX", "MEX", "NLD", "NZL", "NOR", "POL", "PRT", "SVK", "SVN", "ESP", "SWE", "CHE", "TUR", "GBR", "USA"]
+  },
+  "nato": {
+    "label": "NATO",
+    "rule": "NATO member countries (32)",
+    "source": "NATO, member countries",
+    "sourceUrl": "https://www.nato.int/cps/en/natohq/topics_52044.htm",
+    "members": ["ALB", "BEL", "BGR", "CAN", "HRV", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC", "HUN", "ISL", "ITA", "LVA", "LTU", "LUX", "MNE", "NLD", "MKD", "NOR", "POL", "PRT", "ROU", "SVK", "SVN", "ESP", "SWE", "TUR", "GBR", "USA"]
+  },
+  "arab-league": {
+    "label": "Arab countries",
+    "rule": "Arab League member states (22)",
+    "source": "League of Arab States, member states",
+    "sourceUrl": "https://www.leagueofarabstates.net/",
+    "members": ["DZA", "BHR", "COM", "DJI", "EGY", "IRQ", "JOR", "KWT", "LBN", "LBY", "MRT", "MAR", "OMN", "PSE", "QAT", "SAU", "SOM", "SDN", "SYR", "TUN", "ARE", "YEM"]
+  },
+  "former-communist": {
+    "label": "former communist countries",
+    "rule": "Post-communist states of the former USSR, Eastern Bloc and Yugoslavia, plus Mongolia (30)",
+    "source": "Wikipedia, List of former communist states",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_former_communist_states",
+    "members": ["ALB", "ARM", "AZE", "BLR", "BIH", "BGR", "HRV", "CZE", "EST", "GEO", "HUN", "KAZ", "XKX", "KGZ", "LVA", "LTU", "MDA", "MNG", "MNE", "MKD", "POL", "ROU", "RUS", "SRB", "SVK", "SVN", "TJK", "TKM", "UKR", "UZB"]
+  },
+  "island-nations": {
+    "label": "island nations",
+    "rule": "Sovereign island states (42)",
+    "source": "Wikipedia, List of island countries",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_island_countries",
+    "members": ["ATG", "BHS", "BHR", "BRB", "CPV", "COM", "CUB", "CYP", "DMA", "DOM", "FJI", "GRD", "HTI", "ISL", "IDN", "IRL", "JAM", "JPN", "KIR", "MDV", "MLT", "MHL", "MUS", "FSM", "NRU", "NZL", "PLW", "PNG", "PHL", "STP", "KNA", "LCA", "VCT", "WSM", "SGP", "SLB", "LKA", "SYC", "TON", "TTO", "TUV", "VUT"]
+  },
+  "english-speaking": {
+    "label": "English-speaking countries",
+    "rule": "Countries where English is an official language (57)",
+    "source": "Wikipedia, List of countries and territories where English is an official language",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_English_is_an_official_language",
+    "members": ["ATG", "AUS", "BHS", "BRB", "BLZ", "BWA", "CMR", "CAN", "DMA", "SWZ", "FJI", "GMB", "GHA", "GRD", "GUY", "IND", "IRL", "JAM", "KEN", "KIR", "LSO", "LBR", "MWI", "MLT", "MHL", "MUS", "NAM", "NRU", "NZL", "NGA", "PAK", "PLW", "PNG", "PHL", "RWA", "KNA", "LCA", "VCT", "WSM", "SYC", "SLE", "SGP", "SLB", "ZAF", "SSD", "LKA", "SDN", "TZA", "TON", "TTO", "TUV", "UGA", "GBR", "USA", "VUT", "ZMB", "ZWE"]
+  },
+  "french-speaking": {
+    "label": "French-speaking countries",
+    "rule": "Countries where French is an official language (29)",
+    "source": "Wikipedia, List of countries and territories where French is an official language",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_French_is_an_official_language",
+    "members": ["BEL", "BEN", "BFA", "BDI", "CMR", "CAN", "CAF", "TCD", "COM", "COG", "COD", "CIV", "DJI", "GNQ", "FRA", "GAB", "GIN", "HTI", "LUX", "MDG", "MLI", "MCO", "NER", "RWA", "SEN", "SYC", "CHE", "TGO", "VUT"]
+  },
+  "spanish-speaking": {
+    "label": "Spanish-speaking countries",
+    "rule": "Countries where Spanish is an official language (20)",
+    "source": "Wikipedia, List of countries and territories where Spanish is an official language",
+    "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_and_territories_where_Spanish_is_an_official_language",
+    "members": ["ARG", "BOL", "CHL", "COL", "CRI", "CUB", "DOM", "ECU", "SLV", "GNQ", "GTM", "HND", "MEX", "NIC", "PAN", "PRY", "PER", "ESP", "URY", "VEN"]
+  },
+  "drives-left": {
+    "label": "left-hand traffic countries",
+    "rule": "Countries that drive on the left (58)",
+    "source": "Wikipedia, List of countries by traffic direction",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic",
+    "members": ["ATG", "AUS", "BHS", "BGD", "BRB", "BTN", "BWA", "BRN", "CYP", "DMA", "TLS", "SWZ", "FJI", "GMB", "GHA", "GRD", "GUY", "IND", "IDN", "IRL", "JAM", "JPN", "KEN", "KIR", "LSO", "MWI", "MYS", "MDV", "MLT", "MUS", "MOZ", "NAM", "NRU", "NPL", "NZL", "PAK", "PNG", "LKA", "KNA", "LCA", "VCT", "WSM", "SYC", "SLE", "SGP", "SLB", "ZAF", "SUR", "TZA", "THA", "TON", "TTO", "TUV", "UGA", "GBR", "VUT", "ZMB", "ZWE"]
+  }
+}

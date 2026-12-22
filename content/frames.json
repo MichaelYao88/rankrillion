@@ -46,7 +46,7 @@
     },
     {
       "id": "africa", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Africa",
-      "label": "Africa", "articleNoun": "an African country",
+      "label": "African countries", "articleNoun": "an African country",
       "rule": "Countries in Africa",
       "ruleShort": "continent = Africa",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
@@ -54,7 +54,7 @@
     },
     {
       "id": "asia", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Asia",
-      "label": "Asia", "articleNoun": "an Asian country",
+      "label": "Asian countries", "articleNoun": "an Asian country",
       "rule": "Countries in Asia",
       "ruleShort": "continent = Asia",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
@@ -62,7 +62,7 @@
     },
     {
       "id": "europe", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Europe",
-      "label": "Europe", "articleNoun": "a European country",
+      "label": "European countries", "articleNoun": "a European country",
       "rule": "Countries in Europe",
       "ruleShort": "continent = Europe",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
@@ -70,7 +70,7 @@
     },
     {
       "id": "north-america", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "North America",
-      "label": "North America", "articleNoun": "a North American country",
+      "label": "North American countries", "articleNoun": "a North American country",
       "rule": "Countries in North America, including Central America and the Caribbean",
       "ruleShort": "continent = North America",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
@@ -78,7 +78,7 @@
     },
     {
       "id": "south-america", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "South America",
-      "label": "South America", "articleNoun": "a South American country",
+      "label": "South American countries", "articleNoun": "a South American country",
       "rule": "Countries in South America",
       "ruleShort": "continent = South America",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
@@ -86,10 +86,18 @@
     },
     {
       "id": "oceania", "domain": "country", "type": "countryAttr", "field": "continent", "op": "==", "value": "Oceania",
-      "label": "Oceania", "articleNoun": "an Oceanian country",
+      "label": "Oceanian countries", "articleNoun": "an Oceanian country",
       "rule": "Countries in Oceania",
       "ruleShort": "continent = Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+    },
+    {
+      "id": "latin-america", "domain": "country", "type": "countryAttr", "field": "region", "op": "==", "value": "Latin America & Caribbean",
+      "label": "Latin American and Caribbean countries", "articleNoun": "a Latin American or Caribbean country",
+      "rule": "World Bank region: Latin America and the Caribbean",
+      "ruleShort": "region = Latin America & Caribbean",
+      "source": "World Bank country and lending groups (via rankd country_info.csv), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     },
     {
@@ -109,18 +117,18 @@
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mediterranean_countries"
     },
     {
-      "id": "monarchies", "domain": "country", "type": "countryAttr", "field": "isMonarchy", "op": "==", "value": "yes",
-      "label": "monarchies", "articleNoun": "a monarchy",
-      "rule": "Current monarchies (a reigning monarch is head of state)",
-      "ruleShort": "current monarchy",
-      "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies"
-    },
-    {
       "id": "microstates", "domain": "country", "type": "countryAttr", "field": "population", "op": "<", "value": 500000,
       "label": "microstates", "articleNoun": "a microstate",
       "rule": "Population under 500,000 (World Bank, 2024)",
       "ruleShort": "population < 500,000",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
+    },
+    {
+      "id": "small-countries", "domain": "country", "type": "countryAttr", "field": "population", "op": "<", "value": 5000000,
+      "label": "small countries (under 5 million people)", "articleNoun": "a country under 5 million people",
+      "rule": "Population under 5 million (World Bank, 2024)",
+      "ruleShort": "population < 5 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
     },
@@ -131,6 +139,22 @@
       "ruleShort": "population > 50 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
+    },
+    {
+      "id": "giant-countries", "domain": "country", "type": "countryAttr", "field": "population", "op": ">", "value": 100000000,
+      "label": "countries over 100 million people", "articleNoun": "a country over 100 million people",
+      "rule": "Population over 100 million (World Bank, 2024)",
+      "ruleShort": "population > 100 million",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL"
+    },
+    {
+      "id": "monarchies", "domain": "country", "type": "countryAttr", "field": "isMonarchy", "op": "==", "value": "yes",
+      "label": "monarchies", "articleNoun": "a monarchy",
+      "rule": "Current monarchies (a reigning monarch is head of state)",
+      "ruleShort": "current monarchy",
+      "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies"
     },
     {
       "id": "female-leader", "domain": "country", "type": "countryAttr", "field": "everFemaleLeader", "op": "==", "value": "yes",
@@ -157,78 +181,6 @@
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants"
     },
     {
-      "id": "young-countries", "domain": "country", "type": "countryMetric", "datasetId": "un-wpp-median-age-2023", "op": "<", "value": 25,
-      "label": "young countries", "articleNoun": "a young country",
-      "rule": "Median age under 25 (UN World Population Prospects, 2023)",
-      "ruleShort": "median age < 25",
-      "source": "UN World Population Prospects 2024 (median age, 2023)",
-      "sourceUrl": "https://population.un.org/wpp/",
-      "avoidMetrics": ["un-wpp-median-age-2023"]
-    },
-    {
-      "id": "aging-countries", "domain": "country", "type": "countryMetric", "datasetId": "wb-aged-65", "op": ">", "value": 20,
-      "label": "aging countries", "articleNoun": "an aging country",
-      "rule": "Over 20% of the population is aged 65+ (World Bank, 2025)",
-      "ruleShort": "aged 65+ > 20%",
-      "source": "World Bank (UN Population Division), 2025",
-      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS",
-      "avoidMetrics": ["wb-aged-65"]
-    },
-    {
-      "id": "full-democracies", "domain": "country", "type": "countryMetric", "datasetId": "eiu-democracy-2024", "op": ">", "value": 8,
-      "label": "full democracies", "articleNoun": "a full democracy",
-      "rule": "Democracy Index score above 8.0 (EIU, 2024)",
-      "ruleShort": "EIU Democracy Index > 8.0",
-      "source": "EIU Democracy Index 2024",
-      "sourceUrl": "https://www.eiu.com/n/campaigns/democracy-index-2024/",
-      "avoidMetrics": ["eiu-democracy-2024"]
-    },
-    {
-      "id": "nuclear-power", "domain": "country", "type": "countryMetric", "datasetId": "ember-nuclear-share", "op": "exists",
-      "label": "nuclear-power countries", "articleNoun": "a nuclear-power country",
-      "rule": "Generates electricity from nuclear power (Ember, latest year)",
-      "ruleShort": "nuclear electricity > 0",
-      "source": "Ember via Our World in Data, 2023–2025",
-      "sourceUrl": "https://ourworldindata.org/grapher/share-electricity-nuclear",
-      "avoidMetrics": ["ember-nuclear-share"]
-    },
-    {
-      "id": "fast-growers", "domain": "country", "type": "countryMetric", "datasetId": "gdp-growth-2020", "op": ">", "value": 25,
-      "label": "fast-growing economies", "articleNoun": "a fast-growing economy",
-      "rule": "Cumulative real GDP growth above 25%, 2020–2024 (World Bank)",
-      "ruleShort": "real GDP growth > 25%, 2020–2024",
-      "source": "World Bank national accounts (NY.GDP.MKTP.KD)",
-      "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.MKTP.KD",
-      "avoidMetrics": ["gdp-growth-2020"]
-    },
-    {
-      "id": "high-obesity", "domain": "country", "type": "countryMetric", "datasetId": "owid-obesity", "op": ">", "value": 30,
-      "label": "high-obesity countries", "articleNoun": "a country with high adult obesity",
-      "rule": "Over 30% of adults have obesity (OWID / WHO, 2024)",
-      "ruleShort": "adult obesity > 30%",
-      "source": "Our World in Data / WHO (NCD-RisC), 2024",
-      "sourceUrl": "https://ourworldindata.org/grapher/share-of-adults-defined-as-obese",
-      "avoidMetrics": ["owid-obesity"]
-    },
-    {
-      "id": "high-renewables", "domain": "country", "type": "countryMetric", "datasetId": "renewables", "op": ">", "value": 40,
-      "label": "high-renewables countries", "articleNoun": "a country with high renewable energy use",
-      "rule": "Renewables supply over 40% of final energy use (World Bank, 2021)",
-      "ruleShort": "renewable energy > 40%",
-      "source": "World Bank (SDG 7.2 tracking), 2021",
-      "sourceUrl": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS",
-      "avoidMetrics": ["renewables"]
-    },
-    {
-      "id": "high-forest", "domain": "country", "type": "countryMetric", "datasetId": "wb-forest", "op": ">", "value": 50,
-      "label": "heavily forested countries", "articleNoun": "a heavily forested country",
-      "rule": "Forest covers over 50% of land area (World Bank / FAO, 2024)",
-      "ruleShort": "forest cover > 50%",
-      "source": "World Bank / FAO (AG.LND.FRST.ZS), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS",
-      "avoidMetrics": ["wb-forest"]
-    },
-    {
       "id": "southern-hemisphere", "domain": "country", "type": "countryAttr", "field": "capitalLat", "op": "<", "value": 0,
       "label": "the Southern Hemisphere", "articleNoun": "a Southern Hemisphere country",
       "rule": "Capital city lies south of the Equator",
@@ -237,22 +189,44 @@
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
     },
     {
-      "id": "multi-timezone", "domain": "country", "type": "countryMetric", "datasetId": "wiki-time-zones", "op": ">", "value": 1,
-      "label": "countries with multiple time zones", "articleNoun": "a country with multiple time zones",
-      "rule": "More than one time zone in Wikipedia's country table",
-      "ruleShort": "time zones > 1",
-      "source": "Wikipedia, List of time zones by country",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_time_zones_by_country",
-      "avoidMetrics": ["wiki-time-zones"]
+      "id": "eu", "domain": "country", "type": "club", "club": "eu",
+      "label": "EU countries", "articleNoun": "an EU country"
     },
     {
-      "id": "high-internet", "domain": "country", "type": "countryMetric", "datasetId": "wb-internet", "op": ">", "value": 85,
-      "label": "highly connected countries", "articleNoun": "a highly connected country",
-      "rule": "Over 85% of people use the internet (World Bank / ITU, 2024)",
-      "ruleShort": "internet use > 85%",
-      "source": "World Bank / ITU (IT.NET.USER.ZS), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
-      "avoidMetrics": ["wb-internet"]
+      "id": "oecd", "domain": "country", "type": "club", "club": "oecd",
+      "label": "OECD countries", "articleNoun": "an OECD country"
+    },
+    {
+      "id": "nato", "domain": "country", "type": "club", "club": "nato",
+      "label": "NATO countries", "articleNoun": "a NATO country"
+    },
+    {
+      "id": "arab-league", "domain": "country", "type": "club", "club": "arab-league",
+      "label": "Arab countries", "articleNoun": "an Arab country"
+    },
+    {
+      "id": "former-communist", "domain": "country", "type": "club", "club": "former-communist",
+      "label": "former communist countries", "articleNoun": "a former communist country"
+    },
+    {
+      "id": "island-nations", "domain": "country", "type": "club", "club": "island-nations",
+      "label": "island nations", "articleNoun": "an island nation"
+    },
+    {
+      "id": "english-speaking", "domain": "country", "type": "club", "club": "english-speaking",
+      "label": "English-speaking countries", "articleNoun": "an English-speaking country"
+    },
+    {
+      "id": "french-speaking", "domain": "country", "type": "club", "club": "french-speaking",
+      "label": "French-speaking countries", "articleNoun": "a French-speaking country"
+    },
+    {
+      "id": "spanish-speaking", "domain": "country", "type": "club", "club": "spanish-speaking",
+      "label": "Spanish-speaking countries", "articleNoun": "a Spanish-speaking country"
+    },
+    {
+      "id": "drives-left", "domain": "country", "type": "club", "club": "drives-left",
+      "label": "countries that drive on the left", "articleNoun": "a country that drives on the left"
     },
     {
       "id": "usa", "domain": "country", "type": "countryAttr", "field": "iso3", "op": "==", "value": "USA",
@@ -309,216 +283,96 @@
       "avoidMetrics": ["city-metro-population"]
     },
     {
-      "id": "high-elevation", "domain": "city", "type": "cityMetric", "datasetId": "city-elevation", "op": ">=", "value": 1000,
-      "label": "high-elevation cities", "articleNoun": "a city above 1,000 m",
-      "rule": "Elevation at least 1,000 m above sea level (GeoNames)",
-      "ruleShort": "elevation ≥ 1,000 m",
-      "source": "GeoNames city elevation, 2026",
-      "sourceUrl": "https://www.geonames.org/",
-      "avoidMetrics": ["city-elevation"]
-    },
-    {
-      "id": "very-high-elevation", "domain": "city", "type": "cityMetric", "datasetId": "city-elevation", "op": ">=", "value": 2000,
-      "label": "cities above 2,000 m", "articleNoun": "a city above 2,000 m",
-      "rule": "Elevation at least 2,000 m above sea level (GeoNames)",
-      "ruleShort": "elevation ≥ 2,000 m",
-      "source": "GeoNames city elevation, 2026",
-      "sourceUrl": "https://www.geonames.org/",
-      "avoidMetrics": ["city-elevation"]
-    },
-    {
-      "id": "rainy", "domain": "city", "type": "cityMetric", "datasetId": "city-annual-rainfall", "op": ">=", "value": 1500,
-      "label": "rainy cities", "articleNoun": "a rainy city",
-      "rule": "At least 1,500 mm of rain a year (1991–2020 normals)",
-      "ruleShort": "rainfall ≥ 1,500 mm/yr",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "avoidMetrics": ["city-annual-rainfall"]
-    },
-    {
-      "id": "dry", "domain": "city", "type": "cityMetric", "datasetId": "city-annual-rainfall", "op": "<=", "value": 400,
-      "label": "dry cities", "articleNoun": "a dry city",
-      "rule": "At most 400 mm of rain a year (1991–2020 normals)",
-      "ruleShort": "rainfall ≤ 400 mm/yr",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "avoidMetrics": ["city-annual-rainfall"]
-    },
-    {
-      "id": "sunny", "domain": "city", "type": "cityMetric", "datasetId": "city-sunshine-hours", "op": ">=", "value": 3000,
-      "label": "sunny cities", "articleNoun": "a sunny city",
-      "rule": "At least 3,000 sunshine hours a year (1991–2020 normals)",
-      "ruleShort": "sunshine ≥ 3,000 h/yr",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "avoidMetrics": ["city-sunshine-hours"]
-    },
-    {
-      "id": "snowy", "domain": "city", "type": "cityMetric", "datasetId": "city-snow-days", "op": ">=", "value": 20,
-      "label": "snowy cities", "articleNoun": "a snowy city",
-      "rule": "At least 20 snow days a year (1991–2020 normals)",
-      "ruleShort": "snow days ≥ 20/yr",
-      "source": "Wikipedia city climate tables (Weather box), 1991–2020",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "avoidMetrics": ["city-snow-days"]
-    },
-    {
-      "id": "hot", "domain": "city", "type": "cityMetric", "datasetId": "city-days-above-35", "op": ">=", "value": 75,
-      "label": "hot cities", "articleNoun": "a city averaging 75+ days above 35°C",
-      "rule": "At least 75 days a year above 35°C (2021–2025 average, OECD)",
-      "ruleShort": "75+ days above 35°C",
-      "source": "OECD Local Data Portal, 2021–2025",
-      "sourceUrl": "https://localdataportal.oecd.org/",
-      "avoidMetrics": ["city-days-above-35"]
-    },
-    {
-      "id": "freezing", "domain": "city", "type": "cityMetric", "datasetId": "city-record-low", "op": "<=", "value": -20,
-      "label": "freezing-winter cities", "articleNoun": "a freezing-winter city",
-      "rule": "All-time record low of −20°C or colder",
-      "ruleShort": "record low ≤ −20°C",
-      "source": "Wikipedia city climate tables (Weather box)",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "avoidMetrics": ["city-record-low"]
-    },
-    {
-      "id": "warm-winters", "domain": "city", "type": "cityMetric", "datasetId": "city-record-low", "op": ">", "value": 0,
-      "label": "frost-free cities", "articleNoun": "a frost-free city",
-      "rule": "All-time record low above 0°C",
-      "ruleShort": "record low > 0°C",
-      "source": "Wikipedia city climate tables (Weather box)",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "avoidMetrics": ["city-record-low"]
-    },
-    {
-      "id": "metros", "domain": "city", "type": "cityMetric", "datasetId": "city-metro-length", "op": "exists",
-      "label": "cities with a metro", "articleNoun": "a city with a metro",
-      "rule": "Has a listed metro system in Wikipedia's list of metro systems",
-      "ruleShort": "has a metro system",
-      "source": "Wikipedia, List of metro systems, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_metro_systems",
-      "avoidMetrics": ["city-metro-length"]
-    },
-    {
-      "id": "skyscraper-cities", "domain": "city", "type": "cityMetric", "datasetId": "city-tallest-building", "op": ">=", "value": 300,
-      "label": "skyscraper cities", "articleNoun": "a city with a 300m+ tower",
-      "rule": "Tallest completed building is at least 300 m",
-      "ruleShort": "tallest building ≥ 300 m",
-      "source": "Wikipedia, List of tallest buildings by city, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_by_city",
-      "avoidMetrics": ["city-tallest-building"]
-    },
-    {
-      "id": "polluted", "domain": "city", "type": "cityMetric", "datasetId": "city-pm25", "op": ">=", "value": 35,
-      "label": "polluted cities", "articleNoun": "a city with PM2.5 above 35",
-      "rule": "Annual mean PM2.5 of at least 35 µg/m³ (WHO)",
-      "ruleShort": "PM2.5 ≥ 35 µg/m³",
-      "source": "WHO Ambient Air Quality Database, 2026 update",
-      "sourceUrl": "https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database",
-      "avoidMetrics": ["city-pm25"]
-    },
-    {
       "id": "in-rich", "domain": "city", "type": "cityCountry", "countryFrame": "rich",
-      "label": "cities in rich countries", "articleNoun": "a city in a rich country",
-      "rule": "City's country has GDP per capita over $20,000 (World Bank, 2024)",
-      "ruleShort": "country GDP per capita > $20,000",
-      "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD"
+      "label": "cities in rich countries", "articleNoun": "a city in a rich country"
     },
     {
       "id": "in-very-rich", "domain": "city", "type": "cityCountry", "countryFrame": "very-rich",
-      "label": "cities in very rich countries", "articleNoun": "a city in a very rich country",
-      "rule": "City's country has GDP per capita over $50,000 (World Bank, 2024)",
-      "ruleShort": "country GDP per capita > $50,000",
-      "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD"
+      "label": "cities in very rich countries", "articleNoun": "a city in a very rich country"
     },
     {
       "id": "in-africa", "domain": "city", "type": "cityCountry", "countryFrame": "africa",
-      "label": "African cities", "articleNoun": "an African city",
-      "rule": "City in an African country",
-      "ruleShort": "country in Africa",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+      "label": "African cities", "articleNoun": "an African city"
     },
     {
       "id": "in-asia", "domain": "city", "type": "cityCountry", "countryFrame": "asia",
-      "label": "Asian cities", "articleNoun": "an Asian city",
-      "rule": "City in an Asian country",
-      "ruleShort": "country in Asia",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+      "label": "Asian cities", "articleNoun": "an Asian city"
     },
     {
       "id": "in-europe", "domain": "city", "type": "cityCountry", "countryFrame": "europe",
-      "label": "European cities", "articleNoun": "a European city",
-      "rule": "City in a European country",
-      "ruleShort": "country in Europe",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+      "label": "European cities", "articleNoun": "a European city"
     },
     {
       "id": "in-north-america", "domain": "city", "type": "cityCountry", "countryFrame": "north-america",
-      "label": "North American cities", "articleNoun": "a North American city",
-      "rule": "City in a North American country, including Central America and the Caribbean",
-      "ruleShort": "country in North America",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+      "label": "North American cities", "articleNoun": "a North American city"
     },
     {
       "id": "in-south-america", "domain": "city", "type": "cityCountry", "countryFrame": "south-america",
-      "label": "South American cities", "articleNoun": "a South American city",
-      "rule": "City in a South American country",
-      "ruleShort": "country in South America",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+      "label": "South American cities", "articleNoun": "a South American city"
     },
     {
       "id": "in-oceania", "domain": "city", "type": "cityCountry", "countryFrame": "oceania",
-      "label": "Oceanian cities", "articleNoun": "an Oceanian city",
-      "rule": "City in an Oceanian country",
-      "ruleShort": "country in Oceania",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+      "label": "Oceanian cities", "articleNoun": "an Oceanian city"
+    },
+    {
+      "id": "in-latin-america", "domain": "city", "type": "cityCountry", "countryFrame": "latin-america",
+      "label": "Latin American and Caribbean cities", "articleNoun": "a Latin American or Caribbean city"
     },
     {
       "id": "in-landlocked", "domain": "city", "type": "cityCountry", "countryFrame": "landlocked",
-      "label": "cities in landlocked countries", "articleNoun": "a city in a landlocked country",
-      "rule": "City in a country with no coastline",
-      "ruleShort": "country is landlocked",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country"
+      "label": "cities in landlocked countries", "articleNoun": "a city in a landlocked country"
     },
     {
       "id": "in-monarchies", "domain": "city", "type": "cityCountry", "countryFrame": "monarchies",
-      "label": "cities in monarchies", "articleNoun": "a city in a monarchy",
-      "rule": "City in a current monarchy",
-      "ruleShort": "country is a monarchy",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies"
+      "label": "cities in monarchies", "articleNoun": "a city in a monarchy"
     },
     {
       "id": "in-mcdonalds", "domain": "city", "type": "cityCountry", "countryFrame": "mcdonalds",
-      "label": "cities in McDonald's countries", "articleNoun": "a city in a McDonald's country",
-      "rule": "City in a country with at least one open McDonald's",
-      "ruleShort": "country has McDonald's",
-      "source": "rankd country attributes table, 2025",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants"
-    },
-    {
-      "id": "in-female-leader", "domain": "city", "type": "cityCountry", "countryFrame": "female-leader",
-      "label": "cities in countries with female leaders", "articleNoun": "a city in a country that has had a female leader",
-      "rule": "City in a country that has had an elected or appointed female head of state or government",
-      "ruleShort": "country has had a female leader",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_elected_and_appointed_female_heads_of_state_and_government"
+      "label": "cities in McDonald's countries", "articleNoun": "a city in a McDonald's country"
     },
     {
       "id": "in-usa", "domain": "city", "type": "cityCountry", "countryFrame": "usa",
-      "label": "US cities", "articleNoun": "a US city",
-      "rule": "City in the United States",
-      "ruleShort": "country = United States",
-      "source": "rankd country attributes table, 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/United_States"
+      "label": "US cities", "articleNoun": "a US city"
+    },
+    {
+      "id": "in-eu", "domain": "city", "type": "cityCountry", "countryFrame": "eu",
+      "label": "cities in EU countries", "articleNoun": "a city in an EU country"
+    },
+    {
+      "id": "in-oecd", "domain": "city", "type": "cityCountry", "countryFrame": "oecd",
+      "label": "cities in OECD countries", "articleNoun": "a city in an OECD country"
+    },
+    {
+      "id": "in-nato", "domain": "city", "type": "cityCountry", "countryFrame": "nato",
+      "label": "cities in NATO countries", "articleNoun": "a city in a NATO country"
+    },
+    {
+      "id": "in-arab-league", "domain": "city", "type": "cityCountry", "countryFrame": "arab-league",
+      "label": "cities in Arab countries", "articleNoun": "a city in an Arab country"
+    },
+    {
+      "id": "in-former-communist", "domain": "city", "type": "cityCountry", "countryFrame": "former-communist",
+      "label": "cities in former communist countries", "articleNoun": "a city in a former communist country"
+    },
+    {
+      "id": "in-island-nations", "domain": "city", "type": "cityCountry", "countryFrame": "island-nations",
+      "label": "cities in island nations", "articleNoun": "a city in an island nation"
+    },
+    {
+      "id": "in-english-speaking", "domain": "city", "type": "cityCountry", "countryFrame": "english-speaking",
+      "label": "cities in English-speaking countries", "articleNoun": "a city in an English-speaking country"
+    },
+    {
+      "id": "in-french-speaking", "domain": "city", "type": "cityCountry", "countryFrame": "french-speaking",
+      "label": "cities in French-speaking countries", "articleNoun": "a city in a French-speaking country"
+    },
+    {
+      "id": "in-spanish-speaking", "domain": "city", "type": "cityCountry", "countryFrame": "spanish-speaking",
+      "label": "cities in Spanish-speaking countries", "articleNoun": "a city in a Spanish-speaking country"
+    },
+    {
+      "id": "in-drives-left", "domain": "city", "type": "cityCountry", "countryFrame": "drives-left",
+      "label": "cities in countries that drive on the left", "articleNoun": "a city in a country that drives on the left"
     },
     {
       "id": "capital-rich", "domain": "city", "type": "cityAllOf", "allOf": ["capitals", "in-rich"],
@@ -553,15 +407,6 @@
       "source": "UN WUP 2018 + World Bank GDP per capita, 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
       "avoidMetrics": ["city-metro-population"]
-    },
-    {
-      "id": "snowy-rich", "domain": "city", "type": "cityAllOf", "allOf": ["snowy", "in-rich"],
-      "label": "snowy cities in rich countries", "articleNoun": "a snowy city in a rich country",
-      "rule": "20+ snow days a year in a country with GDP per capita over $20,000",
-      "ruleShort": "snowy + rich country",
-      "source": "Wikipedia climate tables + World Bank GDP per capita, 2024",
-      "sourceUrl": "https://en.wikipedia.org/wiki/Template:Weather_box",
-      "avoidMetrics": ["city-snow-days"]
     }
   ]
 }

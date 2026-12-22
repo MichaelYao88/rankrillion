@@ -23,11 +23,19 @@ const metricsCfg = readJson("content/metrics.json");
 const framesCfg = readJson("content/frames.json");
 const countryAliases = readJson("content/country-aliases.json");
 const cityAliases = readJson("content/city-aliases.json");
+const clubs = readJson("content/clubs.json");
 
 const countries = countriesFile.countries;
 const countryByIso = new Map(countries.map(c => [c.iso3, c]));
 const canonical = new Set(countries.map(c => c.iso3));
 const datasets = catalog.datasets;
+const clubMembers = new Map();
+for (const [clubId, club] of Object.entries(clubs)) {
+  const bad = (club.members || []).filter(m => !canonical.has(m));
+  if (bad.length) throw new Error(`club ${clubId} has non-country members: ${bad.join(", ")}`);
+  if (!club.label || !club.rule || !club.source || !club.sourceUrl) throw new Error(`club ${clubId} is missing metadata`);
+  clubMembers.set(clubId, new Set(club.members));
+}
 
 export const TIERS = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
 export const TIER_POINTS = [100, 85, 60, 30, 15, 10];
@@ -100,6 +108,28 @@ const countryFrameDefs = new Map(framesCfg.country.map(f => [f.id, f]));
 const cityFrameDefs = new Map(framesCfg.city.map(f => [f.id, f]));
 const countryFrameSets = new Map();
 
+// Club frames and city-to-country frames inherit their visible rule/source text.
+for (const frame of framesCfg.country) {
+  if (frame.type === "club") {
+    const club = clubs[frame.club];
+    if (!club) throw new Error(`unknown club ${frame.club}`);
+    frame.rule = frame.rule || club.rule;
+    frame.ruleShort = frame.ruleShort || club.label;
+    frame.source = frame.source || club.source;
+    frame.sourceUrl = frame.sourceUrl || club.sourceUrl;
+  }
+}
+for (const frame of framesCfg.city) {
+  if (frame.type === "cityCountry") {
+    const cf = countryFrameDefs.get(frame.countryFrame);
+    if (!cf) throw new Error(`unknown country frame ${frame.countryFrame}`);
+    frame.rule = frame.rule || cf.rule;
+    frame.ruleShort = frame.ruleShort || cf.ruleShort;
+    frame.source = frame.source || cf.source;
+    frame.sourceUrl = frame.sourceUrl || cf.sourceUrl;
+  }
+}
+
 function datasetCountryValues(id) {
   const ds = datasets[id];
   if (!ds) throw new Error(`missing dataset for frame: ${id}`);
@@ -148,6 +178,10 @@ function countryFrameMembers(frameId, stack = new Set()) {
         if (canonical.has(iso3) && compareValue(value, frame.op, frame.value)) members.add(iso3);
       }
     }
+  } else if (frame.type === "club") {
+    const membersSet = clubMembers.get(frame.club);
+    if (!membersSet) throw new Error(`unknown club ${frame.club}`);
+    for (const iso3 of membersSet) if (canonical.has(iso3)) members.add(iso3);
   } else if (frame.type === "countryAllOf") {
     const sets = frame.allOf.map(id => countryFrameMembers(id, stack));
     for (const c of countries) if (sets.every(s => s.has(c.iso3))) members.add(c.iso3);

@@ -58,21 +58,54 @@ test("metric config and catalog agree, with no sensitive datasets", () => {
 
 test("frames are well formed and uniquely identified", () => {
   const frames = readJson("content/frames.json");
+  const clubs = readJson("content/clubs.json");
+  const countrySet = new Set(readJson("content/countries.json").countries.map(c => c.iso3));
   const all = [...frames.country, ...frames.city];
   assert.equal(new Set(all.map(f => f.id)).size, all.length);
   const countryIds = new Set(frames.country.map(f => f.id));
   const cityIds = new Set(frames.city.map(f => f.id));
+  const countryById = new Map(frames.country.map(f => [f.id, f]));
+  for (const [clubId, club] of Object.entries(clubs)) {
+    assert.ok(club.label && club.rule && club.source, clubId);
+    assert.match(club.sourceUrl, /^https?:\/\//);
+    assert.ok(club.members.length >= 20, `${clubId} has fewer than 20 members`);
+    assert.equal(new Set(club.members).size, club.members.length, `${clubId} duplicate members`);
+    for (const m of club.members) assert.ok(countrySet.has(m), `${clubId} bad member ${m}`);
+  }
+  const resolve = f => {
+    if (f.type === "club") {
+      assert.ok(clubs[f.club], `${f.id} missing club ${f.club}`);
+      const club = clubs[f.club];
+      return { ...f, rule: f.rule || club.rule, ruleShort: f.ruleShort || club.label, source: f.source || club.source, sourceUrl: f.sourceUrl || club.sourceUrl };
+    }
+    if (f.type === "cityCountry") {
+      assert.ok(countryIds.has(f.countryFrame), f.id);
+      const cf = resolve(countryById.get(f.countryFrame));
+      return { ...f, rule: f.rule || cf.rule, ruleShort: f.ruleShort || cf.ruleShort, source: f.source || cf.source, sourceUrl: f.sourceUrl || cf.sourceUrl };
+    }
+    return f;
+  };
   for (const f of all) {
-    assert.ok(f.id && f.label && f.articleNoun && f.rule && f.ruleShort && f.source);
-    assert.match(f.sourceUrl, /^https?:\/\//);
-    if (f.type === "cityCountry") assert.ok(countryIds.has(f.countryFrame), f.id);
+    assert.ok(f.id && f.label && f.articleNoun);
+    const effective = resolve(f);
+    assert.ok(effective.rule, `${f.id} rule`);
+    assert.ok(effective.ruleShort, `${f.id} ruleShort`);
+    assert.ok(effective.source, `${f.id} source`);
+    assert.match(effective.sourceUrl, /^https?:\/\//, `${f.id} sourceUrl`);
     if (f.type === "cityAllOf") for (const id of f.allOf) assert.ok(cityIds.has(id), `${f.id} -> ${id}`);
     for (const m of f.avoidMetrics || []) assert.ok(m.length > 0);
   }
-  const countryFrames = ["rich", "very-rich", "middle-income", "lower-income", "africa", "asia", "europe", "landlocked", "monarchies", "microstates", "big-countries", "female-leader", "mcdonalds", "no-mcdonalds", "young-countries", "aging-countries", "full-democracies", "nuclear-power", "fast-growers", "high-obesity", "high-renewables", "high-forest", "southern-hemisphere", "multi-timezone", "high-internet"];
+  const countryFrames = ["rich", "very-rich", "middle-income", "lower-income", "africa", "asia", "europe", "north-america", "south-america", "oceania", "latin-america", "landlocked", "mediterranean", "microstates", "small-countries", "big-countries", "giant-countries", "monarchies", "female-leader", "mcdonalds", "no-mcdonalds", "southern-hemisphere", "eu", "oecd", "nato", "arab-league", "former-communist", "island-nations", "english-speaking", "french-speaking", "spanish-speaking", "drives-left"];
   for (const id of countryFrames) assert.ok(countryIds.has(id), `missing country frame ${id}`);
-  for (const id of ["capitals", "megacities", "big-metros", "million-plus", "high-elevation", "rainy", "dry", "sunny", "snowy", "freezing", "warm-winters", "metros", "skyscraper-cities", "polluted", "in-rich", "in-asia", "in-usa", "capital-rich", "megacity-asia"]) {
+  // Interpreting-a-dataset thresholds were removed: frames must be recognisable groups.
+  for (const id of ["high-renewables", "high-obesity", "high-forest", "high-internet", "fast-growers", "full-democracies", "nuclear-power", "young-countries", "aging-countries", "multi-timezone"]) {
+    assert.equal(countryIds.has(id), false, `unexpected data-threshold frame ${id}`);
+  }
+  for (const id of ["cities", "capitals", "megacities", "big-metros", "million-plus", "in-rich", "in-very-rich", "in-asia", "in-europe", "in-africa", "in-usa", "in-eu", "in-oecd", "in-nato", "in-arab-league", "in-former-communist", "in-island-nations", "in-drives-left", "capital-rich", "megacity-asia", "megacity-rich", "capital-landlocked"]) {
     assert.ok(cityIds.has(id), `missing city frame ${id}`);
+  }
+  for (const id of ["rainy", "dry", "sunny", "snowy", "hot", "freezing", "warm-winters", "polluted", "skyscraper-cities", "metros", "high-elevation", "very-high-elevation"]) {
+    assert.equal(cityIds.has(id), false, `unexpected derived city frame ${id}`);
   }
 });
 

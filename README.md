@@ -28,7 +28,7 @@ Live site: **https://michaelyao88.github.io/rankrillion/**
 - Any eligible answer scores; 20–1,500 eligible entries per prompt.
 - After each answer: tier, points, top five, frame rule and metric source.
 - Same prompts for everyone, rolled over at 00:00 UTC.
-- No accounts, no backend, no trackers. Progress is saved in `localStorage`.
+- No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v2:<date>`).
 
 ## Repo layout
 
@@ -38,6 +38,7 @@ content/
   catalog.json           normalized metric rows from rankd (68 country + 19 city metrics)
   metrics.json           curated metric allowlist and prompt wording
   frames.json            66 country and city frame definitions
+  clubs.json             10 curated club/culture memberships (EU, OECD, NATO, Arab League, former communist, island nations, …)
   country-aliases.json   common country name aliases
   city-aliases.json      common city aliases
 PLAN.md                  founding plan and decisions log
@@ -96,12 +97,15 @@ npm run check
 Frames can be:
 
 - `all` — any country/city in the data.
-- `countryAttr` — condition on a country attribute (continent, population, landlocked, monarchy, …).
-- `countryMetric` — threshold or existence on a country metric dataset.
+- `countryAttr` — condition on a country attribute (continent, region, population, landlocked, monarchy, …).
+- `countryMetric` — income bands from GDP per capita.
+- `club` — curated membership set from `content/clubs.json` (EU, OECD, NATO, Arab League, former communist countries, island nations, language groups, left-hand traffic, …).
 - `cityCapitals` — capital keys from the national capitals table.
-- `cityMetric` — threshold/existence on a city metric dataset.
+- `cityMetric` — metro population bands (megacities, big metros, million-plus metros).
 - `cityCountry` — city whose country is in a country frame.
 - `cityAllOf` — intersection of city frames.
+
+Frames are meant to be instantly recognisable groups — geography, population bands, income, clubs, language and history — not arbitrary thresholds on another dataset.
 
 Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule; same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; at least 20 eligible entries; 5+ distinct values. See `tools/build-days.mjs`.
 
