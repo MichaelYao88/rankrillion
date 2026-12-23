@@ -282,9 +282,11 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
 .day-kicker { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.6rem; font-weight: 400; color: var(--teal); font-family: var(--font-pixel); }
 .day-id strong { font-family: var(--font-pixel); font-size: 1.05rem; line-height: 1.5; color: var(--gold-soft); letter-spacing: 0.03em; }
 .day-date { font-size: 0.82rem; color: var(--muted); }
-.day-score { font-family: var(--font-pixel); line-height: 1; white-space: nowrap; text-shadow: 2px 2px 0 rgba(4, 10, 20, 0.85); }
-.score-points { font-size: 1.4rem; }
-.score-max { color: var(--faint); font-size: 0.85rem; margin-left: 4px; }
+.day-score { font-family: var(--font-pixel); line-height: 1; white-space: nowrap; text-align: right; text-shadow: 2px 2px 0 rgba(4, 10, 20, 0.85); }
+.score-kicker { display: block; font-size: 0.48rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-bottom: 3px; }
+.score-line { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; }
+.score-points { font-size: 1.15rem; }
+.score-max { color: var(--faint); font-size: 0.72rem; }
 
 .day-mascot { width: 44px; height: 44px; margin-right: -4px; filter: drop-shadow(2px 3px 0 rgba(4, 10, 20, 0.7)); animation: bob 4s ease-in-out infinite; }
 .day-headline { display: flex; align-items: center; gap: 10px; }
@@ -420,8 +422,8 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
 .tier-badge .tier-sub { color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; width: 100%; margin-top: -4px; }
 .tier-0 { --tc: var(--tier-0); } .tier-1 { --tc: var(--tier-1); } .tier-2 { --tc: var(--tier-2); }
 .tier-3 { --tc: var(--tier-3); } .tier-4 { --tc: var(--tier-4); } .tier-5 { --tc: var(--tier-5); }
-.verdict-points { margin-left: auto; font-family: var(--font-pixel); font-weight: 400; font-size: 1.3rem; color: var(--tc, var(--gold)); text-shadow: 2px 2px 0 rgba(4,10,20,0.8); }
-.zero-points { margin-left: auto; font-family: var(--font-pixel); font-weight: 400; font-size: 1.3rem; color: var(--faint); }
+.verdict-points { margin-left: auto; font-family: var(--font-pixel); font-weight: 400; font-size: 1.05rem; color: var(--tc, var(--gold)); text-shadow: 2px 2px 0 rgba(4,10,20,0.8); }
+.zero-points { margin-left: auto; font-family: var(--font-pixel); font-weight: 400; font-size: 1.05rem; color: var(--faint); }
 .verdict-text { min-width: 180px; flex: 1 1 220px; }
 .verdict-title { display: block; font-size: 0.9rem; }
 .verdict-text p { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
@@ -442,7 +444,7 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
 }
 .rank-list { list-style: none; margin: 0; padding: 0; }
 .rank-row {
-  display: grid; grid-template-columns: 38px 24px minmax(0, 1fr) auto 74px; align-items: center; gap: 8px;
+  display: grid; grid-template-columns: 38px 24px minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
   padding: 9px 10px; border-radius: 3px; border-bottom: 1px solid var(--line-soft);
   font-size: 0.9rem;
 }
@@ -494,31 +496,23 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
   opacity: 1;
   transition: opacity 0.35s ease;
 }
-.journey-dest-layer {
+.journey-pano {
   position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 0.38s ease;
-  will-change: opacity;
-}
-.journey-dest-layer.active { opacity: 1; }
-.journey-dest-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 0;
   height: 100%;
-  object-fit: cover;
+  width: 100%;
+  transform: translate3d(var(--pano-x, 0px), 0, 0);
+  will-change: transform;
+  pointer-events: none;
+}
+.journey-pano-img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  transform: scale(1.06);
-  transform-origin: center;
-}
-.journey-dest-layer.active .journey-dest-img {
-  animation: journeyDrift 6s ease-out both;
-}
-@keyframes journeyDrift {
-  from { transform: scale(1.11) translate3d(-1.4%, 0, 0); }
-  to { transform: scale(1.04) translate3d(1.1%, -0.7%, 0); }
 }
 .journey-scrim {
   position: absolute;
@@ -537,114 +531,50 @@ body.journey-landed .journey-scrim {
     radial-gradient(120% 90% at 50% 45%, rgba(4, 9, 18, 0.12) 35%, rgba(4, 9, 18, 0.62) 100%),
     linear-gradient(180deg, rgba(4, 9, 18, 0.72) 0%, rgba(5, 11, 22, 0.68) 50%, rgba(4, 9, 18, 0.82) 100%);
 }
-.journey-path {
+.journey-traveler-wrap {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-body.journey-landed .journey-path { opacity: 0; }
-.journey-path-base {
-  fill: none;
-  stroke: rgba(255, 246, 219, 0.3);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 1 22;
-  filter: drop-shadow(0 0 2px rgba(255, 210, 120, 0.25));
-  vector-effect: non-scaling-stroke;
-}
-.journey-path-mask {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 1000;
-  vector-effect: non-scaling-stroke;
-}
-.journey-path.drawing .journey-path-mask {
-  animation: journeyPathDraw var(--leg-ms, 850ms) linear forwards;
-}
-@keyframes journeyPathDraw {
-  to { stroke-dashoffset: 0; }
-}
-.journey-path-dots {
-  fill: none;
-  stroke: rgba(255, 246, 219, 0.98);
-  stroke-width: 3.8;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 16;
-  filter: drop-shadow(0 0 4px rgba(255, 210, 120, 0.85)) drop-shadow(0 0 8px rgba(100, 240, 255, 0.45));
-  vector-effect: non-scaling-stroke;
-}
-.journey-traveler {
-  position: absolute;
-  left: -4%;
-  top: 72%;
-  width: clamp(58px, 9vw, 90px);
-  height: auto;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(3px 4px 0 rgba(4, 10, 20, 0.6)) drop-shadow(0 0 8px rgba(100, 240, 255, 0.25));
-  opacity: 0;
+  left: 0;
+  top: 0;
   z-index: 3;
   pointer-events: none;
-  will-change: left, top, transform, opacity;
+  will-change: transform, opacity;
+  opacity: 0;
 }
-.journey-traveler.traveling {
-  opacity: 1;
-  animation-duration: var(--leg-ms, 850ms);
-  animation-timing-function: cubic-bezier(0.35, 0.05, 0.3, 1);
-  animation-fill-mode: forwards;
-  animation-iteration-count: 1;
+.journey-traveler-rot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  will-change: transform;
 }
-.journey-backdrop[data-transport="walk"] .journey-traveler.traveling { animation-name: journeyWalk; }
-.journey-backdrop[data-transport="bike"] .journey-traveler.traveling { animation-name: journeyBike; }
-.journey-backdrop[data-transport="train"] .journey-traveler.traveling { animation-name: journeyTrain; }
-.journey-backdrop[data-transport="plane"] .journey-traveler.traveling { animation-name: journeyPlane; }
-.journey-backdrop[data-transport="heli"] .journey-traveler.traveling { animation-name: journeyHeli; }
-.journey-backdrop[data-transport="rocket"] .journey-traveler.traveling { animation-name: journeyRocket; }
-
-@keyframes journeyWalk {
-  0%   { left: -4%; top: 74%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
-  10%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  25%  { left: 21%; top: 72.4%; transform: translate(-50%, -56%) scale(1); }
-  50%  { left: 48%; top: 74.5%; transform: translate(-50%, -44%) scale(1); }
-  75%  { left: 74%; top: 72.5%; transform: translate(-50%, -56%) scale(1); }
-  100% { left: 96%; top: 73.4%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.journey-traveler {
+  display: block;
+  width: clamp(84px, 12vw, 136px);
+  height: auto;
+  filter: drop-shadow(3px 4px 0 rgba(4, 10, 20, 0.6)) drop-shadow(0 0 8px rgba(100, 240, 255, 0.25));
 }
-@keyframes journeyBike {
-  0%   { left: -4%; top: 74%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
-  9%   { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
-  25%  { left: 22%; top: 72.8%; transform: translate(-50%, -54%) scale(1); }
-  50%  { left: 48%; top: 74.8%; transform: translate(-50%, -46%) scale(1); }
-  75%  { left: 73%; top: 72.8%; transform: translate(-50%, -54%) scale(1); }
-  100% { left: 96%; top: 73.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.journey-traveler.pop { animation: journeySpritePop 0.34s steps(3, end) both; }
+@keyframes journeySpritePop {
+  0% { scale: 0.55; opacity: 0; }
+  60% { scale: 1.12; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
 }
-@keyframes journeyTrain {
-  0%   { left: -4%; top: 75%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
-  8%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { left: 96%; top: 75%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-@keyframes journeyPlane {
-  0%   { left: -4%; top: 56%; opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(0.7); }
-  10%  { opacity: 1; transform: translate(-50%, -50%) rotate(-14deg) scale(1); }
-  50%  { left: 50%; top: 29%; transform: translate(-50%, -50%) rotate(-6deg) scale(1.02); }
-  100% { left: 96%; top: 42%; opacity: 1; transform: translate(-50%, -50%) rotate(8deg) scale(1); }
-}
-@keyframes journeyHeli {
-  0%   { left: -4%; top: 44%; opacity: 0; transform: translate(-50%, -50%) rotate(-4deg) scale(0.7); }
-  10%  { opacity: 1; transform: translate(-50%, -54%) rotate(-2deg) scale(1); }
-  35%  { left: 34%; top: 30%; transform: translate(-50%, -48%) rotate(0deg) scale(1.02); }
-  65%  { left: 66%; top: 33%; transform: translate(-50%, -56%) rotate(2deg) scale(1); }
-  100% { left: 96%; top: 38%; opacity: 1; transform: translate(-50%, -50%) rotate(4deg) scale(1); }
-}
-@keyframes journeyRocket {
-  0%   { left: -4%; top: 60%; opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(0.65); }
-  12%  { opacity: 1; transform: translate(-50%, -50%) rotate(-24deg) scale(1); }
-  50%  { left: 50%; top: 25%; transform: translate(-50%, -50%) rotate(-26deg) scale(1.04); }
-  100% { left: 96%; top: 30%; opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+.journey-trail {
+  position: absolute;
+  right: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 46vw;
+  height: 6px;
+  margin-right: 26px;
+  background-image: radial-gradient(circle, rgba(255, 246, 219, 0.95) 1.4px, transparent 1.7px);
+  background-size: 18px 6px;
+  background-repeat: repeat-x;
+  background-position: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 88%);
+  mask-image: linear-gradient(90deg, transparent, #000 88%);
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .journey-hud {
@@ -712,6 +642,29 @@ body.journey-landed .journey-hud { opacity: 0; }
   transform: scale(1.12);
   box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.18), 0 0 12px rgba(246, 196, 83, 0.4);
 }
+.journey-odo {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 2px 0 6px;
+}
+.journey-odo-label {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.journey-odo-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--gold-soft);
+  text-shadow: 1px 1px 0 rgba(4, 10, 20, 0.8);
+}
 .journey-meta {
   display: flex;
   align-items: baseline;
@@ -749,9 +702,10 @@ body.journey-landed .journey-hud { opacity: 0; }
 .results-hero { text-align: center; padding: 8px 4px 20px; }
 .results-eyebrow { display: block; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.62rem; font-weight: 400; color: var(--teal); font-family: var(--font-pixel); }
 .results-mascot { width: 80px; height: 80px; margin: 6px auto 0; display: block; animation: bob 3s ease-in-out infinite; filter: drop-shadow(2px 4px 0 rgba(4, 10, 20, 0.7)); }
+.results-score-label { font-family: var(--font-pixel); font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); margin-top: 4px; }
 .results-score { font-family: var(--font-pixel); font-weight: 400; line-height: 1; margin: 10px 0 4px; text-shadow: 3px 3px 0 rgba(4, 10, 20, 0.8); }
-.results-score span { font-size: clamp(2.4rem, 10vw, 4rem); color: var(--gold-soft); }
-.results-score small { font-size: 1.15rem; color: var(--faint); margin-left: 5px; }
+.results-score span { font-size: clamp(2rem, 8.5vw, 3.4rem); color: var(--gold-soft); }
+.results-score small { font-size: 1.05rem; color: var(--faint); margin-left: 5px; }
 .results-sub { color: var(--muted); margin: 8px auto 0; max-width: 460px; }
 .perfect-badge {
   display: inline-block; margin-top: 10px; padding: 10px 16px; border-radius: 4px;
@@ -774,7 +728,7 @@ body.journey-landed .journey-hud { opacity: 0; }
 .section-title { font-family: var(--font-pixel); font-size: 0.9rem; margin: 0 0 12px; color: var(--gold-soft); }
 .results-list { list-style: none; padding: 0; margin: 0 0 18px; }
 .result-row {
-  display: grid; grid-template-columns: 28px minmax(0, 1fr) 88px; gap: 4px 10px; align-items: center;
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center;
   padding: 11px 6px; border-bottom: 1px solid var(--line-soft);
 }
 .result-row:last-child { border-bottom: 0; }
@@ -873,13 +827,12 @@ body.journey-landed .journey-hud { opacity: 0; }
   .guess-form { flex-direction: column; }
   .guess-form .btn { width: 100%; padding: 14px; }
   .timer-num { min-width: 44px; font-size: 0.72rem; }
-  .rank-row { grid-template-columns: 32px 20px minmax(0, 1fr) auto 56px; gap: 5px; font-size: 0.84rem; }
-  .rank-tier .rank-pts { display: none; }
+  .rank-row { grid-template-columns: 32px 20px minmax(0, 1fr) auto auto; gap: 5px; font-size: 0.84rem; }
   .verdict { align-items: flex-start; }
   .verdict-points, .zero-points { margin-left: 0; }
   .ladder-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
   .ladder-blurb { grid-column: 2 / -1; font-size: 0.8rem; }
-  .result-row { grid-template-columns: 22px minmax(0, 1fr) 76px; }
+  .result-row { grid-template-columns: 22px minmax(0, 1fr) auto; }
   .example-defs > div { grid-template-columns: 1fr; gap: 2px; }
   .archive-link { grid-template-columns: 42px 1fr auto; padding: 11px 12px; }
   .site-footer { font-size: 0.76rem; }

@@ -4,6 +4,7 @@ import {
   TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
   tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
+  KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance,
 } from "../src/game-core.mjs";
 
 const tiers = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
@@ -141,16 +142,49 @@ test("formatShare, scoreResults and tierOfResult describe a finished day", () =>
   ];
   assert.equal(scoreResults(results), 300);
   const share = formatShare({ day: 4 }, results, "https://example.test/");
-  assert.match(share, /^Rankrillion #4 — 300\/700\n/);
+  assert.match(share, /^Rankrillion #4 — 30,000 \/ 70,000 km\n/);
   const glyphs = share.split("\n")[1];
   assert.equal([...glyphs].length > 7 ? glyphs : glyphs, glyphs);
   assert.ok(share.includes(MISS_GLYPH));
   assert.equal(formatShare({ day: 1 }, []).split("\n")[1], MISS_GLYPH.repeat(7));
   const perfect = Array(7).fill({ status: "scored", tier: "rankrillion", tierIdx: 0, points: 100 });
-  assert.match(formatShare({ day: 1 }, perfect), /^Rankrillion #1 — 700\/700/);
+  assert.match(formatShare({ day: 1 }, perfect), /^Rankrillion #1 — 70,000 \/ 70,000 km/);
   assert.equal(tierOfResult(results[0], { tiers }).name, "One in a Rankrillion");
   assert.equal(tierOfResult(results[1], { tiers }).name, "Deep Cut");
   assert.equal(tierOfResult(results[6], { tiers }), null);
+});
+
+test("distance framing converts points to km (1 point = 100 km)", () => {
+  assert.equal(KM_PER_POINT, 100);
+  assert.equal(MAX_DISTANCE_KM, 70_000);
+  assert.equal(distanceKm(0), 0);
+  assert.equal(distanceKm(10), 1000);
+  assert.equal(distanceKm(15), 1500);
+  assert.equal(distanceKm(30), 3000);
+  assert.equal(distanceKm(60), 6000);
+  assert.equal(distanceKm(85), 8500);
+  assert.equal(distanceKm(100), 10_000);
+  assert.equal(distanceKm(700), 70_000);
+  assert.equal(distanceKm(undefined), 0);
+  assert.equal(distanceKm(NaN), 0);
+});
+
+test("formatDistance renders km with thousands separators and a compact form", () => {
+  assert.equal(formatDistance(0), "0 km");
+  assert.equal(formatDistance(10), "1,000 km");
+  assert.equal(formatDistance(15), "1,500 km");
+  assert.equal(formatDistance(30), "3,000 km");
+  assert.equal(formatDistance(60), "6,000 km");
+  assert.equal(formatDistance(85), "8,500 km");
+  assert.equal(formatDistance(100), "10,000 km");
+  assert.equal(formatDistance(700), "70,000 km");
+  assert.equal(formatDistance(10, { compact: true }), "1k km");
+  assert.equal(formatDistance(15, { compact: true }), "1.5k km");
+  assert.equal(formatDistance(60, { compact: true }), "6k km");
+  assert.equal(formatDistance(85, { compact: true }), "8.5k km");
+  assert.equal(formatDistance(100, { compact: true }), "10k km");
+  assert.equal(formatDistance(700, { compact: true }), "70k km");
+  assert.equal(formatDistance(0, { compact: true }), "0 km");
 });
 
 test("date, timer and value formatting helpers", () => {

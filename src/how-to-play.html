@@ -51,7 +51,7 @@
       </ul>
 
       <h2>The ladder</h2>
-      <p>Tier is decided by where your answer ranks on the metric among all eligible entries. Ties share a rank. <strong>Cuts are percentage-based</strong> so tiny frames like East Asia and huge city tables like PM2.5 use the same shape as the original 196-country ladder.</p>
+      <p>Tier is decided by where your answer ranks on the metric among all eligible entries. Ties share a rank. <strong>Cuts are percentage-based</strong> so tiny frames like East Asia and huge city tables like PM2.5 use the same shape as the original 196-country ladder. Your score is <strong>distance traveled</strong> — each point is 100 km, so the ladder reads from 10,000 km down to 1,000 km.</p>
       <ol class="ladder" id="tierLadder"></ol>
       <div class="callout">
         <strong>How the percentage cuts work.</strong> A 196-answer field still gives the classic ladder: #1 is One in a Rankrillion, #2–3 Deep Cut, #4–9 IshowSpeed, #10–19 Immigrant, #20–98 Tourist, #99+ NPC. Larger fields scale the top cutoffs proportionally, while Tourist always covers the rest of the top 50% (for example, a 1,200-answer field cuts at ranks 19, 56, 117 and 600). A smaller field keeps at least one answer in each tier until it runs out of answers; once the field is large enough, anything worse than the top half (rank ⌈N/2⌉) is NPC. Exact cutoffs for a prompt are applied before results are frozen.
@@ -59,7 +59,7 @@
       <div class="callout">
         <strong>Tied for #1?</strong> There is no single “One in a Rankrillion” for that prompt. Every entry through the Deep Cut cutoff gets <strong>Deep Cut</strong>.
       </div>
-      <p>A perfect day is <strong>700/700</strong> — seven <strong>One in a Rankrillion</strong> answers. That’s <strong>💎 One in a Rankrillion</strong>.</p>
+      <p>A perfect day is <strong>70,000 km</strong> — seven <strong>One in a Rankrillion</strong> answers. That’s <strong>💎 One in a Rankrillion</strong>.</p>
 
       <h2>Worked example: teen births in rich countries</h2>
       <p>The prompt reads <strong>“Name a rich country with higher teen births.”</strong> That frame has 55 eligible countries; here the percentage cuts land at ranks 2 (Deep Cut), 3 (IshowSpeed), 6 (Immigrant) and 28 (Tourist).</p>
@@ -91,7 +91,7 @@
     <p><a href="./how-to-play.html">How to play</a> · <a href="./sources.html">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
   </footer>
   <script type="module">
-    import { TIERS, MAX_SCORE } from "./game-core.mjs";
+    import { TIERS, MAX_SCORE, formatDistance } from "./game-core.mjs";
     const el = document.getElementById("tierLadder");
     if (el) {
       el.innerHTML = TIERS.map((t, i) => `
@@ -99,7 +99,7 @@
           <span class="ladder-glyph"><img class="pix tier-art" src="${t.icon}" alt="${t.name}" width="44" height="44" decoding="async" draggable="false" /></span>
           <span class="ladder-name">${t.name}${t.subtitle ? ` <small>${t.subtitle}</small>` : ""}</span>
           <span class="ladder-blurb">${t.blurb}</span>
-          <span class="ladder-pts">${t.points} pts</span>
+          <span class="ladder-pts">${formatDistance(t.points)}</span>
         </li>`).join("");
     }
   </script>

@@ -15,6 +15,28 @@ export const PROMPT_LIMIT_MS = 25_000;
 export const MAX_SCORE = 700;
 export const BASELINE_FIELD = 196;
 
+// The score is framed as distance traveled: 1 point = 100 km.
+export const KM_PER_POINT = 100;
+export const MAX_DISTANCE_KM = MAX_SCORE * KM_PER_POINT;
+
+// Distance in km for a point total. Points are integers, so km is an integer.
+export function distanceKm(points) {
+  const p = Number(points);
+  return Math.round((Number.isFinite(p) ? p : 0) * KM_PER_POINT);
+}
+
+// "10,000 km" (en-US thousands separators) or compact "10k km" / "8.5k km".
+export function formatDistance(points, { compact = false } = {}) {
+  const km = distanceKm(points);
+  if (compact) {
+    if (km < 1000) return `${km.toLocaleString("en-US")} km`;
+    const thousands = km / 1000;
+    const rounded = Math.round(thousands * 10) / 10;
+    return `${Number.isInteger(rounded) ? rounded.toLocaleString("en-US") : rounded.toFixed(1)}k km`;
+  }
+  return `${km.toLocaleString("en-US")} km`;
+}
+
 // Percentage cuts are anchored to the original 196-country ladder:
 // unique #1 + ranks 2-3 Deep Cut (top 1.53%), ranks 4-9 IshowSpeed (top 4.59%),
 // ranks 10-19 Immigrant (top 9.69%). Tourist covers the rest of the top 50%
@@ -199,7 +221,9 @@ export function formatShare(day, results, url = "") {
   });
   // In case a state from an earlier build has fewer entries, pad to 7.
   while (glyphs.length < 7) glyphs.push(MISS_GLYPH);
-  const lines = [`Rankrillion #${day.day} — ${score}/${MAX_SCORE}`, glyphs.slice(0, 7).join("")];
+  const km = distanceKm(score).toLocaleString("en-US");
+  const maxKm = MAX_DISTANCE_KM.toLocaleString("en-US");
+  const lines = [`Rankrillion #${day.day} — ${km} / ${maxKm} km`, glyphs.slice(0, 7).join("")];
   if (url) lines.push(url);
   return lines.join("\n");
 }
