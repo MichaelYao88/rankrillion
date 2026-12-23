@@ -13,8 +13,13 @@ const SOUNDS = {
   tick: "./assets/sfx/tick.mp3",
   timeout: "./assets/sfx/timeout.mp3",
   complete: "./assets/sfx/complete.mp3",
-  plane: "./assets/sfx/plane-fly.mp3",
-  planeFly: "./assets/sfx/plane-fly.mp3",
+  "leg-1": "./assets/sfx/leg-1.mp3",
+  "leg-2": "./assets/sfx/leg-2.mp3",
+  "leg-3": "./assets/sfx/leg-3.mp3",
+  "leg-4": "./assets/sfx/leg-4.mp3",
+  "leg-5": "./assets/sfx/leg-5.mp3",
+  "leg-6": "./assets/sfx/leg-6.mp3",
+  "journey-land": "./assets/sfx/journey-land.mp3",
   "tier-rankrillion": "./assets/sfx/tier-rankrillion.mp3",
   "tier-deepcut": "./assets/sfx/tier-deepcut.mp3",
   "tier-ishowspeed": "./assets/sfx/tier-ishowspeed.mp3",
@@ -99,6 +104,17 @@ export function play(name, volume = VOLUME) {
     if (p && typeof p.catch === "function") p.catch(() => {});
   } catch {
     /* autoplay blocked or unavailable — never throw */
+  }
+}
+
+export function stop(name) {
+  const el = cache.get(name);
+  if (!el) return;
+  try {
+    el.pause();
+    el.currentTime = 0;
+  } catch {
+    /* unavailable — never throw */
   }
 }
 
