@@ -2,6 +2,7 @@ import {
   TIERS, TIER_BY_ID, MISS_GLYPH, PROMPT_LIMIT_MS, MAX_SCORE,
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
+  distanceKm, formatDistance,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -17,6 +18,8 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
 }[ch]));
 
 const fmtInt = n => Number(n).toLocaleString("en-US");
+const fmtKmNum = points => distanceKm(points).toLocaleString("en-US");
+const isNarrow = () => typeof matchMedia === "function" && matchMedia("(max-width: 640px)").matches;
 const fmtDate = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", {
   weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
 });
@@ -43,20 +46,50 @@ const JOURNEY_STAGES = [
   { tierId: "deepcut", transport: "heli", mode: "Helicopter", img: JOURNEY_ART.heli },
   { tierId: "rankrillion", transport: "rocket", mode: "Rocket", img: JOURNEY_ART.rocket },
 ];
-const JOURNEY_PATHS = {
-  walk: "M -4 73 C 24 70, 70 76, 100 73",
-  bike: "M -4 74 C 26 71, 68 77, 100 73",
-  train: "M -4 76 C 30 74, 70 77, 100 74",
-  plane: "M -4 54 C 22 30, 64 24, 100 42",
-  heli: "M -4 42 C 26 28, 62 30, 100 38",
-  rocket: "M -4 60 C 22 30, 68 18, 100 30",
-};
 const JOURNEY_SOUNDS = [
   "leg-1", "leg-2", "leg-3", "leg-4", "leg-5", "leg-6", "journey-land",
 ];
-const STAGE_MS = 850;
+// One continuous journey: LEG_MS per earned stage (1.55s), eased and smooth.
+const LEG_MS = 1550;
 const LANDING_BEAT_MS = 500;
 const FANFARE_DELAY_MS = 350;
+
+// Seamless horizontal panorama (6 destination scenes, exoticism order).
+const PANORAMA_SRC = "./assets/art/world-panorama.jpg";
+const PANORAMA_ASPECT = 4560 / 540;
+// Camera center (fraction of panorama width) for each scene, stage s = scene s-1.
+const PANORAMA_SCENES = [0.1053, 0.2632, 0.4211, 0.5789, 0.7368, 0.8947];
+// Camera keyframes for a journey ending at stage K: start centered on the
+// Airport Parking Lot and glide through each destination center up to scene K-1.
+// NPC (K = 1) starts at the panorama's left edge and settles on scene 0's center,
+// unless the viewport is so wide that the left part of scene 0 is already in view.
+function cameraKeyframes(K, vw, sw) {
+  if (K <= 1) {
+    const half = Math.min(0.5, vw / (2 * sw));
+    return [Math.min(PANORAMA_SCENES[0], half), PANORAMA_SCENES[0]];
+  }
+  return PANORAMA_SCENES.slice(0, K);
+}
+// Mostly linear travel with soft ease-in/out so the scenery starts moving right away.
+function easeTravel(x) {
+  return 0.7 * x + 0.3 * easeInOutSine(x);
+}
+const KM_KEYFRAMES = [0, ...JOURNEY_STAGES.map(s => distanceKm((TIER_BY_ID.get(s.tierId) || TIERS[TIERS.length - 1]).points))];
+
+// Transport-specific floating/bobbing: top fraction of viewport height, bob
+// amplitude (fraction) and frequency (Hz), plus a resting tilt in degrees.
+const TRAVELER_PROFILES = {
+  walk: { top: 0.72, bob: 0.012, freq: 3.0, rot: 0 },
+  bike: { top: 0.71, bob: 0.016, freq: 5.0, rot: 0 },
+  train: { top: 0.73, bob: 0.003, freq: 1.4, rot: 0 },
+  plane: { top: 0.30, bob: 0.022, freq: 1.8, rot: -8 },
+  heli: { top: 0.32, bob: 0.028, freq: 2.6, rot: 0 },
+  rocket: { top: 0.26, bob: 0.028, freq: 2.2, rot: -16 },
+};
+
+function easeInOutSine(x) {
+  return -(Math.cos(Math.PI * x) - 1) / 2;
+}
 
 const domainArt = d => {
   const src = d === "city" ? "./assets/art/icon-city.png" : "./assets/art/icon-country.png";
@@ -84,6 +117,7 @@ let shareUrl = "";
 let journeyTimers = [];
 let journeyToken = 0;
 let activeJourney = null;
+let journeyRaf = null;
 
 function dataUrl(rel) {
   return new URL(rel, import.meta.url).href;
@@ -127,6 +161,10 @@ function clearJourneyTimers() {
   journeyTimers = [];
 }
 
+function cancelJourneyFrame() {
+  if (journeyRaf) { cancelAnimationFrame(journeyRaf); journeyRaf = null; }
+}
+
 function journeyLater(fn, ms) {
   const id = setTimeout(() => {
     journeyTimers = journeyTimers.filter(t => t !== id);
@@ -155,8 +193,9 @@ function renderMasthead() {
           <span class="day-date">${esc(fmtDate(day.date))}</span>
         </div>
       </div>
-      <div class="day-score" aria-label="Score ${score} of ${MAX_SCORE}">
-        <span class="score-points">${score}</span><span class="score-max">/${MAX_SCORE}</span>
+      <div class="day-score" aria-label="Distance traveled ${fmtKmNum(score)} of ${fmtKmNum(MAX_SCORE)} km">
+        <span class="score-kicker">Distance</span>
+        <span class="score-line"><span class="score-points">${fmtKmNum(score)}</span><span class="score-max">/${fmtKmNum(MAX_SCORE)} km</span></span>
       </div>
     </div>
     ${banner ? `<div class="banner">${esc(banner)}</div>` : ""}
@@ -454,27 +493,23 @@ function ensureJourneyBackdrop() {
   el.dataset.leg = "1";
   el.dataset.transport = "walk";
   el.dataset.dest = "npc";
-  el.style.setProperty("--leg-ms", `${STAGE_MS}ms`);
   el.innerHTML = `
-    <div class="journey-dest-layer">
-      <img class="journey-dest-img pix" src="./assets/art/dest-npc.png" alt="" decoding="async" draggable="false" />
-    </div>
-    <div class="journey-dest-layer">
-      <img class="journey-dest-img pix" src="./assets/art/dest-npc.png" alt="" decoding="async" draggable="false" />
+    <div class="journey-pano">
+      <img class="journey-pano-img pix" src="${PANORAMA_SRC}" alt="" decoding="async" draggable="false" />
     </div>
     <div class="journey-scrim"></div>
-    <svg class="journey-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <mask id="journeyPathMask" maskUnits="userSpaceOnUse" x="-5" y="-5" width="110" height="110">
-          <path id="journeyPathMaskPath" class="journey-path-mask" d="${JOURNEY_PATHS.walk}" pathLength="1000" />
-        </mask>
-      </defs>
-      <path id="journeyPathBase" class="journey-path-base" d="${JOURNEY_PATHS.walk}" pathLength="1000" />
-      <path id="journeyPathDots" class="journey-path-dots" d="${JOURNEY_PATHS.walk}" pathLength="1000" mask="url(#journeyPathMask)" />
-    </svg>
-    <img class="journey-traveler pix" src="${JOURNEY_ART.walk}" alt="" decoding="async" draggable="false" />
+    <div class="journey-traveler-wrap">
+      <span class="journey-trail" aria-hidden="true"></span>
+      <div class="journey-traveler-rot">
+        <img class="journey-traveler pix" src="${JOURNEY_ART.walk}" alt="" decoding="async" draggable="false" />
+      </div>
+    </div>
     <div class="journey-hud">
       <div class="journey-rail">${stops}</div>
+      <div class="journey-odo">
+        <span class="journey-odo-label">Distance traveled</span>
+        <span class="journey-odo-value">0 km</span>
+      </div>
       <div class="journey-meta">
         <span class="journey-mode">Walking</span>
         <span class="journey-sep">·</span>
@@ -494,80 +529,97 @@ function preloadJourneyArt() {
     try { const img = new Image(); img.src = tier.icon; } catch { /* ignore */ }
   }
   if (typeof Image === "undefined") return;
-  const srcs = new Set();
+  const srcs = new Set([PANORAMA_SRC]);
   for (const stage of JOURNEY_STAGES) {
     if (stage.img) srcs.add(stage.img);
-    const tier = tierForStage(stage);
-    if (tier.destImg) srcs.add(tier.destImg);
   }
   for (const src of srcs) {
     try {
       const img = new Image();
       img.src = src;
+      if (src === PANORAMA_SRC && typeof img.decode === "function") img.decode().catch(() => {});
     } catch { /* ignore */ }
   }
 }
 
-function setJourneyPath(transport, draw = true) {
+function applyStage(stage, { pop = true } = {}) {
   const el = ensureJourneyBackdrop();
-  const d = JOURNEY_PATHS[transport] || JOURNEY_PATHS.walk;
-  for (const id of ["journeyPathMaskPath", "journeyPathBase", "journeyPathDots"]) {
-    const path = el.querySelector("#" + id);
-    if (path) path.setAttribute("d", d);
-  }
-  const svg = el.querySelector(".journey-path");
-  if (!svg) return;
-  svg.classList.remove("drawing");
-  if (draw) {
-    void svg.getBoundingClientRect();
-    svg.classList.add("drawing");
-  }
-}
-
-function setJourneyStage(stage, { crossfade = true } = {}) {
-  const el = ensureJourneyBackdrop();
-  const tier = tierForStage(stage);
-  el.dataset.leg = String(stage.stage);
-  el.dataset.transport = stage.transport;
+  const s = { ...JOURNEY_STAGES[stage - 1], stage };
+  const tier = tierForStage(s);
+  el.dataset.leg = String(stage);
+  el.dataset.transport = s.transport;
   el.dataset.dest = tier.id;
-
-  const layers = [...el.querySelectorAll(".journey-dest-layer")];
-  let nextLayer;
-  if (crossfade) {
-    nextLayer = layers.find(layer => !layer.classList.contains("active")) || layers[0];
-  } else {
-    nextLayer = layers.find(layer => layer.classList.contains("active")) || layers[0];
-  }
-  if (nextLayer) {
-    const img = nextLayer.querySelector(".journey-dest-img");
-    if (img && tier.destImg && img.getAttribute("src") !== tier.destImg) img.src = tier.destImg;
-  }
-  for (const layer of layers) layer.classList.toggle("active", layer === nextLayer);
-
   const modeEl = el.querySelector(".journey-mode");
-  if (modeEl) modeEl.textContent = stage.mode;
+  if (modeEl) modeEl.textContent = s.mode;
   const destEl = el.querySelector(".journey-dest-name");
   if (destEl) destEl.textContent = tier.destName || tier.name;
   el.querySelectorAll(".journey-stop").forEach((stop, i) => {
-    const stopNo = i + 1;
-    stop.classList.toggle("passed", stopNo < stage.stage);
-    stop.classList.toggle("current", stopNo === stage.stage);
+    const n = i + 1;
+    stop.classList.toggle("passed", n < stage);
+    stop.classList.toggle("current", n === stage);
   });
   const traveler = el.querySelector(".journey-traveler");
-  if (traveler && stage.img) traveler.src = stage.img;
+  if (traveler && s.img && traveler.getAttribute("src") !== s.img) {
+    traveler.src = s.img;
+    if (pop) {
+      traveler.classList.remove("pop");
+      void traveler.offsetWidth;
+      traveler.classList.add("pop");
+    }
+  }
   return el;
 }
 
-function startTravelerLeg(stage) {
-  const el = ensureJourneyBackdrop();
-  const traveler = el.querySelector(".journey-traveler");
-  if (!traveler) return;
-  traveler.src = stage.img || JOURNEY_ART[stage.transport];
-  traveler.classList.remove("traveling");
-  setJourneyPath(stage.transport, true);
-  el.style.setProperty("--leg-ms", `${STAGE_MS}ms`);
-  void traveler.offsetWidth;
-  traveler.classList.add("traveling");
+function panoramaGeometry() {
+  const vw = window.innerWidth || document.documentElement.clientWidth || 800;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 600;
+  const sw = Math.max(vw, vh * PANORAMA_ASPECT);
+  return { vw, vh, sw, maxX: sw - vw };
+}
+
+function applyPanorama(el, frac) {
+  const { vw, sw, maxX } = panoramaGeometry();
+  const x = Math.max(0, Math.min(maxX, frac * sw - vw / 2));
+  el.style.setProperty("--pano-x", `${(-x).toFixed(2)}px`);
+}
+
+function applyOdometer(el, km) {
+  const val = el.querySelector(".journey-odo-value");
+  if (val) val.textContent = `${Math.round(km).toLocaleString("en-US")} km`;
+}
+
+function applyTraveler(el, t, T) {
+  const wrap = el.querySelector(".journey-traveler-wrap");
+  if (!wrap) return;
+  const rot = el.querySelector(".journey-traveler-rot");
+  const profile = TRAVELER_PROFILES[el.dataset.transport] || TRAVELER_PROFILES.walk;
+  const { vw, vh } = panoramaGeometry();
+  const e = easeTravel(Math.min(1, t / T));
+  // Start fully on screen and drift steadily right; never off-screen.
+  const xFrac = 0.2 + 0.27 * e;
+  const bob = profile.bob * Math.sin(2 * Math.PI * profile.freq * (t / 1000));
+  const yFrac = profile.top + bob;
+  wrap.style.transform = `translate3d(${(xFrac * vw).toFixed(1)}px, ${(yFrac * vh).toFixed(1)}px, 0)`;
+  wrap.style.opacity = t < 260 ? String(Math.min(1, t / 260)) : "1";
+  if (rot) rot.style.transform = `translate(-50%, -50%) rotate(${profile.rot}deg)`;
+}
+
+function setTravelerLanded(el) {
+  const wrap = el.querySelector(".journey-traveler-wrap");
+  if (!wrap) return;
+  const profile = TRAVELER_PROFILES[el.dataset.transport] || TRAVELER_PROFILES.walk;
+  const { vw, vh } = panoramaGeometry();
+  wrap.style.transform = `translate3d(${(0.47 * vw).toFixed(1)}px, ${(profile.top * vh).toFixed(1)}px, 0)`;
+  wrap.style.opacity = "1";
+}
+
+function setTravelerReset(el) {
+  const wrap = el.querySelector(".journey-traveler-wrap");
+  if (wrap) { wrap.style.opacity = "0"; wrap.style.transform = "translate3d(0, 0, 0)"; }
+}
+
+function kmFinal(stage) {
+  return KM_KEYFRAMES[stage] || 0;
 }
 
 function stopJourneySounds() {
@@ -617,41 +669,80 @@ function detachJourneySkip() {
 
 function startJourney(tierIdx) {
   clearJourneyTimers();
+  cancelJourneyFrame();
   detachJourneySkip();
   stopJourneySounds();
   const finalStage = stageForTierIdx(tierIdx);
+  const K = finalStage.stage;
   const token = ++journeyToken;
-  activeJourney = { token, finalStage, currentLeg: 0, running: true };
+  activeJourney = {
+    token, K, finalStage, currentStage: 1, running: true,
+    startTime: performance.now(),
+    camKeyframes: (() => { const g = panoramaGeometry(); return cameraKeyframes(K, g.vw, g.sw); })(),
+    kmKeyframes: KM_KEYFRAMES.slice(0, K + 1),
+  };
   const el = ensureJourneyBackdrop();
   el.classList.remove("is-landed");
   el.classList.add("is-visible");
   document.body.classList.add("journey-active");
   document.body.classList.remove("journey-landed");
+  applyStage(1, { pop: false });
+  applyPanorama(el, activeJourney.camKeyframes[0]);
+  applyOdometer(el, 0);
+  setTravelerReset(el);
+  playSfx("leg-1");
   attachJourneySkip();
+  journeyRaf = requestAnimationFrame(tickJourney);
+}
 
-  const runLeg = n => {
-    if (!activeJourney || activeJourney.token !== token) return;
-    activeJourney.currentLeg = n;
-    const stage = { ...JOURNEY_STAGES[n - 1], stage: n };
-    setJourneyStage(stage, { crossfade: n > 1 });
-    startTravelerLeg(stage);
-    playSfx("leg-" + n);
-    journeyLater(() => {
-      if (!activeJourney || activeJourney.token !== token) return;
-      if (n < finalStage.stage) runLeg(n + 1);
-      else arriveJourney(token);
-    }, STAGE_MS);
-  };
-  runLeg(1);
+function tickJourney(now) {
+  const j = activeJourney;
+  if (!j || !j.running || j.token !== journeyToken) return;
+  const el = ensureJourneyBackdrop();
+  // rAF timestamps can precede the performance.now() captured at start; clamp to 0.
+  const t = Math.max(0, now - j.startTime);
+  const T = j.K * LEG_MS;
+
+  const gp = easeTravel(Math.min(1, t / T));
+  const stageNow = Math.min(j.K, Math.floor(gp * j.K) + 1);
+  if (stageNow !== j.currentStage) {
+    j.currentStage = stageNow;
+    applyStage(stageNow, { pop: true });
+    playSfx("leg-" + stageNow);
+  }
+
+  if (t >= T) {
+    arriveJourney(j.token);
+    return;
+  }
+
+  // One global ease across the whole journey (gentle takeoff and landing) with
+  // linear interpolation between milestones, so the camera never stalls at a stop.
+  const segs = j.camKeyframes.length - 1;
+  const uc = Math.min(segs, gp * segs);
+  const ic = Math.min(segs - 1, Math.floor(uc));
+  const camFrac = j.camKeyframes[ic] + (j.camKeyframes[ic + 1] - j.camKeyframes[ic]) * (uc - ic);
+  const u = Math.min(j.K, gp * j.K);
+  const idx = Math.min(j.K - 1, Math.floor(u));
+  const km = j.kmKeyframes[idx] + (j.kmKeyframes[idx + 1] - j.kmKeyframes[idx]) * (u - idx);
+
+  applyPanorama(el, camFrac);
+  applyTraveler(el, t, T);
+  applyOdometer(el, km);
+
+  journeyRaf = requestAnimationFrame(tickJourney);
 }
 
 function arriveJourney(token) {
   if (!activeJourney || activeJourney.token !== token) return;
-  const { finalStage } = activeJourney;
+  const { finalStage, K } = activeJourney;
   activeJourney.running = false;
-  const stage = { ...JOURNEY_STAGES[finalStage.stage - 1], stage: finalStage.stage };
+  cancelJourneyFrame();
   const el = ensureJourneyBackdrop();
-  setJourneyStage(stage, { crossfade: false });
+  applyStage(K, { pop: false });
+  applyPanorama(el, PANORAMA_SCENES[K - 1]);
+  applyOdometer(el, KM_KEYFRAMES[K]);
+  setTravelerLanded(el);
   el.classList.add("is-landed");
   playSfx("journey-land");
   const tier = tierForStage(finalStage);
@@ -667,19 +758,12 @@ function arriveJourney(token) {
 
 function landJourney(token, skipped) {
   if (!activeJourney || activeJourney.token !== token) return;
-  const { finalStage } = activeJourney;
   activeJourney = null;
+  cancelJourneyFrame();
   clearJourneyTimers();
   detachJourneySkip();
-  const stage = { ...JOURNEY_STAGES[finalStage.stage - 1], stage: finalStage.stage };
   const el = ensureJourneyBackdrop();
   el.classList.add("is-visible", "is-landed");
-  if (skipped) {
-    setJourneyStage(stage, { crossfade: false });
-    setJourneyPath(stage.transport, false);
-  }
-  const traveler = el.querySelector(".journey-traveler");
-  if (traveler) traveler.classList.remove("traveling");
   document.body.classList.remove("journey-active");
   document.body.classList.add("journey-landed");
   const card = $(".reveal-card");
@@ -692,30 +776,33 @@ function landJourney(token, skipped) {
 
 function skipJourney() {
   if (!activeJourney) return;
-  const { token, finalStage } = activeJourney;
-  const stage = { ...JOURNEY_STAGES[finalStage.stage - 1], stage: finalStage.stage };
+  const { token, K, finalStage } = activeJourney;
+  cancelJourneyFrame();
   clearJourneyTimers();
   stopJourneySounds();
   const el = ensureJourneyBackdrop();
   el.classList.add("is-visible", "is-landed");
-  setJourneyStage(stage, { crossfade: false });
-  setJourneyPath(stage.transport, false);
+  applyStage(K, { pop: false });
+  applyPanorama(el, PANORAMA_SCENES[K - 1]);
+  applyOdometer(el, KM_KEYFRAMES[K]);
+  setTravelerLanded(el);
   playTier(tierForStage(finalStage).id);
   landJourney(token, true);
 }
 
 function showLandedReveal(tierIdx, { playFanfare = false } = {}) {
   clearJourneyTimers();
+  cancelJourneyFrame();
   detachJourneySkip();
   activeJourney = null;
   stopJourneySounds();
   const stage = stageForTierIdx(tierIdx);
   const el = ensureJourneyBackdrop();
   el.classList.add("is-visible", "is-landed");
-  setJourneyStage(stage, { crossfade: false });
-  setJourneyPath(stage.transport, false);
-  const traveler = el.querySelector(".journey-traveler");
-  if (traveler) traveler.classList.remove("traveling");
+  applyStage(stage.stage, { pop: false });
+  applyPanorama(el, PANORAMA_SCENES[stage.stage - 1]);
+  applyOdometer(el, KM_KEYFRAMES[stage.stage]);
+  setTravelerLanded(el);
   document.body.classList.remove("journey-active");
   document.body.classList.add("journey-landed");
   if (playFanfare) playTier(tierForStage(stage).id);
@@ -724,6 +811,7 @@ function showLandedReveal(tierIdx, { playFanfare = false } = {}) {
 function resetJourneyBackdrop() {
   journeyToken += 1;
   clearJourneyTimers();
+  cancelJourneyFrame();
   detachJourneySkip();
   stopJourneySounds();
   activeJourney = null;
@@ -731,12 +819,10 @@ function resetJourneyBackdrop() {
   const el = document.getElementById("journeyBackdrop");
   if (!el) return;
   el.classList.remove("is-visible", "is-landed");
-  const traveler = el.querySelector(".journey-traveler");
-  if (traveler) traveler.classList.remove("traveling");
-  const svg = el.querySelector(".journey-path");
-  if (svg) svg.classList.remove("drawing");
-  el.querySelectorAll(".journey-dest-layer").forEach(layer => layer.classList.remove("active"));
-  el.querySelectorAll(".journey-stop").forEach(stop => stop.classList.remove("passed", "current"));
+  applyStage(1, { pop: false });
+  applyPanorama(el, cameraKeyframes(1, panoramaGeometry().vw, panoramaGeometry().sw)[0]);
+  applyOdometer(el, 0);
+  setTravelerReset(el);
   el.dataset.leg = "1";
   el.dataset.transport = "walk";
   el.dataset.dest = "npc";
@@ -751,7 +837,7 @@ function answerRow(a, idx, prompt, userIdx) {
     <span class="rank-flag">${esc(a[2])}</span>
     <span class="rank-name">${esc(a[0])}${isUser ? ' <span class="you-tag">you</span>' : ""}</span>
     <span class="rank-value">${esc(formatUnit(a[3], prompt))}</span>
-    <span class="rank-tier tier-${tierIdx}" title="${esc(tier.name)}">${tier.glyph} <span class="rank-pts">+${a[5]}</span></span>
+    <span class="rank-tier tier-${tierIdx}" title="${esc(tier.name)}">${tier.glyph} <span class="rank-pts">+${formatDistance(a[5], { compact: isNarrow() })}</span></span>
   </li>`;
 }
 
@@ -771,7 +857,7 @@ function renderReveal(fresh = false) {
         <span class="rank-flag">${esc(prompt.answers[result.answerIndex][2])}</span>
         <span class="rank-name">${esc(prompt.answers[result.answerIndex][0])} <span class="you-tag">you</span></span>
         <span class="rank-value">${esc(formatUnit(prompt.answers[result.answerIndex][3], prompt))}</span>
-        <span class="rank-tier tier-${result.tierIdx}">${TIERS[result.tierIdx].glyph} <span class="rank-pts">+${result.points}</span></span>
+        <span class="rank-tier tier-${result.tierIdx}">${TIERS[result.tierIdx].glyph} <span class="rank-pts">+${formatDistance(result.points, { compact: isNarrow() })}</span></span>
       </li>`
     : "";
 
@@ -811,8 +897,8 @@ function renderReveal(fresh = false) {
       <h1 class="prompt-title small">${titleHtml(prompt)}</h1>
       <div class="verdict">
         ${result.status === "scored"
-          ? `${tierBadge(result.tierIdx, "big")}<span class="verdict-points">+${result.points}</span>`
-          : `<span class="zero-points">+0</span>`}
+          ? `${tierBadge(result.tierIdx, "big")}<span class="verdict-points">+${formatDistance(result.points)}</span>`
+          : `<span class="zero-points">+0 km</span>`}
         <div class="verdict-text">
           <strong class="verdict-title">${esc(verdictTitle)}</strong>
           <p>${verdictMeta}</p>
@@ -882,7 +968,7 @@ function renderResults() {
       </span>
       <span class="result-tier ${tier ? "tier-" + r.tierIdx : "missed"}">
         ${tier ? tierArt(r.tierIdx, 32, 32) : `<span class="result-glyph">${MISS_GLYPH}</span>`}
-        <span class="result-pts">${r && r.status === "scored" ? "+" + r.points : "0"}</span>
+        <span class="result-pts">${r && r.status === "scored" ? "+" + formatDistance(r.points, { compact: isNarrow() }) : "0 km"}</span>
       </span>
       <span class="result-top">#1 ${esc(top[2])} ${esc(top[0])} <small>${esc(formatUnit(top[3], prompt))}</small></span>
     </li>`;
@@ -894,7 +980,8 @@ function renderResults() {
       <div class="results-hero ${perfect ? "perfect" : ""}">
         <span class="results-eyebrow">${isToday ? "Daily dive complete" : "Archive dive complete"}</span>
         ${mascotImg(80, 80, "pix results-mascot")}
-        <div class="results-score"><span>${score}</span><small>/${MAX_SCORE}</small></div>
+        <div class="results-score-label">Distance traveled</div>
+        <div class="results-score"><span>${fmtKmNum(score)}</span><small>/ ${fmtKmNum(MAX_SCORE)} km</small></div>
         ${perfect
           ? `<div class="perfect-badge">💎 One in a Rankrillion</div><p class="results-sub">Seven for seven. An actually perfect dive.</p>`
           : `<p class="results-sub">${esc(scoreLine(score))}</p>`}

@@ -1,4 +1,4 @@
-import { scoreResults, utcDateString } from "./game-core.mjs";
+import { scoreResults, utcDateString, formatDistance } from "./game-core.mjs";
 
 const LS_PREFIX = "rankrillion:v6:";
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -35,7 +35,7 @@ async function boot() {
       const saved = readSaved(d.date);
       let status = `<span class="archive-status new">Play</span>`;
       if (saved && saved.phase === "done") {
-        status = `<span class="archive-status done">${scoreResults(saved.results)}/700</span>`;
+        status = `<span class="archive-status done">${formatDistance(scoreResults(saved.results))}</span>`;
       } else if (saved) {
         status = `<span class="archive-status progress">In progress</span>`;
       }
