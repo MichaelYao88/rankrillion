@@ -1,0 +1,8 @@
+{
+  "minDay": 2,
+  "pairs": [
+    { "metric": "mcdonalds-restaurants-2024", "frame": "mid-size-or-larger" },
+    { "metric": "mcdonalds-restaurants-2024", "frame": "big-countries" },
+    { "metric": "mcdonalds-restaurants-2024", "frame": "mid-size-or-smaller" }
+  ]
+}

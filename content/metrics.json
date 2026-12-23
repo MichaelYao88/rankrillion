@@ -106,6 +106,25 @@
       "deep": "a higher McDonald's density goes deeper"
     },
     {
+      "id": "mcdonalds-restaurants-2024",
+      "title": "McDonald's restaurants",
+      "category": "Food",
+      "direction": "low",
+      "deep": "a lower McDonald's restaurant count goes deeper",
+      "ask": "fewer McDonald's restaurants while still having at least one",
+      "stat": "Estimated number of McDonald's restaurants",
+      "unit": "restaurants",
+      "year": "2024",
+      "dec": 0,
+      "emoji": "??",
+      "derived": {
+        "from": "mcdonalds-per-million-2024",
+        "mode": "perMillionTimesPopulation"
+      },
+      "extraCaveat": "Estimated as the 2024 per-million rate times 2024 World Bank population, rounded to the nearest restaurant. Only countries in the market table with at least one estimated McDonald's are eligible; this is an estimate, not a directly reported count.",
+      "weight": 12
+    },
+    {
       "id": "wiki-kfc-outlets",
       "title": "KFC density",
       "category": "Food",

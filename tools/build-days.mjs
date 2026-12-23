@@ -28,6 +28,9 @@ const cityAliases = readJson("content/city-aliases.json");
 const clubs = readJson("content/clubs.json");
 const regions = readJson("content/regions.json");
 const groups = { ...clubs, ...regions };
+const featuredCfg = readJson("content/featured.json");
+const featuredPairs = new Set((featuredCfg.pairs || []).map(p => p.metric + "|" + p.frame));
+const FEATURED_MIN_DAY = Math.max(1, Number(featuredCfg.minDay) || 1);
 
 const countries = countriesFile.countries;
 const countryByIso = new Map(countries.map(c => [c.iso3, c]));
@@ -166,7 +169,9 @@ function countryFrameMembers(frameId, stack = new Set()) {
   } else if (frame.type === "countryAttr") {
     for (const c of countries) {
       const value = c[frame.field];
-      if (frame.op === "==" ? value === frame.value : compareValue(value, frame.op, frame.value)) members.add(c.iso3);
+      if (frame.op === "range") {
+        if (Number.isFinite(Number(value)) && Number(value) >= frame.min && Number(value) <= frame.max) members.add(c.iso3);
+      } else if (frame.op === "==" ? value === frame.value : compareValue(value, frame.op, frame.value)) members.add(c.iso3);
     }
   } else if (frame.type === "countryMetric") {
     const values = datasetCountryValues(frame.datasetId);
@@ -318,7 +323,7 @@ function makeCandidate(domain, metric, frame, rawEntries, excludeTop = 0) {
     const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, kept.length);
     return [e.name, e.iso3, e.emoji, e.value, e.rank, points, tierIdx, e.aliases];
   });
-  const ask = metric.deep.replace(/\s+go(?:es)? deeper$/, "");
+  const ask = metric.ask || metric.deep.replace(/\s+go(?:es)? deeper$/, "");
   const noun = frame.articleNoun;
   const titleBase = /\b(?:that|who)\b/.test(noun)
     ? `Name ${noun} and has ${ask}`
@@ -334,6 +339,7 @@ function makeCandidate(domain, metric, frame, rawEntries, excludeTop = 0) {
     frameId: frame.id,
     pairKey: metric.id + "|" + frame.id,
     excludeTop,
+    featured: excludeTop === 0 && featuredPairs.has(metric.id + "|" + frame.id),
     metric,
     frame,
     eligible: kept.length,
@@ -374,6 +380,7 @@ function buildCandidatesForDomain(domain) {
       category: mcfg.category || "Other",
       direction: mcfg.direction || "high",
       deep: mcfg.deep,
+      ask: mcfg.ask || "",
       stat: ds.stat,
       unit: ds.unit,
       year: ds.year,
@@ -385,6 +392,7 @@ function buildCandidatesForDomain(domain) {
       scope: ds.scope || "",
       rankdTitle: ds.rankdTitle || mcfg.id,
       sensitive: !!mcfg.sensitive,
+      weight: Number(mcfg.weight) || 1,
     };
     const perSignature = new Map();
     for (const frame of frameList) {
@@ -464,6 +472,7 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
       let sensitiveToday = 0;
       for (let slot = 0; slot < perDay; slot++) {
         const available = candidates.filter(c =>
+          !(c.featured && day < FEATURED_MIN_DAY) &&
           !framesToday.has(c.frameId) &&
           !metricsToday.has(c.metricId) &&
           !usedPairs.has(c.pairKey) &&
@@ -485,7 +494,8 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
           // Frameless (worldwide) prompts get a boost so "Name a country/city" is common.
           const base = 1 / (1 + mUse * 2 + fUse);
           const frameBoost = c.frame.frameless ? 8 : 1;
-          return base * frameBoost * (c.metric.sensitive ? SENSITIVE_BOOST : 1);
+          const featuredBoost = c.featured ? 80 : 1;
+          return base * frameBoost * featuredBoost * (c.metric.weight || 1) * (c.frame.weight || 1) * (c.metric.sensitive ? SENSITIVE_BOOST : 1);
         });
         const pick = pickWeighted(pool, weights, rng);
         chosen.push(pick);
@@ -547,6 +557,8 @@ function buildAll() {
         rule: c.frame.rule,
         ruleShort: c.frame.ruleShort,
         frameless: !!c.frame.frameless,
+        tooltip: c.frame.tooltip || "",
+        term: c.frame.term || "",
         source: c.frame.source,
         sourceUrl: c.frame.sourceUrl,
       },

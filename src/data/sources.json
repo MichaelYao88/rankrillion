@@ -2,7 +2,7 @@
   "snapshot": {
     "repo": "MichaelYao88/rankd",
     "commit": "4b8a89fbd6a67ad35b2230464be8e1754a309041",
-    "syncedAt": "2026-12-23T08:56:33.868Z"
+    "syncedAt": "2026-12-23T11:03:10.972Z"
   },
   "frames": [
     {
@@ -132,6 +132,33 @@
       "contextOnly": false
     },
     {
+      "id": "mid-size-countries",
+      "domain": "country",
+      "label": "mid-size countries",
+      "rule": "Population between 10 and 50 million (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
+      "id": "mid-size-or-larger",
+      "domain": "country",
+      "label": "mid-size or larger countries",
+      "rule": "Population 10 million or more (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
+      "id": "mid-size-or-smaller",
+      "domain": "country",
+      "label": "mid-size or smaller countries",
+      "rule": "Population 50 million or less (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
       "id": "microstates",
       "domain": "country",
       "label": "microstates",
@@ -143,8 +170,8 @@
     {
       "id": "small-countries",
       "domain": "country",
-      "label": "small countries (under 5 million people)",
-      "rule": "Population under 5 million (World Bank, 2024)",
+      "label": "small countries",
+      "rule": "Population under 10 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "contextOnly": false
@@ -152,7 +179,7 @@
     {
       "id": "big-countries",
       "domain": "country",
-      "label": "countries over 50 million people",
+      "label": "large countries",
       "rule": "Population over 50 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
@@ -161,7 +188,7 @@
     {
       "id": "giant-countries",
       "domain": "country",
-      "label": "countries over 100 million people",
+      "label": "giant countries",
       "rule": "Population over 100 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
@@ -1219,6 +1246,21 @@
       "source": "Visual Capitalist (Gabriel Cohen), McDonald’s Restaurant Count by Market 2024",
       "sourceUrl": "https://www.visualcapitalist.com/mapped-how-many-mcdonalds-each-country-has-per-person/",
       "caveat": "Locations per 1 million people from McDonald’s Restaurant Count by Market 2024, mapped by Visual Capitalist on Feb 22, 2026. Some totals include nearby territories (the U.S. figure includes Guam, Saipan, and Cuba). Hong Kong and Macau are listed separately. Dependent islands such as St. Maarten are omitted, as is Pakistan. Where two markets tied, the less populous one is left out so every value is unique.",
+      "rankdTitle": "McDonald’s per Million",
+      "sensitive": false
+    },
+    {
+      "id": "mcdonalds-restaurants-2024",
+      "domain": "country",
+      "title": "McDonald's restaurants",
+      "category": "Food",
+      "direction": "low",
+      "stat": "Estimated number of McDonald's restaurants",
+      "unit": "restaurants",
+      "year": "2024",
+      "source": "Visual Capitalist (Gabriel Cohen), McDonald’s Restaurant Count by Market 2024",
+      "sourceUrl": "https://www.visualcapitalist.com/mapped-how-many-mcdonalds-each-country-has-per-person/",
+      "caveat": "Locations per 1 million people from McDonald’s Restaurant Count by Market 2024, mapped by Visual Capitalist on Feb 22, 2026. Some totals include nearby territories (the U.S. figure includes Guam, Saipan, and Cuba). Hong Kong and Macau are listed separately. Dependent islands such as St. Maarten are omitted, as is Pakistan. Where two markets tied, the less populous one is left out so every value is unique. Estimated as the 2024 per-million rate times 2024 World Bank population, rounded to the nearest restaurant. Only countries in the market table with at least one estimated McDonald's are eligible; this is an estimate, not a directly reported count.",
       "rankdTitle": "McDonald’s per Million",
       "sensitive": false
     },

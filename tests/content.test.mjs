@@ -54,6 +54,18 @@ test("metric config and catalog agree, including the unlocked sensitive datasets
   }
   assert.equal(cfg.city.length, 21);
   assert.ok(cfg.country.length >= 90);
+  const derived = catalog.datasets["mcdonalds-restaurants-2024"];
+  assert.ok(derived, "derived McDonald's count dataset should exist");
+  assert.equal(derived.rows.length, 71);
+  assert.equal(derived.unit, "restaurants");
+  assert.equal(derived.rows.find(r => r[0] === "USA")[1], 13124);
+  assert.equal(derived.rows.find(r => r[0] === "VNM")[1], 40);
+  assert.match(derived.caveat, /Estimated as the 2024 per-million rate/);
+  assert.ok(derived.rows.every(r => Number.isInteger(r[1]) && r[1] >= 1));
+  const derivedCfg = cfg.country.find(m => m.id === "mcdonalds-restaurants-2024");
+  assert.equal(derivedCfg.direction, "low");
+  assert.match(derivedCfg.ask, /while still having at least one/);
+  assert.deepEqual(derivedCfg.derived, { from: "mcdonalds-per-million-2024", mode: "perMillionTimesPopulation" });
   const sens = all.filter(m => m.sensitive);
   assert.ok(sens.length >= 20, `expected lots of sensitive topics, got ${sens.length}`);
   for (const id of ["who-suicide", "maternal-mortality", "equaldex-legal", "holocaust-jewish-losses", "unodc-homicide", "stretched-length", "wb-infant-mortality", "city-homicide-world", "city-homicide-mixed"]) {
@@ -129,6 +141,38 @@ test("frames are well formed and uniquely identified", () => {
   const countryById = new Map(frames.country.map(f => [f.id, f]));
   assert.equal(frames.country.find(f => f.id === "all-countries").frameless, true);
   assert.equal(frames.city.find(f => f.id === "cities").frameless, true);
+  const sizeFrames = {
+    microstates: /under 500,000/,
+    "small-countries": /under 10 million/,
+    "mid-size-countries": /10–50 million/,
+    "mid-size-or-larger": /10 million or more/,
+    "mid-size-or-smaller": /50 million or less/,
+    "big-countries": /over 50 million/,
+    "giant-countries": /over 100 million/,
+  };
+  for (const [id, expected] of Object.entries(sizeFrames)) {
+    const f = frames.country.find(x => x.id === id);
+    assert.ok(f, `missing size frame ${id}`);
+    assert.match(f.tooltip, expected, `${id} tooltip`);
+    assert.match(f.tooltip, /World Bank, 2024/, `${id} tooltip source`);
+    assert.ok(f.term, `${id} term`);
+    assert.ok(f.articleNoun.includes(f.term), `${id} term appears in article noun`);
+  }
+  const small = frames.country.find(x => x.id === "small-countries");
+  assert.equal(small.value, 10000000);
+  const mid = frames.country.find(x => x.id === "mid-size-countries");
+  assert.equal(mid.op, "range");
+  assert.equal(mid.min, 10000000);
+  assert.equal(mid.max, 50000000);
+  assert.equal(frames.country.find(x => x.id === "mid-size-or-larger").op, ">=");
+  assert.equal(frames.country.find(x => x.id === "mid-size-or-larger").value, 10000000);
+  assert.equal(frames.country.find(x => x.id === "mid-size-or-smaller").op, "<=");
+  assert.equal(frames.country.find(x => x.id === "mid-size-or-smaller").value, 50000000);
+  const featured = readJson("content/featured.json");
+  assert.ok(featured.minDay >= 2);
+  assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "mid-size-or-larger"));
+  assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "big-countries"));
+  assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "mid-size-or-smaller"));
   for (const base of ["europe", "asia", "africa", "north-america", "south-america", "oceania"]) {
     const f = frames.country.find(x => x.id === "outside-" + base);
     assert.ok(f, `missing outside frame ${base}`);
@@ -234,6 +278,12 @@ test("static pages reference existing local assets and scripts parse", () => {
   for (const js of ["app.mjs", "game-core.mjs", "archive.mjs", "sources.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(root, "src", js)], { stdio: "pipe" });
   }
+  const css = fs.readFileSync(path.join(root, "src", "styles.css"), "utf8");
+  assert.match(css, /\.term-tip:hover::after/);
+  const app = fs.readFileSync(path.join(root, "src", "app.mjs"), "utf8");
+  assert.match(app, /function titleHtml/);
+  assert.match(app, /data-tooltip=/);
+  assert.match(fs.readFileSync(path.join(root, "src", "how-to-play.html"), "utf8"), /hover|tooltip/i);
   for (const js of ["sync-rankd.mjs", "build-days.mjs", "lib/csv.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(root, "tools", js)], { stdio: "pipe" });
   }

@@ -8,7 +8,7 @@ import {
   mountSoundToggle,
 } from "./sfx.mjs";
 
-const LS_PREFIX = "rankrillion:v5:";
+const LS_PREFIX = "rankrillion:v6:";
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
 
@@ -131,13 +131,35 @@ function hasFrame(prompt) {
   return !!(prompt && prompt.frame && !prompt.frameless && !prompt.frame.frameless);
 }
 
+function termTipHtml(term, tip) {
+  return `<span class="term-tip" tabindex="0" data-tooltip="${esc(tip)}" title="${esc(tip)}">${esc(term)}</span>`;
+}
+
+// Wrap the first occurrence of the frame's size term (e.g. “large” or
+// “mid-size or larger”) in a hoverable/focusable tooltip. Text is escaped
+// before and after the injected span.
+function titleHtml(prompt) {
+  const title = String(prompt && prompt.title || "");
+  const term = prompt && prompt.frame && prompt.frame.term;
+  const tip = prompt && prompt.frame && prompt.frame.tooltip;
+  if (!term || !tip) return esc(title);
+  const at = title.toLowerCase().indexOf(String(term).toLowerCase());
+  if (at < 0) return esc(title);
+  return esc(title.slice(0, at)) + termTipHtml(title.slice(at, at + String(term).length), tip) + esc(title.slice(at + String(term).length));
+}
+
+function frameLabelHtml(frame) {
+  if (frame && frame.tooltip) return termTipHtml(frame.label, frame.tooltip);
+  return esc(frame ? frame.label : "");
+}
+
 function definitionHtml(prompt) {
   return `
     <div class="definition-grid${hasFrame(prompt) ? "" : " single"}">
       ${hasFrame(prompt) ? `
       <div class="def">
         <span class="def-label">Frame</span>
-        <strong>${esc(prompt.frame.label)}</strong>
+        <strong>${frameLabelHtml(prompt.frame)}</strong>
         <span>${esc(prompt.frame.rule)}</span>
       </div>` : ""}
       <div class="def">
@@ -174,7 +196,7 @@ function renderPrompt() {
         ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
         <span class="prompt-count">Prompt ${state.current + 1} of 7</span>
       </div>
-      <h1 id="promptTitle" class="prompt-title">${esc(prompt.title)}</h1>
+      <h1 id="promptTitle" class="prompt-title">${titleHtml(prompt)}</h1>
       <p class="prompt-question">${esc(prompt.question)}</p>
       ${definitionHtml(prompt)}
       <div class="timer-row">
@@ -405,7 +427,7 @@ function renderReveal() {
         ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
         <span class="prompt-count">Prompt ${idx + 1} of 7</span>
       </div>
-      <h1 class="prompt-title small">${esc(prompt.title)}</h1>
+      <h1 class="prompt-title small">${titleHtml(prompt)}</h1>
       <div class="verdict">
         ${result.status === "scored"
           ? `${tierBadge(result.tierIdx, "big")}<span class="verdict-points">+${result.points}</span>`

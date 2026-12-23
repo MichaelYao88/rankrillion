@@ -17,11 +17,13 @@ This file records what we agreed to build, how it works, and what is still open.
   - `Name a rich country with higher teen births.`
   - `Name a city outside Europe with busier airports.`
   - `Name a country with more homicide deaths.` (frameless)
-  - `Name a city outside Africa with higher price-to-income ratios (top 3 excluded).` (frameless not; top-3-excluded variant)
+  - `Name a large country with fewer McDonald's restaurants while still having at least one.` (featured size-frame prompt)
+  - `Name a city outside Africa with higher price-to-income ratios (top 3 excluded).` (top-3-excluded variant)
   - The subline is the “X goes deeper” line; frame/metric boxes show exact rules and years.
 - **Any eligible country or city is a valid answer** and scores by rank. There is no requirement to name #1.
 - **Frameless prompts exist:** the worldwide `all-countries` and `cities` frames are marked `frameless`, hide the Frame box, and read “Name a country/city…” only.
 - **Broad frames** include `outside-europe`, `outside-asia`, `outside-africa`, `outside-north-america`, `outside-south-america`, `outside-oceania` (and city joins of each).
+- **Population-size frames** carry tooltips: microstates (<500k), small (<10M), mid-size (10–50M), mid-size or larger (≥10M), mid-size or smaller (≤50M), large (>50M), giant (>100M). The UI wraps the size term in the prompt title and frame label in a dotted `term-tip` span; hovering or focusing it shows the exact World Bank 2024 population rule (e.g. “Large = population over 50 million (World Bank, 2024).”).
 - **“Top 3 excluded” variant:** on broad frames, the build also generates a variant that removes all entries ranked 1–3 on the metric, re-ranks the rest, and marks the prompt with a “Top 3 excluded” chip and `(top 3 excluded)` in the title. Normal and excluded variants share one pair slot, so only one can appear.
 - Day rolls over at **00:00 UTC**.
 - Archive days use their original frozen puzzle and sources. Progress/scores are local.
@@ -67,7 +69,7 @@ Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 - Same metric at least **4 days** apart; same frame at least **3 days** apart.
 - 5–1,500 eligible entries per prompt.
 - **Sensitive topics are unlocked and used heavily:** 2–3 sensitive country prompts per day (min 2, max 3) plus occasional sensitive city prompts, sensitive metrics weighted 4× for remaining slots. Current 30-day schedule: **80 of 210 prompts (38.1%) sensitive**; deep-cut-safe max 4/day.
-- **Frameless prompts** get an 8× weight; current schedule has **16 frameless prompts** across 30 days. **Top-3-excluded variants:** 23 prompts. **Outside-* frames:** 35 prompts.
+- **Frameless prompts** get an 8× weight; current schedule has **16 frameless prompts** across 30 days. **Top-3-excluded variants:** 17 prompts. **Outside-* frames:** 34 prompts. Population-size frames get a 3× weight; featured metric+frame pairs in `content/featured.json` (McDonald's restaurant count with large, mid-size-or-larger and mid-size-or-smaller) get an 80× boost from day 2, guaranteeing those prompts near the top of the schedule. Current schedule has 4 McDonald's prompts, including today's “Name a large country with fewer McDonald's restaurants while still having at least one.”
 - 30 days: **2026-12-22 → 2027-01-20**, frozen in `src/data/days/YYYY-MM-DD.json`.
 - `node tools/build-days.mjs --check` verifies committed day files match the deterministic generator; past days are never silently rewritten.
 
@@ -75,11 +77,11 @@ Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 
 A frame has a visible rule, a year, and a source link. Implemented in `content/frames.json`; curated membership sets in `content/clubs.json` and UN M49 subregions in `content/regions.json`. Frames are recognisable groups, not arbitrary thresholds on another dataset.
 
-### Country frames (56 in registry: 55 scheduled + United States context-only)
+### Country frames (59 in registry: 58 scheduled + United States context-only)
 
 - **Income:** rich (GDP pc > $20k), very rich (> $50k), middle-income ($5k–$20k), lower-income (< $5k)
 - **Continents/broad:** Africa, Asia, Europe, North America (incl. Central America & Caribbean), South America, Oceania, Latin America & Caribbean, Mediterranean coast, Southern Hemisphere, landlocked
-- **Population:** microstates (<500k), small countries (<5M), over 50 million, over 100 million
+- **Population size with tooltips:** microstates (<500k), small countries (<10M), mid-size countries (10–50M), mid-size or larger (≥10M), mid-size or smaller (≤50M), large countries (>50M), giant countries (>100M)
 - **Politics/society:** monarchies, countries that have had a female leader, McDonald’s countries, countries without McDonald’s
 - **Clubs/culture:** EU, OECD, NATO, Arab countries, former communist countries, island nations, English-speaking, French-speaking, Spanish-speaking, drive on the left
 - **UN M49 subregions (16):** East Asia, Southeast Asia, South Asia (incl. Iran), Central Asia, Western Asia, Northern Africa, Western Africa, Central Africa, Eastern Africa, Southern Africa, Northern Europe, Western Europe, Southern Europe (incl. Kosovo), Eastern Europe, Central America, Caribbean
@@ -99,9 +101,9 @@ Frame types: `all`, `countryAttr`, `countryMetric`, `countryNot`, `club`, `cityC
 
 All metrics come from rankd at `4b8a89f` (allowlist in `content/metrics.json`).
 
-### Country metrics (92)
+### Country metrics (93)
 
-- **Food:** potatoes, rice, tomatoes, onions, wine, tea, coffee, garlic, beef, poultry, fish, pork, sheep and goat meat, cows per person, McDonald’s density, KFC density
+- **Food:** potatoes, rice, tomatoes, onions, wine, tea, coffee, garlic, beef, poultry, fish, pork, sheep and goat meat, cows per person, McDonald’s density, **McDonald’s restaurant count (derived: 2024 per-million rate × 2024 World Bank population, rounded; only countries with at least one estimated restaurant; direction low)**, KFC density
 - **Health/people:** life expectancy, fertility, teen births, obesity, birth rate, median age, 65+, life expectancy gap, road deaths, tobacco, height of 19-year-old boys
 - **Economy/society:** GDP per capita, post-COVID GDP growth, HDI, Gini, work hours, youth unemployment, military spending, internet use, urban population, women in parliament/work/university/STEM, education spending, billionaires, wealth shares, democracy index, life satisfaction, safety at night, loneliness, one-person households, marriage age gap, passport power, English speakers/proficiency, iPhone share, prisoners, first citizen in space
 - **Environment/geography:** CO₂ per person, renewables, forest cover, coastline length, mean elevation, oil reserves, volcanoes, elephants, nuclear share, time zones, population density, highest point
@@ -125,11 +127,12 @@ Rules:
 ```text
 content/
   countries.json        196 countries: attributes, region, capital lat/lon, GDP pc
-  catalog.json          normalized rows for 113 datasets (92 country + 21 city), pinned to rankd commit
-  metrics.json          allowlist + prompt wording + direction + category + sensitive flags
-  frames.json           110 frames (56 country incl. USA context-only + 54 city)
+  catalog.json          normalized rows for 114 datasets (93 country + 21 city), pinned to rankd commit; includes derived McDonald's restaurant counts
+  metrics.json          allowlist + prompt wording + direction + category + sensitive flags + optional ask/weight/derived
+  frames.json           113 frames (59 country incl. USA context-only + 54 city) with tooltip/term/weight fields
   clubs.json            10 curated club/culture membership sets
   regions.json          16 UN M49 subregion membership sets
+  featured.json         featured metric+frame pairs (McDonald's count with large/mid-size controls)
   country-aliases.json  common country aliases
   city-aliases.json     common city aliases
 src/
@@ -150,7 +153,7 @@ Key decisions:
 - **City keys**: normalized `ISO3|name`, stripping trailing state/country codes. City rows are cleaned at sync.
 - **Places registry** built only from cleaned city tables, so fake regions/administrative names never appear in autocomplete.
 - **Frozen days** deterministic; today's schedule regenerated after prompt-format/frame changes.
-- **localStorage key `rankrillion:v5:<date>`**; old v4 saves ignored.
+- **localStorage key `rankrillion:v6:<date>`**; old v5 saves ignored.
 
 ## 7. Client
 
@@ -159,6 +162,7 @@ Key decisions:
 - Invalid/ambiguous answers show an inline error and do not advance or change score; timer keeps running.
 - Frameless prompts hide the Frame definition box and frame source line; the Title is always the “Name a …” sentence.
 - Top-3-excluded prompts show a “Top 3 excluded” chip on prompt and reveal.
+- Size terms in titles and frame labels are dotted `.term-tip` spans with hover/focus tooltips showing the World Bank population threshold (e.g. “Large = population over 50 million (World Bank, 2024).”).
 - Results list uses compact topics; share text uses emoji ladder and score /700.
 - Autocomplete from cleaned places registry, never only the valid set.
 - Reload resumes current prompt/reveal/results; expired timer resolves as timeout.
@@ -174,14 +178,14 @@ Key decisions:
 ## 9. Status
 
 - [x] Static site, CI, Pages workflow, live at https://michaelyao88.github.io/rankrillion/.
-- [x] 196-country + 21-city-metric snapshot from rankd `4b8a89f`; 113 metrics.
-- [x] 110 frames: income, geography, population, clubs/culture, language, UN M49 subregions, 6 clear outside-* complements, frameless worldwide.
+- [x] 196-country + 21-city-metric snapshot from rankd `4b8a89f`; 114 metrics (including derived McDonald's restaurant counts).
+- [x] 113 frames: income, geography, population-size with tooltips, clubs/culture, language, UN M49 subregions, 6 outside-* complements, frameless worldwide.
 - [x] Percentage tier cuts, ties, top-3-excluded variants.
 - [x] 26 sensitive metrics unlocked, marked, weighted, 2–3/day.
 - [x] Invalid answers blocked/retryable while clock runs.
 - [x] City tables cleaned of administrative areas; WHO PM2.5 trimmed to 1,645 real cities.
-- [x] 30-day schedule frozen; 16 frameless, 23 top-3-excluded, 35 outside-* prompts.
-- [x] 22 tests + headless browser smoke passing.
+- [x] 30-day schedule frozen; 16 frameless, 17 top-3-excluded, 34 outside-* prompts; featured McDonald's prompts with large/mid-size frames.
+- [x] 23 tests + headless browser smoke (including tooltip focus test) passing.
 - [ ] Extend schedule past 2027-01-20.
 - [ ] More city attributes/metrics and dated clubs.
 - [ ] Licence decision and custom domain (optional).
@@ -193,10 +197,10 @@ Key decisions:
 - `normalizeText`/aliases: U.S.A., UK, Türkiye, Côte d’Ivoire, St. Louis, San Jose ambiguity.
 - Share text, scoring, date/timer helpers.
 - Data: 7 prompts (4+3)/day, no repeated frame/metric, pair uniqueness, eligibility 5–1500, distinct values, top ties, exact rank/points/tier, cooldowns, source links, sensitivity quota, subregion usage.
-- Prompt shape: title matches `Name a/an …`, ends with period; `question` is the deeper line; frameless ≥8, top-3-excluded ≥8, outside-* ≥10; awkward “without … with”/“that has … with” title patterns forbidden.
-- Content: 196 countries, 113 datasets, 26 sensitive flagged/matched, 110 frames with outside-* complements and frameless flags, clubs/regions well formed; cleaned city names (no admin areas; PM2.5 only core cities; renames; kept real towns).
+- Prompt shape: title matches `Name a/an …`, ends with period; `question` is the deeper line; frameless ≥8, top-3-excluded ≥8, outside-* ≥10; size tooltip prompts present; tooltip test checks CSS hover/focus rule and title HTML; featured McDonald's prompts cover large, mid-size-or-larger and mid-size-or-smaller frames.
+- Content: 196 countries, 114 datasets (derived McDonald's count 71 rows, USA 13,124 / Vietnam 40), 26 sensitive flagged/matched, 113 frames with outside-* complements, frameless flags and size tooltips, clubs/regions/featured well formed; cleaned city names (no admin areas; PM2.5 only core cities; renames; kept real towns).
 - `build-days --check` verifies frozen days match deterministic build.
-- Headless browser smoke: invalid blocked + timer continues, valid acceptance, full run, reload resume, archive, how-to-play, sources, day 2 blocking.
+- Headless browser smoke: invalid blocked + timer continues, valid acceptance, full run, reload resume, archive, how-to-play, sources, day 2 blocking, tooltip focus visibility.
 
 ## 11. Open questions
 
@@ -208,7 +212,8 @@ Key decisions:
 6. Ads (none in v1).
 7. Schedule horizon (30 days).
 8. Sensitive-topic density (38%); setting can be tuned.
-9. Frameless frequency (16/210) and top-3-excluded frequency (23/210); weights can be tuned.
+9. Frameless frequency (16/210) and top-3-excluded frequency (17/210); weights can be tuned.
+10. Population size thresholds: small <10M, mid-size 10–50M, large >50M, giant >100M, mid-size or larger ≥10M, mid-size or smaller ≤50M (World Bank 2024). Change only if the cutoffs should differ. Size synonyms are tooltip-only; no hover state is available on devices without hover, but focus/tap shows it and the Frame rule repeats it.
 
 ## 12. Decisions log
 
@@ -230,3 +235,5 @@ Key decisions:
 | 2026-12-23 | Not every prompt needs a frame: worldwide country/city prompts are frameless and hidden Frame boxes; frameless weight 8× (16 prompts in schedule). |
 | 2026-12-23 | Added outside Europe/Asia/Africa/North America/South America/Oceania frames plus city joins. |
 | 2026-12-23 | Added top-3-excluded variants on broad frames; ranks re-based after removing metric ranks 1–3; normal/excluded variants share pair slot. `localStorage` key bumped to v5. |
+| 2026-12-23 | Derived McDonald's restaurant count metric (2024 per-million × 2024 World Bank population, rounded; ≥1 only; lower is deeper) with custom ask “fewer McDonald's restaurants while still having at least one”. Featured pairs with large, mid-size-or-larger and mid-size-or-smaller frames boosted to appear from day 2. |
+| 2026-12-23 | Population size taxonomy aligned: microstates <500k, small <10M, mid-size 10–50M, mid-size or larger ≥10M, mid-size or smaller ≤50M, large >50M, giant >100M. Size frames get hover/focus tooltips (`.term-tip`) in the prompt title and frame label explaining the exact cut. Size frames weight 3×; localStorage key bumped to v6. |

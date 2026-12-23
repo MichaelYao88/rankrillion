@@ -31,8 +31,9 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 - Any eligible answer scores; 5–1,500 eligible entries per prompt (subregion frames like East Asia are small; large city tables are percentage-scaled).
 - **Sensitive topics are unlocked and heavily scheduled:** 2–3 of the 4 country prompts each day use sensitive datasets (crime, drugs, suicide, sexuality, religion, political opinion, mature data, and more), plus sensitive city metrics; the rest of the day is lighter. Prompt cards mark them with a **Sensitive topic** chip. Explicit child-abuse datasets are excluded.
 - After each accepted answer: tier, points, top five, frame rule, metric source and caveat.
+- **Size tooltips:** population-size terms in titles and frame labels are dotted; hover or focus shows the exact World Bank 2024 cut (e.g. “Large = population over 50 million”).
 - Same prompts for everyone, rolled over at 00:00 UTC.
-- No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v5:<date>`).
+- No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v6:<date>`).
 - **Real places only:** administrative regions, provinces, prefectures, districts, counties, townships, cantonments and arrondissements are dropped from city tables. The 4,620-row WHO PM2.5 table is resolved onto the core city tables (keeping the highest reading where service-area rows collapse), so labels like “Riyadh Region” disappear instead of masquerading as cities.
 
 ## Repo layout
@@ -40,11 +41,12 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 ```text
 content/
   countries.json         196-country snapshot from rankd country_attributes.csv
-  catalog.json           normalized metric rows from rankd (92 country + 21 city metrics; 26 sensitive)
+  catalog.json           normalized metric rows from rankd (93 country + 21 city = 114 metrics; 26 sensitive), including derived McDonald's restaurant counts
   metrics.json           curated metric allowlist and prompt wording (sensitive flags)
-  frames.json            110 frame definitions (56 country incl. USA context-only + 54 city), including 6 outside-* country frames and frameless all-country/all-city frames
+  frames.json            113 frame definitions (59 country incl. USA context-only + 54 city), including outside-*, frameless and population-size frames with tooltips
   clubs.json             10 curated club/culture memberships (EU, OECD, NATO, Arab League, former communist, island nations, …)
   regions.json           16 UN M49 subregions (East/Southeast/South/Central/Western Asia, African/European subregions, Central America, Caribbean)
+  featured.json          featured metric+frame pairs (McDonald's count with large / mid-size-or-larger / mid-size-or-smaller)
   country-aliases.json   common country name aliases
   city-aliases.json      common city aliases
 PLAN.md                  founding plan and decisions log
@@ -103,7 +105,7 @@ npm run check
 Frames can be:
 
 - `all` — any country/city in the data; `frameless: true` on the two worldwide frames so the UI drops the frame box and prompt reads “Name a country/city…”.
-- `countryAttr` — condition on a country attribute (continent, region, population, landlocked, monarchy, …).
+- `countryAttr` — condition on a country attribute (continent, region, population, landlocked, monarchy, …). Population-size frames carry `tooltip`/`term` text: large = over 50M, mid-size = 10–50M, small = under 10M, giant = over 100M, microstate <500k, plus mid-size or larger (≥10M) and mid-size or smaller (≤50M); the UI shows a hover/focus tooltip on the term in the prompt title and frame label.
 - `countryMetric` — income bands from GDP per capita.
 - `countryNot` — complement of another country frame (`outside-europe`, `outside-asia`, `outside-africa`, `outside-north-america`, `outside-south-america`, `outside-oceania`).
 - `club` — curated membership set from `content/clubs.json` or `content/regions.json` (EU, OECD, NATO, Arab League, former communist countries, island nations, language groups, left-hand traffic, UN M49 subregions, …).
@@ -118,7 +120,7 @@ A prompt can also carry **`excludedTop: 3`** on broad frames (worldwide and outs
 
 Prompt copy is generated as `Name <frame article noun> with <metric comparative phrase>.` (or `that has`/`and has` after “without”/relative-clause frames), e.g. “Name a country outside Europe with more alcohol drunk per person (top 3 excluded).” The subline is the “X goes deeper” line.
 
-Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule (normal/excluded variants share a slot); same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; 5–1,500 eligible entries; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots; frameless frames get an 8× weight so plain worldwide prompts recur. See `tools/build-days.mjs`.
+Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule (normal/excluded variants share a slot); same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; 5–1,500 eligible entries; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots; frameless frames get an 8× weight so plain worldwide prompts recur; population-size frames get 3×; feature pairs in `content/featured.json` get an 80× boost from day 2 (guarantees the McDonald's count prompts with large, mid-size-or-larger and mid-size-or-smaller frames). A metric can carry a `weight`. Derived metrics (`derived.from` + `perMillionTimesPopulation`) are computed at sync from a per-million rate and 2024 population. See `tools/build-days.mjs`.
 
 ## Deployment
 

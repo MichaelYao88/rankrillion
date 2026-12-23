@@ -163,6 +163,31 @@ test("prompts use Name-a wording, can be frameless, and include broad outside fr
   }
 });
 
+test("size tooltips, featured McDonald's prompts, and size frames are in the schedule", () => {
+  const all = days.flatMap(day => day.prompts);
+  const mcd = all.filter(p => p.metric.id === "mcdonalds-restaurants-2024");
+  assert.ok(mcd.length >= 1, "McDonald's restaurant count prompt should be in rotation");
+  for (const p of mcd) {
+    assert.match(p.title, /^Name a .* with fewer McDonald's restaurants while still having at least one(?: \(top 3 excluded\))?\.$/);
+    assert.equal(p.metric.direction, "low");
+    assert.equal(p.answers.some(a => a[3] === 0), false, "McDonald's prompt must only include countries with at least one");
+  }
+  for (const frameId of ["big-countries", "mid-size-or-larger", "mid-size-or-smaller"]) {
+    assert.ok(mcd.some(p => p.frame.id === frameId), `featured McDonald's prompt missing frame ${frameId}`);
+  }
+  const sized = all.filter(p => p.frame.tooltip && p.frame.term);
+  assert.ok(sized.length >= 10, `expected size-tooltip prompts, got ${sized.length}`);
+  for (const p of sized) {
+    assert.ok(p.title.toLowerCase().includes(p.frame.term.toLowerCase()), `${p.title} should include tooltip term ${p.frame.term}`);
+    assert.match(p.frame.tooltip, /World Bank, 2024/);
+  }
+  for (const frameId of ["mid-size-countries", "mid-size-or-larger", "mid-size-or-smaller", "big-countries", "small-countries", "giant-countries", "microstates"]) {
+    assert.ok(all.some(p => p.frame.id === frameId), `size frame ${frameId} should appear in the schedule`);
+  }
+  const d2 = days.find(d => d.date === "2026-12-23");
+  assert.ok(d2.prompts.some(p => /fewer McDonald's restaurants/.test(p.title) && p.frame.id === "big-countries"), "today's featured large-country McDonald's prompt");
+});
+
 test("sensitive topics are unlocked and used heavily, with subregion frames in rotation", () => {
   const regions = readJson("content/regions.json");
   const regionFrames = new Set([...Object.keys(regions), ...Object.keys(regions).map(id => "in-" + id)]);

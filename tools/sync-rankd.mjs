@@ -187,19 +187,51 @@ const summary = [];
 
 for (const domain of ["country", "city"]) {
   for (const cfg of metricConfig[domain] || []) {
-    const j = loadDataset(cfg.id);
-    if (j.sens && !cfg.sensitive) throw new Error(`${cfg.id} is flagged sensitive in rankd; mark it "sensitive": true in content/metrics.json`);
+    const derived = !!cfg.derived;
+    if (derived && domain !== "country") throw new Error(`${cfg.id}: derived metrics are country-only`);
+    const source = derived ? loadDataset(cfg.derived.from) : loadDataset(cfg.id);
+    if (source.sens && !cfg.sensitive) throw new Error(`${cfg.id} is flagged sensitive in rankd; mark it "sensitive": true in content/metrics.json`);
+    const j = derived
+      ? {
+          ...source,
+          title: cfg.rankdTitle || source.title,
+          stat: cfg.stat || source.stat,
+          unit: cfg.unit || source.unit,
+          year: cfg.year || source.year,
+          src: cfg.src || source.src,
+          url: cfg.url || source.url,
+          dec: cfg.dec ?? source.dec,
+          emoji: cfg.emoji || source.emoji,
+          caveat: cfg.caveat || source.caveat,
+          hi: "bottom",
+        }
+      : source;
     let rows;
     if (domain === "country") {
       rows = [];
-      for (const r of j.rows || []) {
-        if (!Array.isArray(r)) continue;
-        const iso3 = String(r[0] || "");
-        if (!/^[A-Z]{3}$/.test(iso3)) continue;
-        const value = Number(r[1]);
-        if (!Number.isFinite(value)) continue;
-        if (!canonicalSet.has(iso3)) continue;
-        rows.push([iso3, value]);
+      if (derived) {
+        if (cfg.derived.mode !== "perMillionTimesPopulation") throw new Error(`${cfg.id}: unknown derived mode ${cfg.derived.mode}`);
+        const popByIso = new Map(attrs.map(r => [r.iso3, Number(r.population)]));
+        for (const r of source.rows || []) {
+          if (!Array.isArray(r)) continue;
+          const iso3 = String(r[0] || "");
+          if (!/^[A-Z]{3}$/.test(iso3) || !canonicalSet.has(iso3)) continue;
+          const perMillion = Number(r[1]);
+          const pop = popByIso.get(iso3);
+          if (!Number.isFinite(perMillion) || !Number.isFinite(pop) || pop <= 0) continue;
+          const count = Math.round((perMillion * pop) / 1e6);
+          if (count >= 1) rows.push([iso3, count]);
+        }
+      } else {
+        for (const r of j.rows || []) {
+          if (!Array.isArray(r)) continue;
+          const iso3 = String(r[0] || "");
+          if (!/^[A-Z]{3}$/.test(iso3)) continue;
+          const value = Number(r[1]);
+          if (!Number.isFinite(value)) continue;
+          if (!canonicalSet.has(iso3)) continue;
+          rows.push([iso3, value]);
+        }
       }
       if (j.hi === "bottom") rows.sort((a, b) => a[1] - b[1]);
     } else {
@@ -253,7 +285,7 @@ for (const domain of ["country", "city"]) {
       sensitive: !!(j.sens || cfg.sensitive),
       rows,
     };
-    summary.push(`${cfg.id}: ${rows.length}${j.sens ? " (sensitive)" : ""}`);
+    summary.push(`${cfg.id}: ${rows.length}${j.sens ? " (sensitive)" : ""}${derived ? " (derived)" : ""}`);
   }
 }
 
