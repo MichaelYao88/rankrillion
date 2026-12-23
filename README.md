@@ -35,6 +35,8 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 - Same prompts for everyone, rolled over at 00:00 UTC.
 - No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v6:<date>`).
 - **Real places only:** administrative regions, provinces, prefectures, districts, counties, townships, cantonments and arrondissements are dropped from city tables. The 4,620-row WHO PM2.5 table is resolved onto the core city tables (keeping the highest reading where service-area rows collapse), so labels like “Riyadh Region” disappear instead of masquerading as cities.
+- **One city, one name:** the same real city appears under many spellings across datasets (“New York City” vs “New York, NY”/“New York”, “Quebec City” vs “Quebec”, “Taipei” vs “Taipei City”, “Guadalajara” vs “Guadalajara, Mexico”). Each resolves to a single canonical city with one display name and every other spelling as an alias, so any spelling of the same place scores. Different-state US cities stay distinct (“Portland, OR” ≠ “Portland, ME”), as do metro-area labels like “New York, NY-NJ-PA”. The canonical identity lives in `content/city-duplicates.json`.
+- **Fuzzy spelling:** answers still match on exact name and alias first; if neither hits, a normalized Levenshtein similarity ≥ 0.80 (e.g. “Soth Africa” → “South Africa”, “Philidelphia” → “Philadelphia”) is accepted and flagged in the reveal verdict. Inputs under four characters, gibberish, and a known place that isn’t eligible for the prompt are never fuzzy-corrected.
 
 ## Repo layout
 
@@ -49,6 +51,7 @@ content/
   featured.json          featured metric+frame pairs (McDonald's count with large / mid-size-or-larger / mid-size-or-smaller)
   country-aliases.json   common country name aliases
   city-aliases.json      common city aliases
+  city-duplicates.json   same-city variants folded into one canonical city (display name + aliases)
 PLAN.md                  founding plan and decisions log
 src/                     static site (index, archive, how-to-play, sources, about)
   app.mjs                daily game UI
@@ -121,6 +124,8 @@ A prompt can also carry **`excludedTop: 3`** on broad frames (worldwide and outs
 Prompt copy is generated as `Name <frame article noun> with <metric comparative phrase>.` (or `that has`/`and has` after “without”/relative-clause frames), e.g. “Name a country outside Europe with more alcohol drunk per person (top 3 excluded).” The subline is the “X goes deeper” line.
 
 Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule (normal/excluded variants share a slot); same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; 5–1,500 eligible entries; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots; frameless frames get an 8× weight so plain worldwide prompts recur; population-size frames get 3×; feature pairs in `content/featured.json` get an 80× boost from day 2 (guarantees the McDonald's count prompts with large, mid-size-or-larger and mid-size-or-smaller frames). A metric can carry a `weight`. Derived metrics (`derived.from` + `perMillionTimesPopulation`) are computed at sync from a per-million rate and 2024 population. See `tools/build-days.mjs`.
+
+Two extra rules keep prompts honest about coverage. First, a metric whose rows cover only a geographic subset is pinned to a **scope frame** detected from the actual rows — US-only city metrics (`us-city-obesity`, `us-city-life-expectancy`, `us-metro-median-home-price`) get “US cities”, and `holocaust-jewish-losses` (Europe-only countries) gets “European countries” — so they never appear frameless or under a broader frame that hides their scope; city metrics whose rows are worldwide keep the frameless city frame (the “OECD cities” *label* on `city-population-density` / `city-days-above-35` is not trusted). Second, among a metric's framed candidates, any that produce a different #1 than the frameless (or scope) #1 are preferred, and framed candidates that keep the base #1 are dropped when at least one frame changes it (featured pairs are exempt) — so framed prompts usually reveal a fresh #1.
 
 ## Deployment
 

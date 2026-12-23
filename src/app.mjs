@@ -311,11 +311,16 @@ function renderSuggestions(prompt, raw, container, input) {
   const list = prompt.domain === "city" ? places.cities : places.countries;
   const hits = [];
   for (const entry of list) {
-    const [name, iso3, emoji] = entry;
-    const n = normalizeText(name);
-    const b = normalizeText(baseCityName(name));
-    if (n.startsWith(q) || b.startsWith(q)) hits.push({ name, iso3, emoji, rank: 0 });
-    else if (q.length >= 4 && (n.includes(q) || b.includes(q))) hits.push({ name, iso3, emoji, rank: 1 });
+    const [name, iso3, emoji, aliases] = entry;
+    const keys = [name, baseCityName(name)];
+    for (const a of aliases || []) { keys.push(a, baseCityName(a)); }
+    let rank = -1;
+    for (const k of keys) {
+      const n = normalizeText(k);
+      if (n.startsWith(q)) { rank = 0; break; }
+      if (q.length >= 4 && n.includes(q)) rank = 1;
+    }
+    if (rank >= 0) hits.push({ name, iso3, emoji, rank });
   }
   hits.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
   const unique = [];
@@ -378,7 +383,7 @@ function startTimer() {
 function submitGuess(rawValue) {
   if (state.phase !== "prompt") return { error: "ignored" };
   const prompt = day.prompts[state.current];
-  const m = matchAnswer(prompt, rawValue);
+  const m = matchAnswer(prompt, rawValue, places);
   if (m.status === "ambiguous") { playSfx("error"); return { error: "ambiguous", matches: m.matches }; }
   if (m.status !== "ok") { playSfx("error"); return { error: "invalid" }; }
   const a = m.answer;
@@ -390,6 +395,7 @@ function submitGuess(rawValue) {
     tierIdx,
     tier: TIERS[tierIdx].id,
     points: a[5],
+    corrected: !!m.corrected,
   };
   state.phase = "reveal";
   state.promptStartedAt = null;
@@ -776,7 +782,7 @@ function renderReveal(fresh = false) {
     const a = prompt.answers[result.answerIndex];
     verdictClass = "good";
     verdictTitle = "Valid answer";
-    verdictMeta = `<strong>${esc(a[0])}</strong> — ${esc(formatUnit(a[3], prompt))} · rank <strong>#${a[4]}</strong> of ${fmtInt(prompt.eligible)}`;
+    verdictMeta = `<strong>${esc(a[0])}</strong> — ${esc(formatUnit(a[3], prompt))} · rank <strong>#${a[4]}</strong> of ${fmtInt(prompt.eligible)}${result.corrected ? ` <span class="matched-note">Matched “${esc(a[0])}”</span>` : ""}`;
   } else if (result.status === "timeout") {
     verdictClass = "bad";
     verdictTitle = "Time's up";

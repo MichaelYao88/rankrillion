@@ -232,14 +232,16 @@ test("places registry and alias files are sane", () => {
   assert.equal(places.countries.length, 196);
   assert.ok(places.cities.length > 1000);
   for (const c of places.countries) {
-    assert.equal(c.length, 3);
+    assert.equal(c.length, 4);
     assert.match(c[1], /^[A-Z]{3}$/);
     assert.ok(c[0]);
+    assert.ok(Array.isArray(c[3]));
   }
   for (const c of places.cities) {
-    assert.equal(c.length, 3);
+    assert.equal(c.length, 4);
     assert.match(c[1], /^[A-Z]{3}$/);
     assert.ok(c[0]);
+    assert.ok(Array.isArray(c[3]));
   }
   const countryAliases = readJson("content/country-aliases.json");
   for (const [iso3, aliases] of Object.entries(countryAliases)) {
@@ -253,6 +255,80 @@ test("places registry and alias files are sane", () => {
   }
   assert.ok(countryAliases.USA.includes("USA"));
   assert.ok(countryAliases.TUR.includes("Türkiye"));
+});
+
+test("places.json lists each canonical city once (FIX 1 dedup)", () => {
+  const places = readJson("src/data/places.json");
+  const norm = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\bst\.?(?=\s|$)/g, "saint").replace(/[^a-z0-9]+/g, " ").trim();
+  const keys = places.cities.map(c => c[1] + "|" + norm(c[0]));
+  assert.equal(new Set(keys).size, keys.length, "duplicate canonical city in places.json");
+
+  // Same-city variants must fold to one canonical display name.
+  const byName = new Map(places.cities.map(c => [c[1] + "|" + norm(c[0]), c[0]]));
+  assert.ok(places.cities.some(c => c[0] === "New York City"));
+  assert.ok(!places.cities.some(c => c[0] === "New York, NY"), "New York, NY must be an alias, not a separate place");
+  assert.ok(!places.cities.some(c => c[0] === "New York"), "New York must be an alias, not a separate place");
+
+  // Different-state US cities must stay distinct.
+  const have = name => places.cities.some(c => c[0] === name);
+  assert.ok(have("Portland, OR"), "Portland, OR should remain its own entry");
+  assert.ok(have("Portland, ME"), "Portland, ME should remain its own entry");
+});
+
+test("no prompt lists the same canonical city twice (FIX 1 dedup)", () => {
+  const daysDir = path.join(root, "src", "data", "days");
+  const norm = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\bst\.?(?=\s|$)/g, "saint").replace(/[^a-z0-9]+/g, " ").trim();
+  for (const f of fs.readdirSync(daysDir).filter(f => f.endsWith(".json")).sort()) {
+    const day = readJson(path.join("src", "data", "days", f));
+    for (const p of day.prompts) {
+      const keys = p.answers.map(a => a[1] + "|" + norm(a[0]));
+      assert.equal(new Set(keys).size, keys.length, `${p.id} duplicate canonical answer`);
+    }
+  }
+});
+
+test("unsuffixed US names resolve to the principal city (no bare + state duplication)", () => {
+  const places = readJson("src/data/places.json");
+  const norm = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\bst\.?(?=\s|$)/g, "saint").replace(/[^a-z0-9]+/g, " ").trim();
+  // Only these genuinely-ambiguous names are allowed to stay bare (all are tiny
+  // and obscure; the principal city is unclear): Aberdeen (SD/WA), Enterprise
+  // (AL/NV), Fairmont (WV/MN), Jasper (IN/AL).
+  const unclear = new Set(["aberdeen", "enterprise", "fairmont", "jasper"]);
+  const groups = new Map();
+  for (const c of places.cities) {
+    if (c[1] !== "USA") continue;
+    const m = c[0].match(/^(.*),\s*([A-Z]{2})\s*$/);
+    const base = m ? norm(m[1]) : norm(c[0]);
+    if (!groups.has(base)) groups.set(base, { bare: null, states: new Set() });
+    const g = groups.get(base);
+    if (m) g.states.add(m[2]); else g.bare = c[0];
+  }
+  for (const [base, g] of groups) {
+    if (g.bare && g.states.size > 0) {
+      assert.ok(unclear.has(base), `US base "${g.bare}" appears both bare and state-suffixed (${[...g.states].join(", ")})`);
+    }
+  }
+  // Principal merges are concrete: no standalone "Miami", "Springfield", "Portland".
+  const names = new Set(places.cities.filter(c => c[1] === "USA").map(c => c[0]));
+  assert.ok(!names.has("Miami"), "bare Miami should fold into Miami, FL");
+  assert.ok(!names.has("Springfield"), "bare Springfield should fold into Springfield, MA");
+  assert.ok(!names.has("Portland") && !names.has("Columbia") && !names.has("Kansas City"));
+});
+
+test("source typo 'Springfield, Massachusett' is folded away", () => {
+  const places = readJson("src/data/places.json");
+  assert.ok(!places.cities.some(c => /massachusett/i.test(c[0])), "no city NAME should contain the source typo");
+  const sfma = places.cities.find(c => c[1] === "USA" && c[0] === "Springfield, MA");
+  assert.ok(sfma, "Springfield, MA should exist");
+  assert.ok(sfma[3].some(a => /massachusett/i.test(a)), "the garbled source spelling should be kept as an alias");
+});
+
+test("autocomplete registry carries aliases so 'Miami' resolves to the Miami, FL entry", () => {
+  const places = readJson("src/data/places.json");
+  const miamiFL = places.cities.find(c => c[1] === "USA" && c[0] === "Miami, FL");
+  assert.ok(miamiFL, "Miami, FL should exist");
+  const aliases = (miamiFL[3] || []);
+  assert.ok(aliases.some(a => String(a).toLowerCase().replace(/\s*,\s*(US|USA|United States)$/i, "").trim().toLowerCase() === "miami"), `Miami, FL aliases: ${aliases.join(", ")}`);
 });
 
 test("generated day files are current (dry-run check matches)", () => {

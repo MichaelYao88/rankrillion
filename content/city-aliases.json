@@ -1,6 +1,6 @@
 {
-  "USA|new york": ["NYC", "New York City"],
-  "USA|washington": ["Washington DC", "Washington, D.C.", "DC"],
+  "USA|new york city": ["NYC", "New York, NY", "New York", "NY, NY"],
+  "USA|washington dc": ["Washington DC", "Washington, D.C.", "DC"],
   "USA|los angeles": ["LA"],
   "USA|san francisco": ["SF"],
   "USA|saint louis": ["St. Louis", "St Louis"],

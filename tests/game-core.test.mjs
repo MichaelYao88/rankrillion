@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
   tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, utcDateString,
-  msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
+  msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
 } from "../src/game-core.mjs";
 
 const tiers = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
@@ -163,4 +163,92 @@ test("date, timer and value formatting helpers", () => {
   assert.equal(formatUnit(1980000, { metric: { unit: "US$", decimals: 0 } }), "$1,980,000");
   assert.equal(formatUnit(32.8, { metric: { unit: "per 1,000 girls 15–19", decimals: 1 } }), "32.8 per 1,000 girls 15–19");
   assert.equal(formatUnit(-39.1, { metric: { unit: "°C", decimals: 1 } }), "-39.1°C");
+});
+
+// ---------------------------------------------------------------------------
+// FIX 4: 80% fuzzy spelling correction
+// ---------------------------------------------------------------------------
+test("levenshtein and similarity are normalized and symmetric-ish", () => {
+  assert.equal(levenshtein("kitten", "sitting"), 3);
+  assert.equal(levenshtein("", "abc"), 3);
+  assert.equal(levenshtein("abc", ""), 3);
+  assert.equal(similarity("South Africa", "Soth Africa") > 0.8, true);
+  assert.equal(similarity("Colombia", "Colmbia") >= 0.8, true);
+  assert.equal(similarity("Philadelphia", "Philidelphia") >= 0.8, true);
+});
+
+const fuzzyCountryPrompt = {
+  domain: "country",
+  answers: [
+    answer("South Africa", "ZAF", "🇿🇦", 10, 1, 100, 0, []),
+    answer("Colombia", "COL", "🇨🇴", 9, 2, 85, 1, []),
+    answer("Sydney", "AUS", "🇦🇺", 8, 3, 85, 1, []),
+  ],
+};
+
+test("fuzzy corrects obvious typos of eligible answers at >= 0.80", () => {
+  const sa = matchAnswer(fuzzyCountryPrompt, "Soth Africa");
+  assert.equal(sa.status, "ok");
+  assert.equal(sa.answer[1], "ZAF");
+  assert.equal(sa.corrected, true);
+  assert.ok(sa.similarity >= 0.8);
+
+  const co = matchAnswer(fuzzyCountryPrompt, "Colmbia");
+  assert.equal(co.status, "ok");
+  assert.equal(co.answer[1], "COL");
+  assert.equal(co.corrected, true);
+});
+
+test("fuzzy rejects gibberish and clearly different strings", () => {
+  assert.equal(matchAnswer(fuzzyCountryPrompt, "xqzvbn").status, "none");
+  assert.equal(matchAnswer(fuzzyCountryPrompt, "Burkina Faso").status, "none");
+});
+
+test("inputs under 4 normalized characters are never fuzzy-matched", () => {
+  const p = { domain: "country", answers: [answer("South Africa", "ZAF", "🇿🇦", 10, 1, 100, 0, [])] };
+  assert.equal(matchAnswer(p, "sot").status, "none");
+  assert.equal(matchAnswer(p, "SA").status, "none");
+});
+
+test("fuzzy tie between two different answers is ambiguous", () => {
+  const p = { domain: "country", answers: [answer("abcde", "AAA", "x", 1, 1, 100, 0, []), answer("abcdf", "BBB", "y", 2, 2, 85, 1, [])] };
+  const m = matchAnswer(p, "abcdg");
+  assert.equal(m.status, "ambiguous");
+  assert.equal(m.matches.length, 2);
+});
+
+test("a known place not eligible for the prompt is rejected, not fuzzy-corrected", () => {
+  const places = { countries: [["Colombia", "COL", "🇨🇴", []], ["Columbia", "XXX", "x", []], ["South Korea", "KOR", "🇰🇷", []]], cities: [] };
+  const p = { domain: "country", answers: [answer("Colombia", "COL", "🇨🇴", 9, 1, 100, 0, [])] };
+  // "Columbia" is a known place and is within fuzzy range of "Colombia", but must not be corrected.
+  assert.equal(matchAnswer(p, "Columbia", places).status, "none");
+  assert.equal(matchAnswer(p, "South Korea", places).status, "none");
+  assert.equal(matchAnswer(p, "Colmbia", places).status, "ok");
+});
+
+test("New York City aliases resolve one canonical answer, including 'ny, ny'", () => {
+  const p = {
+    domain: "city",
+    answers: [
+      answer("New York City", "USA", "🇺🇸", 10, 1, 100, 0, ["NYC", "New York, NY", "New York", "NY, NY"]),
+      answer("Los Angeles", "USA", "🇺🇸", 9, 2, 85, 1, []),
+    ],
+  };
+  for (const input of ["nyc", "ny, ny", "new york", "new york city", "New York, NY"]) {
+    const m = matchAnswer(p, input);
+    assert.equal(m.status, "ok", input);
+    assert.equal(m.answer[0], "New York City", input);
+  }
+});
+
+test("a bare US name resolves to its principal state's canonical city", () => {
+  const p = {
+    domain: "city",
+    answers: [
+      answer("Miami, FL", "USA", "🇺🇸", 10, 1, 100, 0, ["Miami"]),
+      answer("Tampa, FL", "USA", "🇺🇸", 8, 3, 85, 1, []),
+    ],
+  };
+  assert.equal(matchAnswer(p, "Miami").answer[0], "Miami, FL");
+  assert.equal(matchAnswer(p, "Miami, FL").answer[0], "Miami, FL");
 });
