@@ -13,6 +13,8 @@ const SOUNDS = {
   tick: "./assets/sfx/tick.mp3",
   timeout: "./assets/sfx/timeout.mp3",
   complete: "./assets/sfx/complete.mp3",
+  plane: "./assets/sfx/plane-fly.mp3",
+  planeFly: "./assets/sfx/plane-fly.mp3",
   "tier-rankrillion": "./assets/sfx/tier-rankrillion.mp3",
   "tier-deepcut": "./assets/sfx/tier-deepcut.mp3",
   "tier-ishowspeed": "./assets/sfx/tier-ishowspeed.mp3",

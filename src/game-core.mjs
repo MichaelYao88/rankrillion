@@ -1,12 +1,12 @@
 // Pure game rules shared by the browser app and tests.
 
 export const TIERS = [
-  { id: "rankrillion", name: "One in a Rankrillion", glyph: "💎", points: 100, blurb: "The unique #1 answer.", icon: "./assets/art/tier-rankrillion.png" },
-  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~1.5% (ranks 2–3 in a 196-country field).", icon: "./assets/art/tier-deepcut.png" },
-  { id: "ishowspeed", name: "IshowSpeed", subtitle: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~5% (ranks 4–9 in a 196-country field).", icon: "./assets/art/tier-ishowspeed.png" },
-  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~10% (ranks 10–19 in a 196-country field).", icon: "./assets/art/tier-immigrant.png" },
-  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Top ~20% (ranks 20–40 in a 196-country field).", icon: "./assets/art/tier-tourist.png" },
-  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "The rest of the eligible field.", icon: "./assets/art/tier-npc.png" },
+  { id: "rankrillion", name: "One in a Rankrillion", glyph: "💎", points: 100, blurb: "The unique #1 answer.", icon: "./assets/art/tier-rankrillion.png", destImg: "./assets/art/dest-rankrillion.png", destName: "Bioluminescent Paradise Lagoon" },
+  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~1.5% (ranks 2–3 in a 196-country field).", icon: "./assets/art/tier-deepcut.png", destImg: "./assets/art/dest-deepcut.png", destName: "Hidden Canyon Temple" },
+  { id: "ishowspeed", name: "IshowSpeed", subtitle: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~5% (ranks 4–9 in a 196-country field).", icon: "./assets/art/tier-ishowspeed.png", destImg: "./assets/art/dest-ishowspeed.png", destName: "Neon World-Tour Festival" },
+  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~10% (ranks 10–19 in a 196-country field).", icon: "./assets/art/tier-immigrant.png", destImg: "./assets/art/dest-immigrant.png", destName: "Harbor Metropolis" },
+  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Top ~20% (ranks 20–40 in a 196-country field).", icon: "./assets/art/tier-tourist.png", destImg: "./assets/art/dest-tourist.png", destName: "Crowded Resort Beach" },
+  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "The rest of the eligible field.", icon: "./assets/art/tier-npc.png", destImg: "./assets/art/dest-npc.png", destName: "Airport Parking Lot" },
 ];
 
 export const TIER_BY_ID = new Map(TIERS.map(t => [t.id, t]));

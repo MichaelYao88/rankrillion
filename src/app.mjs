@@ -25,7 +25,7 @@ const fmtDateShort = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-
 });
 const domainIcon = d => (d === "city" ? "🌆" : "🌍");
 const domainName = d => (d === "city" ? "City" : "Country");
-const MASCOT = "./assets/art/mascot-krill.png";
+const MASCOT = "./assets/art/mascot-explorer.png";
 const domainArt = d => {
   const src = d === "city" ? "./assets/art/icon-city.png" : "./assets/art/icon-country.png";
   const alt = d === "city" ? "City icon" : "Country icon";
@@ -37,7 +37,7 @@ function tierArt(tierIdx, w = 48, h = 48, cls = "pix tier-art") {
   return `<img class="${cls}" src="${tier.icon}" alt="${esc(tier.name)}" width="${w}" height="${h}" decoding="async" draggable="false" />`;
 }
 function mascotImg(w = 44, h = 44, cls = "pix") {
-  return `<img class="${cls}" src="${MASCOT}" alt="Krill the mascot" width="${w}" height="${h}" decoding="async" draggable="false" />`;
+  return `<img class="${cls}" src="${MASCOT}" alt="Rankrillion explorer emblem" width="${w}" height="${h}" decoding="async" draggable="false" />`;
 }
 
 let schedule = null;
@@ -48,6 +48,7 @@ let isToday = true;
 let banner = "";
 let timerHandle = null;
 let countdownHandle = null;
+let flightHandle = null;
 let shareUrl = "";
 
 function dataUrl(rel) {
@@ -90,6 +91,7 @@ function saveState() {
 function clearTimers() {
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   if (countdownHandle) { clearInterval(countdownHandle); countdownHandle = null; }
+  if (flightHandle) { clearTimeout(flightHandle); flightHandle = null; }
 }
 
 function renderMasthead() {
@@ -345,8 +347,7 @@ function submitGuess(rawValue) {
   saveState();
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   playSfx("submit");
-  renderReveal();
-  playTier(TIERS[tierIdx].id);
+  renderReveal(true);
   return { ok: true };
 }
 
@@ -357,7 +358,7 @@ function timeoutPrompt() {
   state.promptStartedAt = null;
   saveState();
   playSfx("timeout");
-  renderReveal();
+  renderReveal(false);
 }
 
 function tierBadge(tierIdx, extraClass = "") {
@@ -367,6 +368,50 @@ function tierBadge(tierIdx, extraClass = "") {
     <span class="tier-name">${esc(tier.name)}</span>
     ${tier.subtitle ? `<span class="tier-sub">${esc(tier.subtitle)}</span>` : ""}
   </span>`;
+}
+
+function flightStageHtml(tierIdx) {
+  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
+  const label = (tier.destName || tier.name || "").toUpperCase();
+  return `
+    <div class="flight-stage tier-${tierIdx}" id="flightStage" tabindex="0"
+      role="img" aria-label="Flight landing at ${esc(tier.destName || tier.name)}">
+      <img class="dest-bg pix" src="${tier.destImg || ""}" alt="" width="240" height="135" decoding="async" draggable="false" />
+      <svg class="flight-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 2 78 C 24 34, 62 14, 82 64" pathLength="1000" />
+      </svg>
+      <span class="touchdown-ring" aria-hidden="true"></span>
+      <img class="flight-plane pix" src="./assets/art/plane.png" alt="" width="48" height="48" decoding="async" draggable="false" />
+      <span class="dest-chip">LANDED · ${esc(label)}</span>
+    </div>`;
+}
+
+// Start the flight-and-landing animation for a scored reveal, or resolve it
+// instantly (already landed) when skipped, resumed, or reduced-motion is set.
+function runFlight(tierIdx, fresh) {
+  const stage = $("#flightStage");
+  if (!stage) return;
+  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
+  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let landed = false;
+  const land = () => {
+    if (landed) return;
+    landed = true;
+    stage.classList.add("landed");
+    playTier(tier.id);
+  };
+  if (fresh) playSfx("plane");
+  if (!fresh || reduce) {
+    land();
+    return;
+  }
+  const t = setTimeout(() => { flightHandle = null; land(); }, 850);
+  flightHandle = t;
+  stage.addEventListener("click", () => {
+    if (t) clearTimeout(t);
+    flightHandle = null;
+    land();
+  });
 }
 
 function answerRow(a, idx, prompt, userIdx) {
@@ -382,7 +427,7 @@ function answerRow(a, idx, prompt, userIdx) {
   </li>`;
 }
 
-function renderReveal() {
+function renderReveal(fresh = false) {
   const idx = state.current;
   const prompt = day.prompts[idx];
   const result = state.results[idx];
@@ -420,6 +465,7 @@ function renderReveal() {
   app.innerHTML = `
     ${renderMasthead()}
     <section class="reveal-card ${verdictClass}" aria-live="polite">
+      ${result.status === "scored" ? flightStageHtml(result.tierIdx) : ""}
       <div class="prompt-top">
         <span class="chip chip-domain">${domainArt(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
@@ -451,10 +497,12 @@ function renderReveal() {
       </div>
     </section>
   `;
+  if (result.status === "scored") runFlight(result.tierIdx, fresh);
   const next = $("#nextBtn");
   next.focus();
   next.addEventListener("click", () => {
     playSfx("click");
+    if (flightHandle) { clearTimeout(flightHandle); flightHandle = null; }
     if (state.current >= 6) {
       state.phase = "done";
       state.completedAt = Date.now();
