@@ -185,6 +185,9 @@ function countryFrameMembers(frameId, stack = new Set()) {
     const membersSet = groupMembers.get(frame.club);
     if (!membersSet) throw new Error(`unknown group ${frame.club}`);
     for (const iso3 of membersSet) if (canonical.has(iso3)) members.add(iso3);
+  } else if (frame.type === "countryNot") {
+    const base = countryFrameMembers(frame.notFrame, stack);
+    for (const c of countries) if (!base.has(c.iso3)) members.add(c.iso3);
   } else if (frame.type === "countryAllOf") {
     const sets = frame.allOf.map(id => countryFrameMembers(id, stack));
     for (const c of countries) if (sets.every(s => s.has(c.iso3))) members.add(c.iso3);
@@ -254,6 +257,9 @@ function frameAvoidMetrics(frameId, domain) {
   if (frame?.type === "cityCountry") {
     for (const m of frameAvoidMetrics(frame.countryFrame, "country")) out.add(m);
   }
+  if (frame?.type === "countryNot") {
+    for (const m of frameAvoidMetrics(frame.notFrame, "country")) out.add(m);
+  }
   return out;
 }
 
@@ -283,9 +289,9 @@ function cityAnswerAliases(iso3, name) {
   return [...new Set(out)];
 }
 
-function makeCandidate(domain, metric, frame, rawEntries) {
-  const dir = metric.direction === "low" ? 1 : -1;
-  const sorted = rawEntries.slice().sort((a, b) => {
+function rankEntries(entries, direction) {
+  const dir = direction === "low" ? 1 : -1;
+  const sorted = entries.slice().sort((a, b) => {
     const d = (a.value - b.value) * dir;
     if (d !== 0) return d;
     return (a.iso3 + a.name).localeCompare(b.iso3 + b.name);
@@ -296,25 +302,62 @@ function makeCandidate(domain, metric, frame, rawEntries) {
     if (i > 0 && sorted[i].value === prevValue) sorted[i].rank = prevRank;
     else { sorted[i].rank = i + 1; prevRank = sorted[i].rank; prevValue = sorted[i].value; }
   }
-  const uniqueTop = sorted.filter(e => e.rank === 1).length === 1;
-  const answers = sorted.map(e => {
-    const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, sorted.length);
+  return sorted;
+}
+
+function sentenceCase(text) {
+  const s = String(text || "");
+  return s ? s[0].toUpperCase() + s.slice(1) : s;
+}
+
+function makeCandidate(domain, metric, frame, rawEntries, excludeTop = 0) {
+  const ranked = rankEntries(rawEntries, metric.direction);
+  const kept = excludeTop > 0 ? rankEntries(ranked.filter(e => e.rank > excludeTop), metric.direction) : ranked;
+  const uniqueTop = kept.filter(e => e.rank === 1).length === 1;
+  const answers = kept.map(e => {
+    const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, kept.length);
     return [e.name, e.iso3, e.emoji, e.value, e.rank, points, tierIdx, e.aliases];
   });
+  const ask = metric.deep.replace(/\s+go(?:es)? deeper$/, "");
+  const noun = frame.articleNoun;
+  const titleBase = /\b(?:that|who)\b/.test(noun)
+    ? `Name ${noun} and has ${ask}`
+    : /\bwithout\b/.test(noun)
+      ? `Name ${noun} that has ${ask}`
+      : `Name ${noun} with ${ask}`;
+  const title = excludeTop > 0 ? `${titleBase} (top ${excludeTop} excluded).` : `${titleBase}.`;
+  const topicBase = `${metric.title} in ${frame.label}`;
+  const topic = excludeTop > 0 ? `${topicBase} (top ${excludeTop} excluded)` : topicBase;
   return {
     domain,
     metricId: metric.id,
     frameId: frame.id,
     pairKey: metric.id + "|" + frame.id,
+    excludeTop,
     metric,
     frame,
-    eligible: sorted.length,
+    eligible: kept.length,
     answers,
-    signature: domain + "|" + metric.id + "|" + sorted.map(e => domain === "country" ? e.iso3 : `${e.iso3}:${normalizeText(e.name)}`).join(","),
-    title: `${metric.title} in ${frame.label}`,
-    question: `Name ${frame.articleNoun} — ${metric.deep}.`,
+    signature: domain + "|" + metric.id + "|" + excludeTop + "|" + kept.map(e => domain === "country" ? e.iso3 : `${e.iso3}:${normalizeText(e.name)}`).join(","),
+    title,
+    topic,
+    question: `${sentenceCase(metric.deep)}.`,
   };
 }
+
+function candidateEligible(domain, metric, frame, rawEntries, excludeTop) {
+  if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) return null;
+  const ranked = rankEntries(rawEntries, metric.direction);
+  const kept = excludeTop > 0 ? rankEntries(ranked.filter(e => e.rank > excludeTop), metric.direction) : ranked;
+  if (kept.length < MIN_ELIGIBLE || kept.length > MAX_ELIGIBLE) return null;
+  const distinctValues = new Set(kept.map(e => e.value)).size;
+  if (distinctValues < Math.min(5, kept.length)) return null;
+  const topTie = kept.filter(e => e.rank === 1).length;
+  if (topTie > 3) return null;
+  return makeCandidate(domain, metric, frame, rawEntries, excludeTop);
+}
+
+const BROAD_FRAME_RE = /^(?:all-countries|cities|outside-|in-outside-)/;
 
 function buildCandidatesForDomain(domain) {
   const metricList = metricsCfg[domain] || [];
@@ -381,19 +424,17 @@ function buildCandidatesForDomain(domain) {
         }
       }
       if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) continue;
-      // Drop degenerate prompts where nearly everything ties (e.g. landlocked coastline length).
-      const distinctValues = new Set(rawEntries.map(e => e.value)).size;
-      if (distinctValues < Math.min(5, rawEntries.length)) continue;
-      const topValue = metric.direction === "low"
-        ? Math.min(...rawEntries.map(e => e.value))
-        : Math.max(...rawEntries.map(e => e.value));
-      if (rawEntries.filter(e => e.value === topValue).length > 3) continue;
-      const cand = makeCandidate(domain, metric, frame, rawEntries);
-      // Frames that produce the same set for the same metric are duplicate prompts.
-      // Prefer in-usa when it is present, otherwise the earliest configured frame.
-      const existing = perSignature.get(cand.signature);
-      const prefer = c => (c.frameId === "in-usa" ? -1 : 0);
-      if (!existing || prefer(cand) < prefer(existing)) perSignature.set(cand.signature, cand);
+      const variants = [0];
+      if (BROAD_FRAME_RE.test(frame.id)) variants.push(3);
+      for (const excludeTop of variants) {
+        const cand = candidateEligible(domain, metric, frame, rawEntries, excludeTop);
+        if (!cand) continue;
+        // Frames that produce the same set for the same metric are duplicate prompts.
+        // Prefer in-usa when it is present, otherwise the earliest configured frame.
+        const existing = perSignature.get(cand.signature);
+        const prefer = c => (c.frameId === "in-usa" ? -1 : 0);
+        if (!existing || prefer(cand) < prefer(existing)) perSignature.set(cand.signature, cand);
+      }
     }
     const metricCands = [...perSignature.values()];
     out.push(...metricCands);
@@ -441,8 +482,10 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
           const mUse = usageMetric.get(c.metricId) || 0;
           const fUse = usageFrame.get(c.frameId) || 0;
           // Prefer under-used metrics/frames so scarce metrics are not left behind.
+          // Frameless (worldwide) prompts get a boost so "Name a country/city" is common.
           const base = 1 / (1 + mUse * 2 + fUse);
-          return base * (c.metric.sensitive ? SENSITIVE_BOOST : 1);
+          const frameBoost = c.frame.frameless ? 8 : 1;
+          return base * frameBoost * (c.metric.sensitive ? SENSITIVE_BOOST : 1);
         });
         const pick = pickWeighted(pool, weights, rng);
         chosen.push(pick);
@@ -494,12 +537,16 @@ function buildAll() {
       id: `${date}-${idx + 1}`,
       domain: c.domain,
       title: c.title,
+      topic: c.topic,
       question: c.question,
+      frameless: !!c.frame.frameless,
+      excludedTop: c.excludeTop || 0,
       frame: {
         id: c.frame.id,
         label: c.frame.label,
         rule: c.frame.rule,
         ruleShort: c.frame.ruleShort,
+        frameless: !!c.frame.frameless,
         source: c.frame.source,
         sourceUrl: c.frame.sourceUrl,
       },

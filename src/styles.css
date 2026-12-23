@@ -201,6 +201,8 @@ button, input { font: inherit; }
 .chip img.pix { width: 16px; height: 16px; }
 .chip-domain { color: var(--gold-soft); border-color: rgba(246, 196, 83, 0.45); background: rgba(246, 196, 83, 0.08); }
 .chip-sensitive { color: #ffb3a7; border-color: rgba(255, 122, 89, 0.5); background: rgba(255, 122, 89, 0.12); }
+.chip-excluded { color: var(--gold-soft); border-color: rgba(246, 196, 83, 0.42); background: rgba(246, 196, 83, 0.1); }
+.definition-grid.single { grid-template-columns: 1fr; }
 
 .micro { font-size: 0.78rem; color: var(--faint); }
 .muted { color: var(--muted); }
