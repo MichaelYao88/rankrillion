@@ -8,8 +8,10 @@ import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
   preload as preloadSfx, mountSoundToggle,
 } from "./sfx.mjs";
+import { frameMapHtml } from "./frame-map.mjs";
 
 const LS_PREFIX = "rankrillion:v6:";
+let worldMap = null;
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
 
@@ -289,6 +291,7 @@ function renderPrompt() {
       <h1 id="promptTitle" class="prompt-title">${titleHtml(prompt)}</h1>
       <p class="prompt-question">${esc(prompt.question)}</p>
       ${definitionHtml(prompt)}
+      ${frameMapHtml(worldMap, prompt)}
       <div class="timer-row">
         <img class="timer-icon pix" src="./assets/art/icon-timer.png" alt="Timer" width="32" height="32" decoding="async" draggable="false" />
         <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
@@ -1071,10 +1074,12 @@ async function boot() {
     shareUrl = location.protocol === "file:"
       ? "https://michaelyao88.github.io/rankrillion/"
       : location.origin + location.pathname.replace(/index\.html$/, "");
-    const [sched, pl] = await Promise.all([
+    const [sched, pl, wm] = await Promise.all([
       getJson("./data/schedule.json"),
       getJson("./data/places.json").catch(() => null),
+      getJson("./data/world-map.json").catch(() => null),
     ]);
+    worldMap = wm;
     schedule = sched; places = pl;
     if (!schedule || !Array.isArray(schedule.days) || !schedule.days.length) throw new Error("Schedule is empty");
     const params = new URLSearchParams(location.search);
