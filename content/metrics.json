@@ -722,6 +722,7 @@
     {
       "id": "city-pm25",
       "title": "PM2.5 air pollution",
+      "extraCaveat": "Trimmed to entries that resolve to a real city in the core city tables; administrative regions, provinces, prefectures, districts, counties and stray monitoring points are dropped. Where multiple WHO service-area rows collapse onto one city, the highest annual mean is kept.",
       "category": "Environment",
       "direction": "high",
       "deep": "dirtier air goes deeper"

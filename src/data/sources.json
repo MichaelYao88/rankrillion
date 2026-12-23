@@ -2,7 +2,7 @@
   "snapshot": {
     "repo": "MichaelYao88/rankd",
     "commit": "4b8a89fbd6a67ad35b2230464be8e1754a309041",
-    "syncedAt": "2026-12-22T19:59:42.288Z"
+    "syncedAt": "2026-12-23T08:56:33.868Z"
   },
   "frames": [
     {
@@ -2385,7 +2385,7 @@
       "year": "2019–2025",
       "source": "WHO Ambient Air Quality Database, 2026 update (v8.0), city annual mean PM2.5 concentrations.",
       "sourceUrl": "https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database",
-      "caveat": "WHO compiles ground-monitor measurements, so station counts and the latest available year vary by city (2019–2025). Higher readings mean more fine particulate pollution.",
+      "caveat": "WHO compiles ground-monitor measurements, so station counts and the latest available year vary by city (2019–2025). Higher readings mean more fine particulate pollution. Trimmed to entries that resolve to a real city in the core city tables; administrative regions, provinces, prefectures, districts, counties and stray monitoring points are dropped. Where multiple WHO service-area rows collapse onto one city, the highest annual mean is kept.",
       "rankdTitle": "PM2.5 Air Pollution",
       "sensitive": false
     },

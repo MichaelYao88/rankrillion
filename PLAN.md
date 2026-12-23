@@ -119,6 +119,8 @@ Rules:
 
 - **Sensitive datasets are allowed** only when the metric config carries `"sensitive": true` and every prompt displays a **Sensitive topic** chip. The sync/build refuses a `sens`-flagged rankd dataset without that opt-in.
 - Duplicates and cutoff subsets were dropped.
+- **Real city names only:** city tables drop rows that are administrative areas rather than cities (Region, Province, Prefecture, District, County, Governorate, Emirate, Oblast, Autonomous, Arrondissement, Township, Municipality, Local Government District, Cantonment), unless the admin word is a parenthetical disambiguator for a real city like “Taizhou(Jiangsu Province)”. Some legitimate city labels get renamed to the city (“Kaliningrad, Kaliningrad Oblast” → “Kaliningrad”, “Augusta-Richmond County” → “Augusta”).
+- **WHO PM2.5 trimming:** the 4,620-row WHO table includes monitoring districts, counties, regions/provinces and US metro service-area labels. Rows are first cleaned of admin names, then resolved onto the core city tables (direct match, Chinese “Shi”/“City” suffix, or US metro service-area ending in state codes). Non-matching rows and pure regions are dropped; rows collapsing onto one city keep the highest annual mean. Result: 1,645 real-city rows.
 - Explicit child-abuse material (`nl-child-abuse-sentences`, `us-federal-child-porn-offenders-race-fy23`, `match-child-rape-penalties`) and name-only race/ethnicity tables remain excluded.
 - Missing data is never zero; a country/city is eligible only if it has a value for the metric.
 - Each prompt shows the frame rule, metric stat, unit, year and sensitive chip. The reveal shows source links and caveat.
@@ -159,7 +161,7 @@ Key decisions:
 - **City keys:** normalized `ISO3|name`, stripping trailing state/country codes (`San Jose, CA`, `La Paz, BO`). Cross-dataset frames join on that key; mismatched naming simply means the city is not in the frame.
 - **Country joins for cities:** use the same 196-country frames. Cities in territories do not match country-joined frames.
 - **Places registry:** all 196 countries plus unique city names from all 21 city tables; used only for autocomplete, not for leaking eligibility.
-- **Frozen days:** deterministic seeded build with cooldown and sensitivity rules; regenerated only before going live. Today’s 30-day schedule was regenerated after percentage cuts and sensitive topics were introduced.
+- **Frozen days:** deterministic seeded build with cooldown and sensitivity rules; regenerated only before going live. Today’s 30-day schedule was regenerated after percentage cuts, sensitive topics and city cleaning were introduced.
 
 ## 7. Client
 
@@ -168,7 +170,7 @@ Key decisions:
 - Invalid or ambiguous answers show an inline error and leave the prompt running; the timer keeps counting and the score is unchanged. Only accepted answers advance.
 - Results: score /700, share text with emoji ladder, breakdown, next-puzzle countdown.
 - Autocomplete suggests from global countries/cities, never only the valid set.
-- `localStorage` key `rankrillion:v3:<date>` stores per-prompt results and remaining timer. Reload resumes mid-prompt or jumps to reveal/results; an expired timer resolves as a timeout.
+- `localStorage` key `rankrillion:v4:<date>` stores per-prompt results and remaining timer. Reload resumes mid-prompt or jumps to reveal/results; an expired timer resolves as a timeout.
 - Archive lists past days up to today; replay uses the frozen day file and local saved state.
 - Sources page generated from the snapshot: every frame and metric with links, caveats and sensitive chips.
 - Mobile-first, keyboard accessible, reduced-motion supported, no external fonts or trackers.
@@ -188,6 +190,7 @@ Key decisions:
 - [x] Percentage-based tier cuts anchored to the 196-country ladder.
 - [x] 26 sensitive-topic metrics unlocked, marked, weighted, and quoted at 2–3 country prompts per day.
 - [x] Invalid answers blocked and retryable while the 25-second timer runs.
+- [x] City tables trimmed of administrative areas, townships and non-city entities; WHO PM2.5 resolved to 1,645 real cities from core city tables.
 - [x] Deterministic 30-day schedule with frozen files.
 - [x] Game UI: timer, blocking validation, tiers, ties, reveal, results, share, localStorage resume, archive, how to play, sources, about.
 - [x] Tests and browser smoke: scoring, percentage cutoffs, ties, aliases, data invariants, cooldowns, sensitivity quota, source metadata, static assets, deterministic build.
@@ -202,7 +205,7 @@ Key decisions:
 - `normalizeText` / alias matching: U.S.A., UK, Türkiye, Côte d’Ivoire, St. Louis, San Jose ambiguity.
 - Share text, scoring, date/timer helpers.
 - Data invariants across all 30 days: 7 prompts (4+3), no repeated frame/metric in a day, eligibility 5–1500, at least `min(5, N)` distinct values, top tie ≤3, exact rank/points/tier consistency, cooldowns, pair uniqueness, source links, sensitivity chips/flags, 2–3 sensitive country prompts per day and ≥60 sensitive prompts in the schedule, subregion frame usage.
-- Content invariants: 196 countries, 113 datasets with 26 sensitive flagged and matched to config, frames/regions/clubs well formed, alias keys clean, places registry, static pages reference real assets.
+- Content invariants: 196 countries, 113 datasets with 26 sensitive flagged and matched to config, cleaned city names (no admin regions/provinces/prefectures/districts/counties/townships; PM2.5 only real core cities; Kaliningrad/Augusta renames; Canton OH and Kuala Krai kept), frames/regions/clubs well formed, alias keys clean, places registry, static pages reference real assets.
 - `node tools/build-days.mjs --check` proves committed days match the deterministic build.
 - Browser smoke test (headless CDP): invalid answer blocked without score change while timer keeps running; then all 7 prompts playable; valid answer accepted after a blocked attempt; score, reload resume, archive, how-to-play, sources with 26 sensitive chips, day 2 blocking.
 
@@ -236,3 +239,4 @@ Key decisions:
 | 2026-12-23 | Tier cuts are percentage-based from the 196-country baseline: top 1.53% Deep Cut, 4.59% IshowSpeed, 9.69% Immigrant, 20.41% Tourist; minimum 5–1,500 eligible. |
 | 2026-12-23 | Invalid answers are blocked and retryable instead of scoring 0; the timer keeps running. `localStorage` key bumped to v3. |
 | 2026-12-23 | Sensitive topics unlocked: 26 sensitive metrics across country and city tables (crime, drugs, suicide, sexuality, religion, politics, history, mature data), marked with a Sensitive topic chip, weighted 4× and scheduled at 2–3 country prompts every day. Child-abuse and explicit-minor datasets remain excluded. |
+| 2026-12-23 | City cleanup: dropped administrative-area rows (regions, provinces, prefectures, districts, counties, townships, cantonments, arrondissements, municipalities, local government districts); renamed real cities with admin suffixes (Kaliningrad, Augusta); trimmed WHO PM2.5 from 4,620 rows to 1,645 real cities resolved onto the core city tables, keeping the highest annual mean on collisions. `localStorage` key bumped to v4. |

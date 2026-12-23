@@ -65,6 +65,57 @@ test("metric config and catalog agree, including the unlocked sensitive datasets
   }
 });
 
+test("city tables drop administrative areas and trim WHO PM2.5 to real cities", () => {
+  const catalog = readJson("content/catalog.json");
+  const ds = catalog.datasets;
+  const allCityRows = [];
+  for (const d of Object.values(ds)) if (d.domain === "city") for (const r of d.rows) allCityRows.push([d.id, r[0]]);
+  const admin = /\b(region|province|prefecture|district|county|governorate|emirate|oblast|okrug|autonomous|arrondissement|municipality|township|local government district|cantonment)\b/i;
+  const parenQualifier = /\([^)]*(?:province|prefecture|region|county|district|state)[^)]*\)/i;
+  for (const [id, name] of allCityRows) {
+    if (parenQualifier.test(name)) continue;
+    assert.equal(admin.test(name), false, `${id} still has an administrative-area name: ${name}`);
+  }
+  const names = id => new Set(ds[id].rows.map(r => r[0]));
+  assert.equal(names("city-traffic-congestion").has("Hsinchu County"), false);
+  assert.equal(names("city-metro-length").has("Saitama Prefecture"), false);
+  assert.equal(names("city-metro-length").has("Chiba Prefecture"), false);
+  assert.equal(names("city-annual-rainfall").has("Taoyuan County"), false);
+  assert.equal(names("us-city-life-expectancy").has("Canton Charter Township, MI"), false);
+  assert.equal(names("us-city-obesity").has("Canton Charter Township, MI"), false);
+  assert.equal(names("city-elevation").has("Paris 11e Arrondissement"), false);
+  assert.equal(names("city-elevation").has("Bandundu Province"), false);
+  assert.ok(names("city-metro-population").has("Kaliningrad"), "Kaliningrad should be renamed to the city");
+  assert.equal(names("city-metro-population").has("Kaliningrad, Kaliningrad Oblast"), false);
+  assert.ok(names("us-metro-median-home-price").has("Canton, OH"), "Canton, OH is a real city");
+  assert.ok(names("city-elevation").has("Kuala Krai"), "Kuala Krai is a real town");
+  assert.ok(names("us-metro-median-home-price").has("State College, PA"), "State College is a real city");
+
+  const pm = new Map(ds["city-pm25"].rows.map(r => [r[1] + "|" + r[0], r[3]]));
+  assert.equal(pm.has("SAU|Riyadh Region"), false);
+  assert.equal(pm.has("SAU|Riyadh Province"), false);
+  assert.equal(pm.has("TUR|Mamak"), false);
+  assert.equal(pm.has("GRC|Nea Lefki"), false);
+  assert.equal(pm.has("CHN|Xingtai County"), false);
+  assert.equal(pm.has("CHN|Xinfu District Xinzhou"), false);
+  for (const [iso, city] of [["IND", "Delhi"], ["CHN", "Beijing"], ["USA", "New York"], ["USA", "Los Angeles"], ["USA", "Chicago"], ["PAK", "Lahore"], ["KAZ", "Karaganda"]]) {
+    assert.ok(pm.has(iso + "|" + city), `PM2.5 should keep ${city}`);
+  }
+  // Every remaining PM2.5 city must resolve to a city in the core city tables.
+  const core = new Set();
+  const norm = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/\bst\.?(?=\s|$)/g, "saint").replace(/[^a-z0-9]+/g, " ").trim();
+  const base = s => String(s).replace(/,\s*(?:[A-Za-z]{2}|D\.?\s*C\.?)\s*$/i, "").trim();
+  for (const [id, d] of Object.entries(ds)) {
+    if (d.domain !== "city" || id === "city-pm25") continue;
+    for (const r of d.rows) core.add(r[1] + "|" + norm(base(r[0])));
+  }
+  for (const r of ds["city-pm25"].rows) {
+    assert.ok(core.has(r[1] + "|" + norm(base(r[0]))), `PM2.5 city not in core tables: ${r[0]} (${r[1]})`);
+  }
+  assert.ok(ds["city-pm25"].rows.length < 2000, "PM2.5 should be trimmed heavily");
+  assert.match(ds["city-pm25"].caveat, /Trimmed to entries that resolve to a real city/);
+});
+
 test("frames are well formed and uniquely identified", () => {
   const frames = readJson("content/frames.json");
   const clubs = readJson("content/clubs.json");

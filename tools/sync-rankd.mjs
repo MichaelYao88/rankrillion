@@ -6,6 +6,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readCsvObjects } from "./lib/csv.mjs";
+import { normalizeText, baseCityName } from "../src/game-core.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -84,9 +85,95 @@ function flagToIso3(flag) {
 }
 
 // ---------------------------------------------------------------------------
+// City-name cleaning: drop administrative areas, not city names.
+// "Riyadh Region", "Paris 11e Arrondissement", "Taoyuan County", "X Township"
+// and "Saitama Prefecture" are not cities. Parenthetical disambiguators like
+// "Taizhou(Jiangsu Province)" are part of a real city label and are kept.
+// A few admin-suffixed labels that are genuinely a city get renamed to the city.
+// ---------------------------------------------------------------------------
+const CITY_ADMIN_RE = /\b(region|province|prefecture|district|county|governorate|emirate|oblast|okrug|autonomous|arrondissement|municipality|township|local government district|cantonment)\b/i;
+const CITY_PAREN_QUALIFIER_RE = /\([^)]*(?:province|prefecture|region|county|district|state)[^)]*\)\s*$/i;
+const CITY_RENAMES = {
+  "city-metro-population": {
+    "Kaliningrad, Kaliningrad Oblast": "Kaliningrad",
+    "Augusta-Richmond County": "Augusta",
+  },
+};
+const US_STATE_SUFFIX_RE = /(?:\s+[A-Z]{2}){1,}\s*$/;
+
+function cleanCityName(datasetId, rawName) {
+  const raw = String(rawName || "").trim();
+  const rename = CITY_RENAMES[datasetId]?.[raw];
+  if (rename) return rename;
+  if (!CITY_PAREN_QUALIFIER_RE.test(raw) && CITY_ADMIN_RE.test(raw)) return null;
+  return raw;
+}
+
+// The city universe is built from the ordinary city tables. The WHO PM2.5
+// table is much noisier (monitoring districts, counties, regional averages and
+// US metro service-area names), so it gets resolved onto that universe below.
+const metricConfig = loadJson(path.join(root, "content", "metrics.json"));
+const coreCityMap = new Map(); // iso3|normalized base name -> display name
+const coreByCountry = new Map();
+for (const cfg of metricConfig.city || []) {
+  if (cfg.id === "city-pm25") continue;
+  const j = loadDataset(cfg.id);
+  for (const r of j.rows || []) {
+    if (!Array.isArray(r)) continue;
+    const raw = String(r[0] || "").trim();
+    const iso3 = flagToIso3(r[1]);
+    if (!raw || !iso3) continue;
+    const cleaned = cleanCityName(cfg.id, raw);
+    if (!cleaned) continue;
+    const display = baseCityName(cleaned).trim();
+    const norm = normalizeText(display);
+    if (!norm) continue;
+    const key = iso3 + "|" + norm;
+    const prev = coreCityMap.get(key);
+    if (!prev || display.length < prev.length || (display.length === prev.length && display.localeCompare(prev) < 0)) {
+      coreCityMap.set(key, display);
+      if (!coreByCountry.has(iso3)) coreByCountry.set(iso3, new Map());
+      coreByCountry.get(iso3).set(norm, display);
+    }
+  }
+}
+for (const [, entries] of coreByCountry) {
+  const sorted = [...entries.entries()].sort((a, b) => b[0].length - a[0].length);
+  entries.clear();
+  for (const [norm, display] of sorted) entries.set(norm, display);
+}
+
+function resolvePm25City(rawName, iso3) {
+  const cleaned = cleanCityName("city-pm25", rawName);
+  if (!cleaned) return null;
+  const noParen = cleaned.replace(/\([^)]*\)/g, " ").trim();
+  const normFull = normalizeText(baseCityName(cleaned));
+  const normNoParen = normalizeText(baseCityName(noParen));
+  const direct = coreCityMap.get(iso3 + "|" + normFull) || (normNoParen !== normFull ? coreCityMap.get(iso3 + "|" + normNoParen) : null);
+  if (direct) return direct;
+  // WHO sometimes writes a Chinese city as "Beijing Shi" or "Dujiangyan City".
+  const stripped = normFull.replace(/\s+(?:shi|city)$/, "");
+  const suffixHit = stripped !== normFull ? coreCityMap.get(iso3 + "|" + stripped) : null;
+  if (suffixHit) return suffixHit;
+  // WHO reports some US/Canadian metro service areas as "New York Newark
+  // Jersey City NY NJ PA" or "Los Angeles Long Beach Anaheim CA". Only do a
+  // prefix match when the label ends in uppercase state/province codes, so a
+  // distinct longer city name is not collapsed onto a shorter one.
+  if (US_STATE_SUFFIX_RE.test(cleaned)) {
+    const entries = coreByCountry.get(iso3);
+    if (entries) {
+      for (const [cityNorm, display] of entries) {
+        if (cityNorm.split(" ").length >= normFull.split(" ").length) continue;
+        if (normFull.startsWith(cityNorm + " ")) return display;
+      }
+    }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // Metrics catalog
 // ---------------------------------------------------------------------------
-const metricConfig = loadJson(path.join(root, "content", "metrics.json"));
 const catalog = {
   source: {
     repo: "MichaelYao88/rankd",
@@ -117,20 +204,34 @@ for (const domain of ["country", "city"]) {
       if (j.hi === "bottom") rows.sort((a, b) => a[1] - b[1]);
     } else {
       rows = [];
+      const pm25ByKey = new Map();
       for (const r of j.rows || []) {
         if (!Array.isArray(r)) continue;
-        const name = String(r[0] || "").trim();
+        const rawName = String(r[0] || "").trim();
         const flag = r[1];
         const value = Number(r[2]);
-        if (!name || !Number.isFinite(value)) continue;
+        if (!rawName || !Number.isFinite(value)) continue;
         const iso3 = flagToIso3(flag);
         if (!iso3) {
           const key = String(flag || "(none)");
-          if (!unmappedFlags.has(key)) unmappedFlags.set(key, { cp: [...key].map(c => c.codePointAt(0).toString(16)).join(" "), example: `${cfg.id}:${name}` });
+          if (!unmappedFlags.has(key)) unmappedFlags.set(key, { cp: [...key].map(c => c.codePointAt(0).toString(16)).join(" "), example: `${cfg.id}:${rawName}` });
           continue;
         }
+        if (cfg.id === "city-pm25") {
+          const city = resolvePm25City(rawName, iso3);
+          if (!city) continue;
+          const key = iso3 + "|" + normalizeText(city);
+          const prev = pm25ByKey.get(key);
+          // Multiple WHO service-area rows can collapse onto one city; keep the
+          // highest annual mean (the dirtiest reading).
+          if (!prev || value > prev[3]) pm25ByKey.set(key, [city, iso3, flag, value]);
+          continue;
+        }
+        const name = cleanCityName(cfg.id, rawName);
+        if (!name) continue;
         rows.push([name, iso3, flag, value]);
       }
+      if (cfg.id === "city-pm25") rows = [...pm25ByKey.values()];
     }
     const scope = domain === "city"
       ? [...new Set((j.rows || []).map(r => (Array.isArray(r) ? r[5] : "")).filter(Boolean))].join(" / ")
@@ -146,7 +247,7 @@ for (const domain of ["country", "city"]) {
       url: j.url || "",
       dec: Number.isInteger(j.dec) ? j.dec : 2,
       emoji: j.emoji || "",
-      caveat: j.caveat || "",
+      caveat: [j.caveat || "", cfg.extraCaveat || ""].filter(Boolean).join(" "),
       hi: j.hi || "top",
       scope: scope || "",
       sensitive: !!(j.sens || cfg.sensitive),
