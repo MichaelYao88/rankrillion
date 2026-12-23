@@ -456,6 +456,60 @@
       "contextOnly": false
     },
     {
+      "id": "outside-europe",
+      "domain": "country",
+      "label": "countries outside Europe",
+      "rule": "Countries not in Europe",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "outside-asia",
+      "domain": "country",
+      "label": "countries outside Asia",
+      "rule": "Countries not in Asia",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "outside-africa",
+      "domain": "country",
+      "label": "countries outside Africa",
+      "rule": "Countries not in Africa",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "outside-north-america",
+      "domain": "country",
+      "label": "countries outside North America",
+      "rule": "Countries not in North America",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "outside-south-america",
+      "domain": "country",
+      "label": "countries outside South America",
+      "rule": "Countries not in South America",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "outside-oceania",
+      "domain": "country",
+      "label": "countries outside Oceania",
+      "rule": "Countries not in Oceania",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
       "id": "cities",
       "domain": "city",
       "label": "cities worldwide",
@@ -885,6 +939,60 @@
       "rule": "UN M49 Caribbean",
       "source": "UN Statistics Division, M49 standard country or area codes",
       "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-outside-europe",
+      "domain": "city",
+      "label": "cities outside Europe",
+      "rule": "Countries not in Europe",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-outside-asia",
+      "domain": "city",
+      "label": "cities outside Asia",
+      "rule": "Countries not in Asia",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-outside-africa",
+      "domain": "city",
+      "label": "cities outside Africa",
+      "rule": "Countries not in Africa",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-outside-north-america",
+      "domain": "city",
+      "label": "cities outside North America",
+      "rule": "Countries not in North America",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-outside-south-america",
+      "domain": "city",
+      "label": "cities outside South America",
+      "rule": "Countries not in South America",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-outside-oceania",
+      "domain": "city",
+      "label": "cities outside Oceania",
+      "rule": "Countries not in Oceania",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     }
   ],

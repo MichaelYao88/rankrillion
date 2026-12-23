@@ -9,7 +9,8 @@
       "rule": "Any of the 196 countries in the rankd country table",
       "ruleShort": "all 196 countries",
       "source": "rankd country attributes table (196 countries), 2026",
-      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_sovereign_states"
+      "sourceUrl": "https://en.wikipedia.org/wiki/List_of_sovereign_states",
+      "frameless": true
     },
     {
       "id": "rich",
@@ -554,6 +555,78 @@
       "club": "caribbean",
       "label": "Caribbean countries",
       "articleNoun": "a Caribbean country"
+    },
+    {
+      "id": "outside-europe",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "europe",
+      "label": "countries outside Europe",
+      "articleNoun": "a country outside Europe",
+      "rule": "Countries not in Europe",
+      "ruleShort": "outside Europe",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+    },
+    {
+      "id": "outside-asia",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "asia",
+      "label": "countries outside Asia",
+      "articleNoun": "a country outside Asia",
+      "rule": "Countries not in Asia",
+      "ruleShort": "outside Asia",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+    },
+    {
+      "id": "outside-africa",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "africa",
+      "label": "countries outside Africa",
+      "articleNoun": "a country outside Africa",
+      "rule": "Countries not in Africa",
+      "ruleShort": "outside Africa",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+    },
+    {
+      "id": "outside-north-america",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "north-america",
+      "label": "countries outside North America",
+      "articleNoun": "a country outside North America",
+      "rule": "Countries not in North America",
+      "ruleShort": "outside North America",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+    },
+    {
+      "id": "outside-south-america",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "south-america",
+      "label": "countries outside South America",
+      "articleNoun": "a country outside South America",
+      "rule": "Countries not in South America",
+      "ruleShort": "outside South America",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+    },
+    {
+      "id": "outside-oceania",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "oceania",
+      "label": "countries outside Oceania",
+      "articleNoun": "a country outside Oceania",
+      "rule": "Countries not in Oceania",
+      "ruleShort": "outside Oceania",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
     }
   ],
   "city": [
@@ -566,7 +639,8 @@
       "rule": "Any city in the metric's table",
       "ruleShort": "all cities in the data",
       "source": "rankd city datasets, 2026",
-      "sourceUrl": "https://github.com/MichaelYao88/rankd"
+      "sourceUrl": "https://github.com/MichaelYao88/rankd",
+      "frameless": true
     },
     {
       "id": "capitals",
@@ -1007,6 +1081,54 @@
       "countryFrame": "caribbean",
       "label": "Caribbean cities",
       "articleNoun": "a Caribbean city"
+    },
+    {
+      "id": "in-outside-europe",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "outside-europe",
+      "label": "cities outside Europe",
+      "articleNoun": "a city outside Europe"
+    },
+    {
+      "id": "in-outside-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "outside-asia",
+      "label": "cities outside Asia",
+      "articleNoun": "a city outside Asia"
+    },
+    {
+      "id": "in-outside-africa",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "outside-africa",
+      "label": "cities outside Africa",
+      "articleNoun": "a city outside Africa"
+    },
+    {
+      "id": "in-outside-north-america",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "outside-north-america",
+      "label": "cities outside North America",
+      "articleNoun": "a city outside North America"
+    },
+    {
+      "id": "in-outside-south-america",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "outside-south-america",
+      "label": "cities outside South America",
+      "articleNoun": "a city outside South America"
+    },
+    {
+      "id": "in-outside-oceania",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "outside-oceania",
+      "label": "cities outside Oceania",
+      "articleNoun": "a city outside Oceania"
     }
   ]
 }

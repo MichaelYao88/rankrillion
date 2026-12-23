@@ -127,6 +127,15 @@ test("frames are well formed and uniquely identified", () => {
   const countryIds = new Set(frames.country.map(f => f.id));
   const cityIds = new Set(frames.city.map(f => f.id));
   const countryById = new Map(frames.country.map(f => [f.id, f]));
+  assert.equal(frames.country.find(f => f.id === "all-countries").frameless, true);
+  assert.equal(frames.city.find(f => f.id === "cities").frameless, true);
+  for (const base of ["europe", "asia", "africa", "north-america", "south-america", "oceania"]) {
+    const f = frames.country.find(x => x.id === "outside-" + base);
+    assert.ok(f, `missing outside frame ${base}`);
+    assert.equal(f.type, "countryNot");
+    assert.equal(f.notFrame, base);
+    assert.ok(frames.city.some(x => x.id === "in-outside-" + base && x.countryFrame === f.id), `missing city outside frame ${base}`);
+  }
   for (const [groupId, group] of Object.entries(groups)) {
     assert.ok(group.label && group.rule && group.source, groupId);
     assert.match(group.sourceUrl, /^https?:\/\//);

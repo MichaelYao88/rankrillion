@@ -474,7 +474,7 @@
       "title": "Highest point",
       "category": "Geography",
       "direction": "high",
-      "deep": "a higher highest point goes deeper"
+      "deep": "a higher peak goes deeper"
     },
     {
       "id": "autism",
@@ -809,7 +809,7 @@
       "title": "City homicide rate",
       "category": "Crime",
       "direction": "high",
-      "deep": "more homicides in a city go deeper",
+      "deep": "a higher homicide rate goes deeper",
       "sensitive": true
     },
     {
@@ -817,7 +817,7 @@
       "title": "City homicide rate (mixed sources)",
       "category": "Crime",
       "direction": "high",
-      "deep": "more homicides in a city go deeper",
+      "deep": "a higher homicide rate goes deeper",
       "sensitive": true
     }
   ]

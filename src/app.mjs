@@ -4,7 +4,7 @@ import {
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
 } from "./game-core.mjs";
 
-const LS_PREFIX = "rankrillion:v4:";
+const LS_PREFIX = "rankrillion:v5:";
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
 
@@ -102,14 +102,19 @@ function renderMasthead() {
   `;
 }
 
+function hasFrame(prompt) {
+  return !!(prompt && prompt.frame && !prompt.frameless && !prompt.frame.frameless);
+}
+
 function definitionHtml(prompt) {
   return `
-    <div class="definition-grid">
+    <div class="definition-grid${hasFrame(prompt) ? "" : " single"}">
+      ${hasFrame(prompt) ? `
       <div class="def">
         <span class="def-label">Frame</span>
         <strong>${esc(prompt.frame.label)}</strong>
         <span>${esc(prompt.frame.rule)}</span>
-      </div>
+      </div>` : ""}
       <div class="def">
         <span class="def-label">Metric</span>
         <strong>${esc(prompt.metric.title)}</strong>
@@ -124,7 +129,7 @@ function sourceHtml(prompt) {
   const f = prompt.frame;
   return `
     <div class="source-box">
-      <p><span class="source-tag">Frame</span> ${esc(f.rule)} — <a href="${esc(f.sourceUrl)}" target="_blank" rel="noopener">${esc(f.source)} ↗</a></p>
+      ${hasFrame(prompt) ? `<p><span class="source-tag">Frame</span> ${esc(f.rule)} — <a href="${esc(f.sourceUrl)}" target="_blank" rel="noopener">${esc(f.source)} ↗</a></p>` : ""}
       <p><span class="source-tag">Metric</span> ${esc(m.stat)} (${esc(String(m.year))}) — <a href="${esc(m.sourceUrl)}" target="_blank" rel="noopener">${esc(m.source)} ↗</a></p>
       ${m.caveat ? `<details class="caveat"><summary>Data note</summary><p>${esc(m.caveat)}</p></details>` : ""}
     </div>
@@ -141,6 +146,7 @@ function renderPrompt() {
         <span class="chip chip-domain">${domainIcon(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
         ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
+        ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
         <span class="prompt-count">Prompt ${state.current + 1} of 7</span>
       </div>
       <h1 id="promptTitle" class="prompt-title">${esc(prompt.title)}</h1>
@@ -359,6 +365,7 @@ function renderReveal() {
         <span class="chip chip-domain">${domainIcon(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
         ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
+        ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
         <span class="prompt-count">Prompt ${idx + 1} of 7</span>
       </div>
       <h1 class="prompt-title small">${esc(prompt.title)}</h1>
@@ -419,7 +426,7 @@ function renderResults() {
     return `<li class="result-row">
       <span class="result-no">${i + 1}</span>
       <span class="result-main">
-        <span class="result-title">${domainIcon(prompt.domain)} ${esc(prompt.title)}</span>
+        <span class="result-title">${domainIcon(prompt.domain)} ${esc(prompt.topic || prompt.title)}</span>
         <span class="result-user">${user || "—"}</span>
       </span>
       <span class="result-tier ${tier ? "tier-" + r.tierIdx : "missed"}">

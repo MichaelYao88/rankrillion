@@ -43,9 +43,14 @@ test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or m
     assert.equal(new Set(frames).size, 7, `${day.date} duplicate frame`);
     day.prompts.forEach((p, i) => {
       assert.equal(p.id, `${day.date}-${i + 1}`);
-      assert.ok(p.title.length > 3);
-      assert.ok(p.question.startsWith("Name "), p.question);
-      assert.ok(p.question.endsWith("."), p.question);
+      assert.match(p.title, /^Name (?:a|an) /, p.title);
+      assert.ok(p.title.endsWith("."), p.title);
+      assert.ok((p.question || "").endsWith("."), p.question);
+      assert.ok(p.topic && p.topic.length > 3);
+      assert.equal(typeof p.frameless, "boolean");
+      assert.ok([0, 3].includes(p.excludedTop), `unexpected excludedTop ${p.excludedTop}`);
+      assert.equal(p.excludedTop === 3, p.title.includes("(top 3 excluded)."), p.title);
+      assert.equal(p.frameless, !!p.frame.frameless);
       assert.ok(p.frame.rule.length > 3);
       assert.match(p.frame.sourceUrl, /^https?:\/\//);
       assert.match(p.metric.sourceUrl, /^https?:\/\//);
@@ -130,6 +135,31 @@ test("schedule respects pair, metric, and frame cooldowns", () => {
       metricDays.set(mk, day.day);
       frameDays.set(fk, day.day);
     }
+  }
+});
+
+test("prompts use Name-a wording, can be frameless, and include broad outside frames and top-3-excluded variants", () => {
+  const all = days.flatMap(day => day.prompts);
+  const frameless = all.filter(p => p.frameless);
+  const excluded = all.filter(p => p.excludedTop === 3);
+  const outside = all.filter(p => /^(?:in-)?outside-/.test(p.frame.id));
+  assert.ok(frameless.length >= 8, `expected recurring frameless prompts, got ${frameless.length}`);
+  assert.ok(excluded.length >= 8, `expected recurring top-3-excluded prompts, got ${excluded.length}`);
+  assert.ok(outside.length >= 10, `expected broad outside frame prompts, got ${outside.length}`);
+  assert.ok(outside.some(p => p.frame.id === "outside-europe" || p.frame.id === "in-outside-europe"));
+  assert.ok(outside.some(p => p.frame.id === "outside-asia" || p.frame.id === "in-outside-asia"));
+  assert.ok(frameless.some(p => p.domain === "country" && p.title.startsWith("Name a country with ")));
+  assert.ok(frameless.some(p => p.domain === "city" && p.title.startsWith("Name a city with ")));
+  for (const p of frameless) {
+    assert.equal(p.frame.frameless, true);
+    assert.equal(/^Name (?:a|an) (country|city) (?:with|that has|and has)/.test(p.title), true, p.title);
+  }
+  for (const p of excluded) {
+    assert.match(p.title, /\(top 3 excluded\)\.$/, p.title);
+  }
+  for (const p of all) {
+    assert.doesNotMatch(p.title, /\bwithout\b.*\bwith\b/, `awkward title: ${p.title}`);
+    assert.doesNotMatch(p.title, /\bthat (?:has|drives|have)\b.*\bwith\b/, `awkward title: ${p.title}`);
   }
 });
 

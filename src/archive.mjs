@@ -1,6 +1,6 @@
 import { scoreResults, utcDateString } from "./game-core.mjs";
 
-const LS_PREFIX = "rankrillion:v4:";
+const LS_PREFIX = "rankrillion:v5:";
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[ch]));
