@@ -73,22 +73,110 @@ function keysForAnswer(name, aliases) {
   return keys;
 }
 
+// Normalized Levenshtein distance between two normalized strings.
+export function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  let prev = new Array(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    const cur = new Array(n + 1);
+    cur[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+
+// Normalized similarity in [0,1]: 1 - levenshtein / max length.
+export function similarity(a, b) {
+  const x = normalizeText(a);
+  const y = normalizeText(b);
+  if (!x.length || !y.length) return 0;
+  return 1 - levenshtein(x, y) / Math.max(x.length, y.length);
+}
+
+function knownPlaceKeys(places, domain) {
+  if (!places) return null;
+  const list = domain === "city" ? (places.cities || []) : (places.countries || []);
+  const keys = new Set();
+  for (const entry of list) {
+    if (!Array.isArray(entry) || !entry[0]) continue;
+    const add = value => {
+      const k = normalizeText(value);
+      if (k) keys.add(k);
+      const b = normalizeText(baseCityName(value));
+      if (b) keys.add(b);
+    };
+    add(entry[0]);
+    for (const a of (entry[3] || [])) add(a);
+  }
+  return keys;
+}
+
+const FUZZY_MIN_LEN = 4;
+const FUZZY_THRESHOLD = 0.8;
+const FUZZY_EPSILON = 1e-6;
+
 // Match a typed country/city against the prompt's eligible answers.
-// Returns { status: "ok", answerIndex, answer } | { status: "ambiguous", matches } | { status: "none" } | { status: "empty" }.
-export function matchAnswer(prompt, rawInput) {
-  const q = normalizeText(rawInput).replace(/^the\s+/, "");
+// Order: exact canonical name, exact alias, then (only when neither hits) a
+// normalized-similarity fuzzy correction at >= 0.80. `places` is the optional
+// autocomplete registry ({ countries, cities } with alias arrays) used so that
+// a known-but-ineligible place is rejected rather than fuzzy-corrected.
+// Returns { status: "ok", answerIndex, answer, corrected?, input? }
+//       | { status: "ambiguous", matches } | { status: "none" } | { status: "empty" }.
+export function matchAnswer(prompt, rawInput, places) {
+  const raw = String(rawInput ?? "");
+  const q = normalizeText(raw).replace(/^the\s+/, "");
   if (!q || !prompt || !Array.isArray(prompt.answers)) return { status: "empty" };
+
   const hits = [];
   for (let idx = 0; idx < prompt.answers.length; idx++) {
     const [name, iso3, , , , , , aliases] = prompt.answers[idx];
     if (keysForAnswer(name, aliases).has(q)) hits.push({ answerIndex: idx, iso3, name });
   }
-  if (!hits.length) return { status: "none" };
-  if (hits.length === 1) return { status: "ok", answerIndex: hits[0].answerIndex, answer: prompt.answers[hits[0].answerIndex] };
-  // If every hit is the same display name, treat it as one match (some datasets repeat a row).
-  const names = new Set(hits.map(h => normalizeText(h.name) + "|" + h.iso3));
-  if (names.size === 1) return { status: "ok", answerIndex: hits[0].answerIndex, answer: prompt.answers[hits[0].answerIndex] };
-  return { status: "ambiguous", matches: hits };
+  if (hits.length) {
+    if (hits.length === 1) return { status: "ok", answerIndex: hits[0].answerIndex, answer: prompt.answers[hits[0].answerIndex], corrected: false, input: raw };
+    // If every hit is the same display name, treat it as one match (some datasets repeat a row).
+    const names = new Set(hits.map(h => normalizeText(h.name) + "|" + h.iso3));
+    if (names.size === 1) return { status: "ok", answerIndex: hits[0].answerIndex, answer: prompt.answers[hits[0].answerIndex], corrected: false, input: raw };
+    return { status: "ambiguous", matches: hits };
+  }
+
+  // Fuzzy stage: only for longer inputs.
+  if (q.length < FUZZY_MIN_LEN) return { status: "none" };
+
+  // If the typed text is exactly a known place in this domain (canonical name or
+  // alias) it is NOT a typo of another eligible answer: reject, don't correct.
+  const known = knownPlaceKeys(places, prompt.domain);
+  if (known && known.has(q)) return { status: "none" };
+
+  let best = [];
+  let bestSim = -Infinity;
+  for (let idx = 0; idx < prompt.answers.length; idx++) {
+    const [name, iso3, , , , , , aliases] = prompt.answers[idx];
+    const targets = [name, baseCityName(name)];
+    for (const a of aliases || []) targets.push(a, baseCityName(a));
+    let sim = 0;
+    for (const t of targets) {
+      const n = normalizeText(t);
+      if (!n) continue;
+      const s = 1 - levenshtein(n, q) / Math.max(n.length, q.length);
+      if (s > sim) sim = s;
+    }
+    if (sim > bestSim + FUZZY_EPSILON) { bestSim = sim; best = [{ answerIndex: idx, iso3, name }]; }
+    else if (sim >= bestSim - FUZZY_EPSILON) best.push({ answerIndex: idx, iso3, name });
+  }
+  if (bestSim < FUZZY_THRESHOLD) return { status: "none" };
+  const uniq = [...new Map(best.map(h => [normalizeText(h.name) + "|" + h.iso3, h])).values()];
+  if (uniq.length === 1) {
+    return { status: "ok", answerIndex: uniq[0].answerIndex, answer: prompt.answers[uniq[0].answerIndex], corrected: true, input: raw, similarity: bestSim };
+  }
+  return { status: "ambiguous", matches: uniq };
 }
 
 export function scoreResults(results) {

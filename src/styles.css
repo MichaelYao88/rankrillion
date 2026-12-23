@@ -426,6 +426,7 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
 .verdict-title { display: block; font-size: 0.9rem; }
 .verdict-text p { margin: 3px 0 0; color: var(--muted); font-size: 0.9rem; }
 .verdict-text p strong { color: var(--text); }
+.matched-note { color: var(--muted); font-style: italic; font-size: 0.82em; opacity: 0.85; }
 
 @keyframes pixelPop {
   0% { transform: scale(0.4); opacity: 0; }

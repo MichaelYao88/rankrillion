@@ -7,6 +7,7 @@
 //   node tools/build-days.mjs                   # dry run, print summary
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { TIERS as TIER_DEFS, tierForRank } from "../src/game-core.mjs";
 const TIERS = TIER_DEFS.map(t => t.id);
@@ -25,6 +26,7 @@ const metricsCfg = readJson("content/metrics.json");
 const framesCfg = readJson("content/frames.json");
 const countryAliases = readJson("content/country-aliases.json");
 const cityAliases = readJson("content/city-aliases.json");
+const cityDupCfg = readJson("content/city-duplicates.json");
 const clubs = readJson("content/clubs.json");
 const regions = readJson("content/regions.json");
 const groups = { ...clubs, ...regions };
@@ -75,8 +77,284 @@ export function baseCityName(name) {
   return String(name || "").replace(/,\s*(?:[A-Za-z]{2}|D\.?\s*C\.?)\s*$/i, "").trim();
 }
 
+// ---------------------------------------------------------------------------
+// Canonical city identity (FIX 1: deduplicate cities)
+// ---------------------------------------------------------------------------
+// Each city resolves to ONE canonical key ("ISO3|<normalized identity>") and ONE
+// display name. Variant spellings (different datasets, trailing country suffixes,
+// "<X>" vs "<X> City") fold onto the canonical entry and become aliases so a
+// prompt in any spelling accepts every other spelling of the same real city.
+const cityMerge = (cityDupCfg.merge || {});
+const cityCanonicalName = (cityDupCfg.names || {});
+
+const US_STATES = {
+  alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA",
+  colorado: "CO", connecticut: "CT", delaware: "DE", florida: "FL", georgia: "GA",
+  hawaii: "HI", idaho: "ID", illinois: "IL", indiana: "IN", iowa: "IA",
+  kansas: "KS", kentucky: "KY", louisiana: "LA", maine: "ME", maryland: "MD",
+  massachusetts: "MA", michigan: "MI", minnesota: "MN", mississippi: "MS",
+  missouri: "MO", montana: "MT", nebraska: "NE", nevada: "NV",
+  "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY",
+  "north carolina": "NC", "north dakota": "ND", ohio: "OH", oklahoma: "OK",
+  oregon: "OR", pennsylvania: "PA", "rhode island": "RI", "south carolina": "SC",
+  "south dakota": "SD", tennessee: "TN", texas: "TX", utah: "UT", vermont: "VT",
+  virginia: "VA", washington: "WA", "west virginia": "WV", wisconsin: "WI",
+  wyoming: "WY", "district of columbia": "DC",
+};
+
+// Territories appear in city tables but not the 196-country table.
+const territoryNames = {
+  TWN: "Taiwan", HKG: "Hong Kong", MAC: "Macau", PRI: "Puerto Rico",
+  CUW: "Curaçao", ESH: "Western Sahara", NCL: "New Caledonia", REU: "Réunion",
+};
+
+// trailing ", <country>" suffixes to strip, per ISO3, built from the country's
+// own name, aliases and ISO3 code (a redundant self-reference). Blocks a couple
+// of over-broad alias tokens ("America").
+const selfCountryTokens = new Map();
+function addSelfTokens(iso3, name) {
+  const tokens = selfCountryTokens.get(iso3) || new Set();
+  for (const t of [name, iso3, ...(countryAliases[iso3] || [])]) {
+    const n = normalizeText(t);
+    if (n && !["america"].includes(n)) tokens.add(n);
+  }
+  selfCountryTokens.set(iso3, tokens);
+}
+for (const c of countries) addSelfTokens(c.iso3, c.name);
+for (const [iso3, name] of Object.entries(territoryNames)) addSelfTokens(iso3, name);
+
+function stripSelfCountrySuffix(iso3, name) {
+  const tokens = selfCountryTokens.get(iso3);
+  if (!tokens) return String(name || "").trim();
+  const s = String(name || "").trim();
+  const m = s.match(/^(.*),\s*([^,]+)$/);
+  if (m) {
+    const suffix = m[2];
+    if (tokens.has(normalizeText(suffix))) return m[1].trim();
+    // "Venezuela (Bolivarian Republic of)" -> "Venezuela" (country + parenthetical).
+    const noParen = suffix.replace(/\([^)]*\)/g, " ").trim();
+    if (noParen !== suffix && tokens.has(normalizeText(noParen))) return m[1].trim();
+  }
+  return s;
+}
+
+// Split a US row into { base, state } where state is a 2-letter code (or null).
+// Metro-area labels ("Chicago, IL-IN-WI") and unqualified names keep no state.
+function splitUsName(name) {
+  const s = String(name || "").trim();
+  let m = s.match(/^(.*),\s*([A-Za-z]{2})\s*$/);
+  if (m && /^[a-z]{2}$/i.test(m[2])) return { base: m[1].trim(), state: m[2].toUpperCase() };
+  m = s.match(/^(.*),\s*(D\.?\s*C\.?)\s*$/i);
+  if (m) return { base: m[1].trim(), state: "DC" };
+  m = s.match(/^(.*),\s*([A-Za-z][A-Za-z\s]+)\s*$/);
+  if (m) {
+    const code = US_STATES[m[2].trim().toLowerCase()];
+    if (code) return { base: m[1].trim(), state: code };
+  }
+  return { base: s, state: null };
+}
+
+// US base names that occur in more than one state must keep their state suffix,
+// so "Portland, OR" and "Portland, ME" stay distinct (but "Boise, ID" → "Boise").
+const usAmbiguousBases = new Set();
+// dataset counts per state per base, for the principal-state heuristic.
+const usStateDatasetCounts = new Map();
+(function buildUsAmbiguity() {
+  const byState = new Map();
+  for (const ds of Object.values(datasets)) {
+    if (ds.domain !== "city") continue;
+    for (const [name, iso3] of ds.rows) {
+      if (iso3 !== "USA") continue;
+      const { base, state } = splitUsName(stripSelfCountrySuffix("USA", name));
+      const normBase = normalizeText(base);
+      if (!normBase) continue;
+      if (!byState.has(normBase)) byState.set(normBase, new Set());
+      byState.get(normBase).add(state || "(none)");
+      if (state) {
+        if (!usStateDatasetCounts.has(normBase)) usStateDatasetCounts.set(normBase, new Map());
+        const counts = usStateDatasetCounts.get(normBase);
+        if (!counts.has(state)) counts.set(state, new Set());
+        counts.get(state).add(ds.id);
+      }
+    }
+  }
+  for (const [base, states] of byState) {
+    const real = new Set([...states].filter(s => s !== "(none)"));
+    if (real.size > 1) usAmbiguousBases.add(base);
+  }
+})();
+
+// Principal state for an ambiguous US base name: explicit curated map first,
+// then a dataset-count strict majority, else null (leave the bare name as-is).
+const usPrincipalStates = cityDupCfg.usPrincipalStates || {};
+function principalStateOf(base) {
+  if (usPrincipalStates[base]) return usPrincipalStates[base];
+  const counts = usStateDatasetCounts.get(base);
+  if (!counts) return null;
+  let best = null;
+  let bestCount = 0;
+  let tied = false;
+  for (const [state, set] of counts) {
+    const n = set.size;
+    if (n > bestCount) { best = state; bestCount = n; tied = false; }
+    else if (n === bestCount) { tied = true; }
+  }
+  return !tied && best ? best : null;
+}
+
+// ---------------------------------------------------------------------------
+// Non-US province/region/state qualifiers (FIX B): a trailing ", <province>"
+// folds into the bare name of the same country when the bare name maps to
+// exactly one distinct qualifier (mirrors the US principal logic). Ambiguous
+// bases with two or more qualifiers stay split.
+// ---------------------------------------------------------------------------
+function splitNonUsQualifier(name) {
+  const m = String(name || "").match(/^(.*),\s*([^,]+)\s*$/);
+  if (m) return { base: m[1].trim(), qualifier: m[2].trim() };
+  return { base: String(name || "").trim(), qualifier: null };
+}
+
+const nonUsFoldBases = new Set(); // "${iso3}|${normBase}" -> fold qualified spelling into bare
+(function buildNonUsQualifiers() {
+  const info = new Map();
+  for (const ds of Object.values(datasets)) {
+    if (ds.domain !== "city") continue;
+    for (const [name, iso3] of ds.rows) {
+      if (iso3 === "USA") continue;
+      let stripped = stripSelfCountrySuffix(iso3, name);
+      stripped = stripped.replace(/,\s*[A-Za-z]{2,3}\s*$/i, "").replace(/,\s*Stadt\s*$/i, "").trim();
+      if (iso3 === "KOR" || iso3 === "PRK" || iso3 === "JPN") {
+        stripped = stripped.replace(/[\s-]+(?:si|shi)$/i, "").trim();
+      }
+      const { base, qualifier } = splitNonUsQualifier(stripped);
+      const normBase = normalizeText(base);
+      if (!normBase) continue;
+      const key = iso3 + "|" + normBase;
+      if (!info.has(key)) info.set(key, { qualifiers: new Set(), bare: false });
+      const e = info.get(key);
+      if (qualifier) e.qualifiers.add(normalizeText(qualifier));
+      else e.bare = true;
+    }
+  }
+  // Never fold a qualified spelling that appears in the SAME dataset as the bare
+  // name or as another spelling of that base: those are separate rows for
+  // different cities (e.g. "Suzhou" (Jiangsu, 6.3M) vs "Suzhou, Anhui" (1.1M),
+  // "Fuzhou" (Fujian) vs "Fuzhou, Jiangxi").
+  const coOccur = new Set();
+  for (const ds of Object.values(datasets)) {
+    if (ds.domain !== "city") continue;
+    const seen = new Map();
+    for (const [name, iso3] of ds.rows) {
+      if (iso3 === "USA") continue;
+      let stripped = stripSelfCountrySuffix(iso3, name).trim();
+      const { base } = splitNonUsQualifier(stripped);
+      const key = iso3 + "|" + normalizeText(base);
+      if (!seen.has(key)) seen.set(key, new Set());
+      seen.get(key).add(stripped.includes(",") ? "Q:" + normalizeText(stripped) : "B:" + normalizeText(stripped));
+    }
+    for (const [key, spellings] of seen) if (spellings.size > 1 && [...spellings].some(s => s.startsWith("Q:")) && [...spellings].some(s => s.startsWith("B:"))) coOccur.add(key);
+  }
+  for (const [key, e] of info) {
+    if (e.bare && e.qualifiers.size === 1 && !coOccur.has(key)) nonUsFoldBases.add(key);
+  }
+})();
+
+function cityIdentityKey(iso3, rawName) {
+  const name = String(rawName || "").trim();
+  const stripped = stripSelfCountrySuffix(iso3, name);
+  if (iso3 === "USA") {
+    const { base, state } = splitUsName(stripped);
+    const normBase = normalizeText(base);
+    if (state && usAmbiguousBases.has(normBase)) return base + ", " + state;
+    if (!state && usAmbiguousBases.has(normBase)) {
+      const principal = principalStateOf(normBase);
+      if (principal) return base + ", " + principal;
+    }
+    return base;
+  }
+  let ident = stripped.replace(/,\s*[A-Za-z]{2,3}\s*$/i, "").replace(/,\s*Stadt\s*$/i, "").trim();
+  // Korean "-si" and Japanese "-shi" are the "city" suffix (Ansan-si → Ansan,
+  // Nara-shi → Nara); strip them so both spellings fold to one city.
+  if (ident && (iso3 === "KOR" || iso3 === "PRK" || iso3 === "JPN")) {
+    ident = ident.replace(/[\s-]+(?:si|shi)$/i, "").trim();
+  }
+  // Fold a trailing ", <province/region>" into the bare name when it is the only
+  // such qualifier for this base in this country (e.g. "Suzhou, Anhui" → "Suzhou").
+  const q = ident.match(/^(.*),\s*([^,]+)\s*$/);
+  if (q && nonUsFoldBases.has(iso3 + "|" + normalizeText(q[1]))) {
+    ident = q[1].trim();
+  }
+  return ident;
+}
+
 export function cityKey(iso3, name) {
-  return iso3 + "|" + normalizeText(baseCityName(name));
+  return iso3 + "|" + normalizeText(cityIdentityKey(iso3, name));
+}
+
+// Canonical key + identity for a city row. `direct` is true when the row's own
+// identity is already the canonical key (no merge), so its spelling is a clean
+// candidate for the canonical display name.
+function cityIdentity(iso3, name) {
+  const ident = cityIdentityKey(iso3, name);
+  const key = iso3 + "|" + normalizeText(ident);
+  const canonicalKey = cityMerge[key] || key;
+  return { key: canonicalKey, ident, direct: key === canonicalKey };
+}
+
+function pickDisplayName(entry) {
+  if (entry.directIdents.size) {
+    return [...entry.directIdents].sort((a, b) => {
+      const aq = /,\s*[A-Za-z .'()-]+$/.test(a) ? 0 : 1; // prefer a state/full spelling
+      const bq = /,\s*[A-Za-z .'()-]+$/.test(b) ? 0 : 1;
+      return aq - bq || b.length - a.length || a.localeCompare(b);
+    })[0];
+  }
+  const merged = [...entry.mergedIdents];
+  if (merged.length) return merged.sort((a, b) => b.length - a.length || a.localeCompare(b))[0];
+  return entry.name;
+}
+
+// Build the canonical city registry once: canonicalKey -> { iso3, key, name, emoji, raws }.
+const cityRegistry = new Map();
+const cityCollisions = [];
+const collisionSeen = new Set();
+for (const ds of Object.values(datasets)) {
+  if (ds.domain !== "city") continue;
+  for (const [name, iso3, emoji, value] of ds.rows) {
+    const { key, ident, direct } = cityIdentity(iso3, name);
+    let entry = cityRegistry.get(key);
+    if (!entry) {
+      entry = {
+        iso3, key, name: ident,
+        emoji: emoji || countryByIso.get(iso3)?.emoji || "",
+        raws: new Set(), values: new Set(),
+        directIdents: new Set(), mergedIdents: new Set(),
+      };
+      cityRegistry.set(key, entry);
+    }
+    entry.raws.add(name);
+    entry.values.add(value);
+    (direct ? entry.directIdents : entry.mergedIdents).add(ident);
+  }
+}
+for (const entry of cityRegistry.values()) {
+  entry.name = cityCanonicalName[entry.key] || pickDisplayName(entry);
+}
+
+function cityAliasesFor(entry) {
+  const out = new Set();
+  for (const r of entry.raws) if (r !== entry.name) out.add(r);
+  const keyLookups = new Set([entry.key]);
+  for (const r of entry.raws) {
+    keyLookups.add(entry.iso3 + "|" + normalizeText(baseCityName(r)));
+    keyLookups.add(entry.iso3 + "|" + normalizeText(r));
+  }
+  for (const k of keyLookups) {
+    for (const a of cityAliases[k] || []) {
+      if (typeof a === "string" && a && a !== entry.name) out.add(a);
+    }
+  }
+  return [...out];
 }
 
 function addDays(isoDate, offset) {
@@ -280,20 +558,6 @@ function countryAnswerAliases(iso3) {
   return (countryAliases[iso3] || []).filter(a => normalizeText(a) !== "" && normalizeText(a) !== normalizeText(countryByIso.get(iso3)?.name || ""));
 }
 
-function cityAnswerAliases(iso3, name) {
-  const base = normalizeText(baseCityName(name));
-  const full = normalizeText(name);
-  const keys = new Set([`${iso3}|${base}`, `${iso3}|${full}`]);
-  const out = [];
-  for (const k of keys) {
-    for (const a of cityAliases[k] || []) {
-      const na = normalizeText(a);
-      if (na && na !== base && na !== full) out.push(a);
-    }
-  }
-  return [...new Set(out)];
-}
-
 function rankEntries(entries, direction) {
   const dir = direction === "low" ? 1 : -1;
   const sorted = entries.slice().sort((a, b) => {
@@ -365,11 +629,90 @@ function candidateEligible(domain, metric, frame, rawEntries, excludeTop) {
 
 const BROAD_FRAME_RE = /^(?:all-countries|cities|outside-|in-outside-)/;
 
+// ---------------------------------------------------------------------------
+// FIX 2: scope detection for partial-coverage metrics
+// ---------------------------------------------------------------------------
+// A metric whose rows cover only a geographic subset (a single country for city
+// metrics, a single continent for country metrics) gets a mandatory scope frame.
+// Detected from the actual rows, not the "scope" string (which lies for
+// city-population-density / city-days-above-35). An explicit mcfg.scopeFrame
+// can override.
+function metricScopeFrame(domain, ds, mcfg) {
+  if (mcfg.scopeFrame) return mcfg.scopeFrame;
+  const isos = new Set();
+  for (const r of ds.rows) {
+    const iso3 = domain === "country" ? r[0] : r[1];
+    if (countryByIso.has(iso3)) isos.add(iso3);
+  }
+  if (isos.size < 1) return null;
+
+  // Single-country scope.
+  if (isos.size === 1) {
+    const iso3 = [...isos][0];
+    if (domain === "city") {
+      const frameId = "in-" + iso3.toLowerCase();
+      const f = cityFrameDefs.get(frameId);
+      if (f && f.type === "cityCountry" && (f.countryFrame || "").toLowerCase() === iso3.toLowerCase()) return frameId;
+    }
+    return null; // no usable single-country frame for country metrics (usa is context-only)
+  }
+
+  // Single-continent scope.
+  const continents = new Set();
+  for (const iso3 of isos) {
+    const cont = countryByIso.get(iso3)?.continent;
+    if (!cont) return null;
+    continents.add(cont);
+  }
+  if (continents.size === 1) {
+    const cont = [...continents][0].toLowerCase();
+    const id = domain === "country" ? cont : "in-" + cont;
+    const f = (domain === "country" ? countryFrameDefs : cityFrameDefs).get(id);
+    if (f && f.type === (domain === "country" ? "countryAttr" : "cityCountry")) return id;
+  }
+  return null;
+}
+
+function answerIdentity(a) {
+  // [name, iso3, ...] — a stable identity for "same answer" comparison across frames.
+  return a[1] + "|" + normalizeText(a[0]);
+}
+
+// FIX C: the base universe's #1 answer(s), computed directly from the metric's
+// rows (the mandatory scope set for scoped metrics, otherwise all rows),
+// canonicalized the same way as answers. This is independent of whether a
+// frameless/base candidate is schedulable (e.g. worldwide sets over MAX_ELIGIBLE,
+// or frameless rejected for >3 tied #1s).
+function metricBaseTop(domain, metric, ds, scopeFrameId) {
+  const rawEntries = [];
+  if (domain === "country") {
+    const members = scopeFrameId ? countryFrameMembers(scopeFrameId) : null;
+    for (const [iso3, value] of ds.rows) {
+      if (members && !members.has(iso3)) continue;
+      const c = countryByIso.get(iso3);
+      if (!c) continue;
+      rawEntries.push({ iso3, name: c.name, value });
+    }
+  } else {
+    const test = scopeFrameId ? cityFrameTest(scopeFrameId) : () => true;
+    const groups = new Map();
+    for (const [name, iso3, , value] of ds.rows) {
+      const idn = cityIdentity(iso3, name);
+      if (!test(iso3, idn.key)) continue;
+      if (!groups.has(idn.key)) groups.set(idn.key, { iso3, name: cityRegistry.get(idn.key)?.name || idn.ident, value });
+    }
+    for (const e of groups.values()) rawEntries.push(e);
+  }
+  const ranked = rankEntries(rawEntries, metric.direction);
+  return new Set(ranked.filter(e => e.rank === 1).map(e => e.iso3 + "|" + normalizeText(e.name)));
+}
+
 function buildCandidatesForDomain(domain) {
   const metricList = metricsCfg[domain] || [];
   const frameList = framesCfg[domain] || [];
   const out = [];
   const diagnostics = [];
+  const baseTopByMetric = new Map();
   for (const mcfg of metricList) {
     const ds = datasets[mcfg.id];
     if (!ds) throw new Error(`missing dataset ${mcfg.id}`);
@@ -394,10 +737,12 @@ function buildCandidatesForDomain(domain) {
       sensitive: !!mcfg.sensitive,
       weight: Number(mcfg.weight) || 1,
     };
+    const scopeFrameId = metricScopeFrame(domain, ds, mcfg);
     const perSignature = new Map();
     for (const frame of frameList) {
       if (frame.contextOnly) continue;
       if (frameAvoidMetrics(frame.id, domain).has(metric.id)) continue;
+      if (scopeFrameId && frame.id !== scopeFrameId) continue;
       let rawEntries = [];
       if (domain === "country") {
         const members = countryFrameMembers(frame.id);
@@ -415,19 +760,29 @@ function buildCandidatesForDomain(domain) {
         }
       } else {
         const test = cityFrameTest(frame.id);
-        const seen = new Set();
+        const groups = new Map();
         for (const [name, iso3, emoji, value] of ds.rows) {
-          const key = cityKey(iso3, name);
-          if (!test(iso3, key)) continue;
-          const exact = `${iso3}:${normalizeText(name)}`;
-          if (seen.has(exact)) continue;
-          seen.add(exact);
+          const idn = cityIdentity(iso3, name);
+          if (!test(iso3, idn.key)) continue;
+          if (!groups.has(idn.key)) groups.set(idn.key, []);
+          groups.get(idn.key).push({ name: cityRegistry.get(idn.key)?.name || idn.ident, iso3, emoji: emoji || countryByIso.get(iso3)?.emoji || "", value, raw: name });
+        }
+        for (const [key, rows] of groups) {
+          if (rows.length > 1) {
+            const vals = new Set(rows.map(r => r.value));
+            if (vals.size > 1 && !collisionSeen.has(metric.id + "|" + key)) {
+              collisionSeen.add(metric.id + "|" + key);
+              cityCollisions.push({ metric: metric.id, key, spellings: [...new Set(rows.map(r => r.raw))], values: [...vals], kept: rows[0].raw });
+            }
+          }
+          const canonicalSpelling = rows.find(r => r.raw === rows[0].name);
+          const winner = canonicalSpelling || rows.reduce((best, r) => (r.raw.length > best.raw.length ? r : best), rows[0]);
           rawEntries.push({
-            iso3,
-            name,
-            emoji: emoji || countryByIso.get(iso3)?.emoji || "",
-            value,
-            aliases: cityAnswerAliases(iso3, name),
+            iso3: winner.iso3,
+            name: winner.name,
+            emoji: winner.emoji,
+            value: winner.value,
+            aliases: (cityRegistry.get(key) ? cityAliasesFor(cityRegistry.get(key)) : []),
           });
         }
       }
@@ -444,11 +799,29 @@ function buildCandidatesForDomain(domain) {
         if (!existing || prefer(cand) < prefer(existing)) perSignature.set(cand.signature, cand);
       }
     }
-    const metricCands = [...perSignature.values()];
+    let metricCands = [...perSignature.values()];
+    // FIX 3: prefer framed candidates whose #1 differs from the base universe's #1.
+    // Base universe = the mandatory scope candidate (FIX 2) or the frameless
+    // worldwide candidate. Among the framed candidates, if any have a #1 answer
+    // other than the base #1, drop the framed candidates that keep the base #1.
+    // Frameless candidates (worldwide prompts) always stay; featured pairs are
+    // never dropped by this rule.
+    const baseFrameId = scopeFrameId || (domain === "country" ? "all-countries" : "cities");
+    const baseTop = metricBaseTop(domain, metric, ds, scopeFrameId);
+    baseTopByMetric.set(domain + "|" + metric.id, [...baseTop]);
+    if (baseTop.size) {
+      const framed = metricCands.filter(c => c.frameId !== baseFrameId);
+      const excludes = framed.filter(c => !c.answers.some(a => a[4] === 1 && baseTop.has(answerIdentity(a))));
+      const keeps = framed.filter(c => !excludes.includes(c));
+      const featuredKeeps = keeps.filter(c => c.featured);
+      if (excludes.length) {
+        metricCands = metricCands.filter(c => c.frameId === baseFrameId || excludes.includes(c) || featuredKeeps.includes(c));
+      }
+    }
     out.push(...metricCands);
-    diagnostics.push({ metricId: metric.id, count: metricCands.length, frames: metricCands.map(c => c.frameId + ":" + c.eligible) });
+    diagnostics.push({ metricId: metric.id, scopeFrameId: scopeFrameId || "", count: metricCands.length, frames: metricCands.map(c => c.frameId + ":" + c.eligible) });
   }
-  return { candidates: out, diagnostics };
+  return { candidates: out, diagnostics, baseTopByMetric };
 }
 
 // ---------------------------------------------------------------------------
@@ -529,6 +902,13 @@ function buildAll() {
   for (const d of countryResult.diagnostics) console.log(` country ${d.metricId}: ${d.count} (${d.frames.slice(0, 6).join(", ")}${d.frames.length > 6 ? ", …" : ""})`);
   console.log("City metric candidates:", cityResult.candidates.length);
   for (const d of cityResult.diagnostics) console.log(` city ${d.metricId}: ${d.count} (${d.frames.slice(0, 8).join(", ")}${d.frames.length > 8 ? ", …" : ""})`);
+
+  const scoped = [...countryResult.diagnostics, ...cityResult.diagnostics].filter(d => d.scopeFrameId);
+  console.log("Partial-scope metrics (FIX 2):");
+  for (const d of scoped) console.log(`  ${d.metricId} -> mandatory frame ${d.scopeFrameId}`);
+  console.log("City collision summary (FIX 1): " + cityCollisions.length + " within-metric collisions");
+  for (const c of cityCollisions.slice(0, 20)) console.log(`  ${c.metric} ${c.key}: spellings [${c.spellings.length}] ${c.spellings.join(" | ")} values ${c.values.join(" vs ")} -> kept ${c.kept}`);
+  console.log("Canonical cities in registry:", cityRegistry.size);
 
   const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1 });
   const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city");
@@ -612,18 +992,10 @@ function buildAll() {
   };
 
   const places = {
-    countries: countries.map(c => [c.name, c.iso3, c.emoji || ""]),
-    cities: (() => {
-      const map = new Map();
-      for (const ds of Object.values(datasets)) {
-        if (ds.domain !== "city") continue;
-        for (const [name, iso3, emoji] of ds.rows) {
-          const key = iso3 + "|" + normalizeText(baseCityName(name));
-          if (!map.has(key)) map.set(key, [name, iso3, emoji || countryByIso.get(iso3)?.emoji || ""]);
-        }
-      }
-      return [...map.values()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
-    })(),
+    countries: countries.map(c => [c.name, c.iso3, c.emoji || "", countryAnswerAliases(c.iso3)]),
+    cities: [...cityRegistry.values()]
+      .map(e => [e.name, e.iso3, e.emoji, cityAliasesFor(e)])
+      .sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])),
   };
 
   return { days, schedule, sources, places, countryResult, cityResult };
@@ -681,3 +1053,32 @@ for (const p of d1.prompts) {
   const top = p.answers.filter(a => a[4] === 1).map(a => `${a[0]} (${a[3]})`).join(" / ");
   console.log(` ${p.domain === "country" ? "🌍" : "🌆"} ${p.title} — ${p.eligible} answers; #1 ${top}`);
 }
+
+// FIX 3 stats: framed prompts that keep vs change the base (frameless/scope) #1.
+const baseTopByMetric = new Map([...built.countryResult.baseTopByMetric, ...built.cityResult.baseTopByMetric]);
+function frameStats(days) {
+  let framed = 0, differ = 0;
+  for (const d of days) {
+    for (const p of d.prompts) {
+      if (p.frameless || (p.frame && p.frame.frameless)) continue;
+      framed++;
+      const baseTop = new Set(baseTopByMetric.get(p.domain + "|" + p.metric.id) || []);
+      const topId = p.answers.filter(a => a[4] === 1).map(a => a[1] + "|" + normalizeText(a[0]));
+      if (topId.some(id => !baseTop.has(id))) differ++;
+    }
+  }
+  return { framed, differ };
+}
+let before = null;
+try {
+  const oldDays = [];
+  for (const d of built.days) {
+    const raw = execFileSync("git", ["show", "HEAD:src/data/days/" + d.date + ".json"], { encoding: "utf8" });
+    oldDays.push(JSON.parse(raw));
+  }
+  before = frameStats(oldDays);
+} catch {
+  before = null;
+}
+const after = frameStats(built.days);
+console.log(`\nFIX 3 framed-prompt stats (framed total / #1 differs from base #1): before ${before ? before.framed + " / " + before.differ : "n/a"} · after ${after.framed} / ${after.differ}`);
