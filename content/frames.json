@@ -398,6 +398,20 @@
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
     },
     {
+      "id": "northern-hemisphere",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "capitalLat",
+      "op": ">",
+      "value": 0,
+      "label": "the Northern Hemisphere",
+      "articleNoun": "a Northern Hemisphere country",
+      "rule": "Capital city lies north of the Equator",
+      "ruleShort": "capital latitude > 0°",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
+    },
+    {
       "id": "eu",
       "domain": "country",
       "type": "club",

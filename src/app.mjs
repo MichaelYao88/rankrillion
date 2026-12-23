@@ -2,7 +2,7 @@ import {
   TIERS, TIER_BY_ID, MISS_GLYPH, PROMPT_LIMIT_MS, MAX_SCORE,
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
-  distanceKm, formatDistance,
+  distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -49,8 +49,9 @@ const JOURNEY_STAGES = [
 const JOURNEY_SOUNDS = [
   "leg-1", "leg-2", "leg-3", "leg-4", "leg-5", "leg-6", "journey-land",
 ];
-// One continuous journey: LEG_MS per earned stage (1.55s), eased and smooth.
-const LEG_MS = 1550;
+// One continuous journey: LEG_MS per earned stage (2.2s), eased and smooth.
+// (NPC ~2.2s up to One in a Rankrillion ~13.2s, plus the 0.5s landing beat.)
+const LEG_MS = 2200;
 const LANDING_BEAT_MS = 500;
 const FANFARE_DELAY_MS = 350;
 
@@ -79,9 +80,9 @@ const KM_KEYFRAMES = [0, ...JOURNEY_STAGES.map(s => distanceKm((TIER_BY_ID.get(s
 // Transport-specific floating/bobbing: top fraction of viewport height, bob
 // amplitude (fraction) and frequency (Hz), plus a resting tilt in degrees.
 const TRAVELER_PROFILES = {
-  walk: { top: 0.72, bob: 0.012, freq: 3.0, rot: 0 },
-  bike: { top: 0.71, bob: 0.016, freq: 5.0, rot: 0 },
-  train: { top: 0.73, bob: 0.003, freq: 1.4, rot: 0 },
+  walk: { top: 0.64, bob: 0.012, freq: 3.0, rot: 0 },
+  bike: { top: 0.63, bob: 0.016, freq: 5.0, rot: 0 },
+  train: { top: 0.65, bob: 0.003, freq: 1.4, rot: 0 },
   plane: { top: 0.30, bob: 0.022, freq: 1.8, rot: -8 },
   heli: { top: 0.32, bob: 0.028, freq: 2.6, rot: 0 },
   rocket: { top: 0.26, bob: 0.028, freq: 2.2, rot: -16 },
@@ -108,6 +109,7 @@ function mascotImg(w = 44, h = 44, cls = "pix") {
 let schedule = null;
 let day = null;
 let places = null;
+let baseTables = null;
 let state = null;
 let isToday = true;
 let banner = "";
@@ -325,7 +327,7 @@ function renderPrompt() {
       return;
     }
     if (outcome && outcome.error === "invalid") {
-      showError(`Not an eligible ${isCity ? "city" : "country"} for this prompt. Try again — the clock is still running.`);
+      showError(outcome.message || `Not an eligible ${isCity ? "city" : "country"} for this prompt. Try again — the clock is still running.`);
       input.select();
       return;
     }
@@ -347,32 +349,9 @@ function renderPrompt() {
 function renderSuggestions(prompt, raw, container, input) {
   const q = normalizeText(raw);
   if (q.length < 2 || !places) { container.hidden = true; container.innerHTML = ""; return; }
-  const list = prompt.domain === "city" ? places.cities : places.countries;
-  const hits = [];
-  for (const entry of list) {
-    const [name, iso3, emoji, aliases] = entry;
-    const keys = [name, baseCityName(name)];
-    for (const a of aliases || []) { keys.push(a, baseCityName(a)); }
-    let rank = -1;
-    for (const k of keys) {
-      const n = normalizeText(k);
-      if (n.startsWith(q)) { rank = 0; break; }
-      if (q.length >= 4 && n.includes(q)) rank = 1;
-    }
-    if (rank >= 0) hits.push({ name, iso3, emoji, rank });
-  }
-  hits.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
-  const unique = [];
-  const seen = new Set();
-  for (const h of hits) {
-    const k = normalizeText(h.name) + "|" + h.iso3;
-    if (seen.has(k)) continue;
-    seen.add(k);
-    unique.push(h);
-    if (unique.length >= 6) break;
-  }
-  if (!unique.length) { container.hidden = true; container.innerHTML = ""; return; }
-  container.innerHTML = unique.map(h =>
+  const hits = eligibleSuggestions(prompt, raw);
+  if (!hits.length) { container.hidden = true; container.innerHTML = ""; return; }
+  container.innerHTML = hits.map(h =>
     `<button type="button" class="suggestion" data-value="${esc(h.name)}"><span>${esc(h.emoji)}</span> ${esc(h.name)}</button>`
   ).join("");
   container.hidden = false;
@@ -424,7 +403,11 @@ function submitGuess(rawValue) {
   const prompt = day.prompts[state.current];
   const m = matchAnswer(prompt, rawValue, places);
   if (m.status === "ambiguous") { playSfx("error"); return { error: "ambiguous", matches: m.matches }; }
-  if (m.status !== "ok") { playSfx("error"); return { error: "invalid" }; }
+  if (m.status !== "ok") {
+    playSfx("error");
+    const message = rejectionMessage(prompt, rawValue, places, baseTables);
+    return { error: "invalid", message };
+  }
   const a = m.answer;
   const tierIdx = a[6];
   state.results[state.current] = {
@@ -596,7 +579,9 @@ function applyTraveler(el, t, T) {
   const { vw, vh } = panoramaGeometry();
   const e = easeTravel(Math.min(1, t / T));
   // Start fully on screen and drift steadily right; never off-screen.
-  const xFrac = 0.2 + 0.27 * e;
+  // Narrower span (0.24 -> 0.44 of viewport width) so the traveler feels
+  // steadier while the panorama glides past behind him.
+  const xFrac = 0.24 + 0.20 * e;
   const bob = profile.bob * Math.sin(2 * Math.PI * profile.freq * (t / 1000));
   const yFrac = profile.top + bob;
   wrap.style.transform = `translate3d(${(xFrac * vw).toFixed(1)}px, ${(yFrac * vh).toFixed(1)}px, 0)`;
@@ -609,7 +594,7 @@ function setTravelerLanded(el) {
   if (!wrap) return;
   const profile = TRAVELER_PROFILES[el.dataset.transport] || TRAVELER_PROFILES.walk;
   const { vw, vh } = panoramaGeometry();
-  wrap.style.transform = `translate3d(${(0.47 * vw).toFixed(1)}px, ${(profile.top * vh).toFixed(1)}px, 0)`;
+  wrap.style.transform = `translate3d(${(0.44 * vw).toFixed(1)}px, ${(profile.top * vh).toFixed(1)}px, 0)`;
   wrap.style.opacity = "1";
 }
 
@@ -1071,11 +1056,12 @@ async function boot() {
     shareUrl = location.protocol === "file:"
       ? "https://michaelyao88.github.io/rankrillion/"
       : location.origin + location.pathname.replace(/index\.html$/, "");
-    const [sched, pl] = await Promise.all([
+    const [sched, pl, bt] = await Promise.all([
       getJson("./data/schedule.json"),
       getJson("./data/places.json").catch(() => null),
+      getJson("./data/base-tables.json").catch(() => null),
     ]);
-    schedule = sched; places = pl;
+    schedule = sched; places = pl; baseTables = bt;
     if (!schedule || !Array.isArray(schedule.days) || !schedule.days.length) throw new Error("Schedule is empty");
     const params = new URLSearchParams(location.search);
     const wanted = params.get("d");

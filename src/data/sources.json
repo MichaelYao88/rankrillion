@@ -240,6 +240,15 @@
       "contextOnly": false
     },
     {
+      "id": "northern-hemisphere",
+      "domain": "country",
+      "label": "the Northern Hemisphere",
+      "rule": "Capital city lies north of the Equator",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "contextOnly": false
+    },
+    {
       "id": "eu",
       "domain": "country",
       "label": "EU countries",

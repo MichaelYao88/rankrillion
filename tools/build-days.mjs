@@ -549,6 +549,44 @@ function frameAvoidMetrics(frameId, domain) {
 // ---------------------------------------------------------------------------
 // Prompt candidate builder
 // ---------------------------------------------------------------------------
+// A city frame "claims a geographic/language/club grouping" when it is (or
+// transitively contains) a cityCountry frame whose countryFrame is a
+// multi-country group (not the single-country `usa` frame). Returns the list of
+// country frame ids involved in such claims; empty for pure attribute frames
+// (capitals, megacities, million-plus) and the frameless "cities" frame.
+function cityFrameGroupings(frameId, stack = new Set()) {
+  const frame = cityFrameDefs.get(frameId);
+  if (!frame) return [];
+  if (stack.has(frameId)) throw new Error(`circular city frame ${frameId}`);
+  stack.add(frameId);
+  let out = [];
+  if (frame.type === "cityCountry") {
+    const cf = countryFrameDefs.get(frame.countryFrame);
+    if (cf && !cf.contextOnly) out.push(frame.countryFrame);
+  } else if (frame.type === "cityAllOf") {
+    for (const child of frame.allOf) out.push(...cityFrameGroupings(child, stack));
+  }
+  stack.delete(frameId);
+  return out;
+}
+
+// A grouping frame must honestly cover multiple countries. A sparse dataset
+// sliced by a language/region/club frame must not collapse to 1-2 countries
+// (e.g. Demographia's 6 Canadian cities framed as "French-speaking countries").
+// Small clubs/regions (<= 10 members) may pass with >= 50% of their members
+// instead of a hard 3-country floor.
+function groupingCoverageOk(distinctCountries, countryFrameIds) {
+  if (distinctCountries >= 3) return true;
+  for (const cfId of countryFrameIds) {
+    const cf = countryFrameDefs.get(cfId);
+    if (cf && cf.type === "club") {
+      const n = groupMembers.get(cf.club)?.size || 0;
+      if (n > 0 && n <= 10 && distinctCountries * 2 >= n) return true;
+    }
+  }
+  return false;
+}
+
 function scoreForRank(rank, uniqueTop, total) {
   const t = tierForRank(rank, uniqueTop, total);
   return { tierIdx: t.tierIdx, points: t.points };
@@ -582,6 +620,9 @@ function sentenceCase(text) {
 function makeCandidate(domain, metric, frame, rawEntries, excludeTop = 0) {
   const ranked = rankEntries(rawEntries, metric.direction);
   const kept = excludeTop > 0 ? rankEntries(ranked.filter(e => e.rank > excludeTop), metric.direction) : ranked;
+  // Remember which entries the top-N exclusion removed so the client can say so
+  // honestly instead of blaming the frame.
+  const excludedEntries = excludeTop > 0 ? ranked.filter(e => e.rank <= excludeTop) : [];
   const uniqueTop = kept.filter(e => e.rank === 1).length === 1;
   const answers = kept.map(e => {
     const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, kept.length);
@@ -603,6 +644,7 @@ function makeCandidate(domain, metric, frame, rawEntries, excludeTop = 0) {
     frameId: frame.id,
     pairKey: metric.id + "|" + frame.id,
     excludeTop,
+    excludedPlaces: excludedEntries.map(e => [e.name, e.iso3]),
     featured: excludeTop === 0 && featuredPairs.has(metric.id + "|" + frame.id),
     metric,
     frame,
@@ -637,6 +679,40 @@ const BROAD_FRAME_RE = /^(?:all-countries|cities|outside-|in-outside-)/;
 // Detected from the actual rows, not the "scope" string (which lies for
 // city-population-density / city-days-above-35). An explicit mcfg.scopeFrame
 // can override.
+
+// Sparse dataset pinning (FIX 4): a city metric whose rows come almost entirely
+// from a single club or region (e.g. Demographia's price-to-income covers only
+// ~8 mostly English-speaking economies) is pinned to that honest group frame so
+// random frames cannot slice it into a misleading "6 Canadian cities =
+// French-speaking" subset. Detected from the actual rows, not the "scope" string.
+const REGIONAL_MIN_COVERAGE = 0.9;
+
+function metricRegionalFrame(domain, ds) {
+  if (domain !== "city") return null;
+  const isos = new Set();
+  for (const r of ds.rows) {
+    const iso3 = r[1];
+    if (countryByIso.has(iso3)) isos.add(iso3);
+  }
+  if (isos.size < 3) return null; // single/small countries handled elsewhere
+  let best = null;
+  for (const [groupId, members] of groupMembers) {
+    let overlap = 0;
+    for (const iso3 of isos) if (members.has(iso3)) overlap++;
+    const frac = overlap / isos.size;
+    if (frac >= REGIONAL_MIN_COVERAGE) {
+      if (!best || frac > best.frac || (frac === best.frac && members.size < best.size)) {
+        best = { groupId, frac, size: members.size };
+      }
+    }
+  }
+  if (!best) return null;
+  const frameId = "in-" + best.groupId;
+  const f = cityFrameDefs.get(frameId);
+  if (f && f.type === "cityCountry") return frameId;
+  return null;
+}
+
 function metricScopeFrame(domain, ds, mcfg) {
   if (mcfg.scopeFrame) return mcfg.scopeFrame;
   const isos = new Set();
@@ -670,6 +746,10 @@ function metricScopeFrame(domain, ds, mcfg) {
     const f = (domain === "country" ? countryFrameDefs : cityFrameDefs).get(id);
     if (f && f.type === (domain === "country" ? "countryAttr" : "cityCountry")) return id;
   }
+
+  // Regional/club coverage (FIX 4): e.g. city-price-to-income -> in-english-speaking.
+  const regional = metricRegionalFrame(domain, ds);
+  if (regional) return regional;
   return null;
 }
 
@@ -786,6 +866,17 @@ function buildCandidatesForDomain(domain) {
           });
         }
       }
+      // FIX 4: geographic/language/club grouping frames must honestly cover
+      // multiple countries. Drop any framed candidate whose eligible cities come
+      // from 1-2 countries while the frame claims a broad group (e.g. a 6-city
+      // "French-speaking countries" slice of an Anglo-only dataset).
+      if (domain === "city") {
+        const groupings = cityFrameGroupings(frame.id);
+        if (groupings.length) {
+          const distinctCountries = new Set(rawEntries.map(e => e.iso3)).size;
+          if (!groupingCoverageOk(distinctCountries, groupings)) continue;
+        }
+      }
       if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) continue;
       const variants = [0];
       if (BROAD_FRAME_RE.test(frame.id)) variants.push(3);
@@ -827,8 +918,15 @@ function buildCandidatesForDomain(domain) {
 // ---------------------------------------------------------------------------
 // Scheduler: independent per domain. Randomised greedy with deterministic seed.
 // ---------------------------------------------------------------------------
-function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, maxSensitive = perDay } = {}) {
+function metricCandidateCounts(candidates) {
+  const counts = new Map();
+  for (const c of candidates) counts.set(c.metricId, (counts.get(c.metricId) || 0) + 1);
+  return counts;
+}
+
+function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, maxSensitive = perDay, scarcity = false } = {}) {
   if (minSensitive > perDay) throw new Error(`${label}: minSensitive ${minSensitive} exceeds perDay ${perDay}`);
+  const candidateCounts = scarcity ? metricCandidateCounts(candidates) : null;
   for (let attempt = 0; attempt < 4000; attempt++) {
     const rng = mulberry32(seed + attempt * 104729);
     const lastMetric = new Map();
@@ -868,7 +966,10 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
           const base = 1 / (1 + mUse * 2 + fUse);
           const frameBoost = c.frame.frameless ? 8 : 1;
           const featuredBoost = c.featured ? 80 : 1;
-          return base * frameBoost * featuredBoost * (c.metric.weight || 1) * (c.frame.weight || 1) * (c.metric.sensitive ? SENSITIVE_BOOST : 1);
+          // Scarce metrics (e.g. a sparse dataset pinned to a single honest frame)
+          // get a strong boost so they are not left out of the 30-day schedule.
+          const scarcityBoost = candidateCounts && (candidateCounts.get(c.metricId) || 0) <= 1 ? 10 : 1;
+          return base * scarcityBoost * frameBoost * featuredBoost * (c.metric.weight || 1) * (c.frame.weight || 1) * (c.metric.sensitive ? SENSITIVE_BOOST : 1);
         });
         const pick = pickWeighted(pool, weights, rng);
         chosen.push(pick);
@@ -911,7 +1012,7 @@ function buildAll() {
   console.log("Canonical cities in registry:", cityRegistry.size);
 
   const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1 });
-  const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city");
+  const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city", { scarcity: true });
 
   const days = [];
   for (let i = 0; i < DAY_COUNT; i++) {
@@ -931,9 +1032,11 @@ function buildAll() {
       question: c.question,
       frameless: !!c.frame.frameless,
       excludedTop: c.excludeTop || 0,
+      ...(c.excludeTop > 0 ? { excludedPlaces: c.excludedPlaces } : {}),
       frame: {
         id: c.frame.id,
         label: c.frame.label,
+        articleNoun: c.frame.articleNoun,
         rule: c.frame.rule,
         ruleShort: c.frame.ruleShort,
         frameless: !!c.frame.frameless,
@@ -998,7 +1101,32 @@ function buildAll() {
       .sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])),
   };
 
-  return { days, schedule, sources, places, countryResult, cityResult };
+  // Per-metric base tables (FIX 4 rejection messages): every canonical place a
+  // metric's table covers, so the client can tell "in the metric but outside the
+  // frame" from "missing from this metric's table entirely". Cities are keyed
+  // "ISO3|name" (name = canonical display name, matching places.json); countries
+  // are keyed by ISO3 alone. Stored once per metric, not per prompt, to keep day
+  // JSONs light.
+  const baseTables = { city: {}, country: {} };
+  for (const mcfg of [...(metricsCfg.country || []), ...(metricsCfg.city || [])]) {
+    const ds = datasets[mcfg.id];
+    if (!ds) continue;
+    if (ds.domain === "city") {
+      const set = new Set();
+      for (const [name, iso3] of ds.rows) {
+        const idn = cityIdentity(iso3, name);
+        const display = cityRegistry.get(idn.key)?.name || idn.ident;
+        set.add(iso3 + "|" + display);
+      }
+      baseTables.city[mcfg.id] = [...set].sort();
+    } else {
+      const set = new Set();
+      for (const [iso3] of ds.rows) if (countryByIso.has(iso3)) set.add(iso3);
+      baseTables.country[mcfg.id] = [...set].sort();
+    }
+  }
+
+  return { days, schedule, sources, places, baseTables, countryResult, cityResult };
 }
 
 // ---------------------------------------------------------------------------
@@ -1015,6 +1143,7 @@ for (const d of built.days) {
 files.push({ rel: "src/data/schedule.json", content: JSON.stringify(built.schedule, null, 2) + "\n" });
 files.push({ rel: "src/data/sources.json", content: JSON.stringify(built.sources, null, 2) + "\n" });
 files.push({ rel: "src/data/places.json", content: JSON.stringify(built.places) + "\n" });
+files.push({ rel: "src/data/base-tables.json", content: JSON.stringify(built.baseTables) + "\n" });
 
 let changed = 0;
 const diffs = [];

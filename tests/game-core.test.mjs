@@ -4,7 +4,8 @@ import {
   TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
   tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
-  KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance,
+  KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
+  eligibleSuggestions,
 } from "../src/game-core.mjs";
 
 const tiers = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
@@ -285,4 +286,172 @@ test("a bare US name resolves to its principal state's canonical city", () => {
   };
   assert.equal(matchAnswer(p, "Miami").answer[0], "Miami, FL");
   assert.equal(matchAnswer(p, "Miami, FL").answer[0], "Miami, FL");
+});
+
+// ---------------------------------------------------------------------------
+// FIX 4: honest rejection messages
+// ---------------------------------------------------------------------------
+const rejectionPlaces = {
+  countries: [
+    ["Japan", "JPN", "🇯🇵", []],
+    ["Switzerland", "CHE", "🇨🇭", []],
+  ],
+  cities: [
+    ["Geneva", "CHE", "🇨🇭", ["Genève", "Geneve"]],
+    ["Tokyo", "JPN", "🇯🇵", []],
+    ["Toronto", "CAN", "🇨🇦", []],
+  ],
+};
+
+test("rejectionMessage uses the dataset wording for a known place missing from the metric's table", () => {
+  // Old-style Demographia price-to-income framed as "French-speaking countries":
+  // only Anglo cities are in the base table, so Geneva (French-speaking but not
+  // in the dataset) must NOT be blamed on the frame.
+  const prompt = {
+    domain: "city",
+    metric: { id: "city-price-to-income" },
+    frame: { articleNoun: "a city in a French-speaking country", label: "cities in French-speaking countries" },
+    answers: [answer("Montreal", "CAN", "🇨🇦", 10, 1, 100, 0, [])],
+  };
+  const baseTables = {
+    city: {
+      "city-price-to-income": ["USA|New York City", "GBR|London", "CAN|Montreal", "AUS|Sydney"],
+    },
+    country: {},
+  };
+  assert.equal(rejectionMessage(prompt, "Geneva", rejectionPlaces, baseTables), "Geneva isn't in this prompt's dataset — try another.");
+  assert.equal(rejectionMessage(prompt, "Genève", rejectionPlaces, baseTables), "Geneva isn't in this prompt's dataset — try another.");
+});
+
+test("rejectionMessage blames the frame for a known place in the base table but outside it", () => {
+  const prompt = {
+    domain: "city",
+    metric: { id: "city-metro-population" },
+    frame: { articleNoun: "a European city", label: "European cities" },
+    answers: [answer("Paris", "FRA", "🇫🇷", 10, 1, 100, 0, [])],
+  };
+  const baseTables = {
+    city: { "city-metro-population": ["FRA|Paris", "JPN|Tokyo"] },
+    country: {},
+  };
+  assert.equal(rejectionMessage(prompt, "Tokyo", rejectionPlaces, baseTables), "Tokyo isn't a European city.");
+  // A country-domain example.
+  const countryPrompt = {
+    domain: "country",
+    metric: { id: "wb-gdp-pcap-2024" },
+    frame: { articleNoun: "a European country", label: "European countries" },
+    answers: [answer("France", "FRA", "🇫🇷", 10, 1, 100, 0, [])],
+  };
+  const countryTables = {
+    country: { "wb-gdp-pcap-2024": ["FRA", "JPN"] },
+    city: {},
+  };
+  assert.equal(rejectionMessage(countryPrompt, "Japan", rejectionPlaces, countryTables), "Japan isn't a European country.");
+});
+
+test("rejectionMessage falls back to the dataset wording when base tables are unavailable", () => {
+  const prompt = {
+    domain: "city",
+    metric: { id: "city-metro-population" },
+    frame: { articleNoun: "a European city", label: "European cities" },
+    answers: [answer("Paris", "FRA", "🇫🇷", 10, 1, 100, 0, [])],
+  };
+  // No baseTables -> never blame the frame.
+  assert.equal(rejectionMessage(prompt, "Tokyo", rejectionPlaces, null), "Tokyo isn't in this prompt's dataset — try another.");
+});
+
+test("rejectionMessage returns null for unknown text (caller keeps the generic message)", () => {
+  const prompt = {
+    domain: "city",
+    metric: { id: "city-metro-population" },
+    frame: { articleNoun: "a European city", label: "European cities" },
+    answers: [answer("Paris", "FRA", "🇫🇷", 10, 1, 100, 0, [])],
+  };
+  assert.equal(rejectionMessage(prompt, "xqzvbn", rejectionPlaces, null), null);
+  assert.equal(rejectionMessage(prompt, "", rejectionPlaces, null), null);
+});
+
+// ---------------------------------------------------------------------------
+// Autocomplete: eligible answers only
+// ---------------------------------------------------------------------------
+test("eligibleSuggestions lists only eligible answers and sorts alphabetically", () => {
+  const prompt = {
+    domain: "country",
+    answers: [
+      answer("United States", "USA", "🇺🇸", 10, 1, 100, 0, ["US", "America"]),
+      answer("United Kingdom", "GBR", "🇬🇧", 9, 2, 85, 1, ["UK"]),
+      answer("France", "FRA", "🇫🇷", 5, 3, 85, 1, []),
+    ],
+  };
+  // Ineligible places (not in prompt.answers) are never suggested.
+  assert.deepEqual(eligibleSuggestions(prompt, "germany"), []);
+  assert.deepEqual(eligibleSuggestions(prompt, "spain"), []);
+  // The #1 answer is not hoisted: results are alphabetical by display name.
+  assert.deepEqual(eligibleSuggestions(prompt, "united").map(h => h.name), ["United Kingdom", "United States"]);
+  assert.equal(eligibleSuggestions(prompt, "united")[0].iso3, "GBR");
+  // Aliases resolve to the canonical eligible answer.
+  assert.deepEqual(eligibleSuggestions(prompt, "us").map(h => h.name), ["United States"]);
+  assert.deepEqual(eligibleSuggestions(prompt, "uk").map(h => h.name), ["United Kingdom"]);
+});
+
+test("eligibleSuggestions resolves city aliases to the canonical eligible answer", () => {
+  const prompt = {
+    domain: "city",
+    answers: [
+      answer("New York City", "USA", "🇺🇸", 10, 1, 100, 0, ["NYC", "New York, NY", "New York", "NY, NY"]),
+      answer("Geneva", "CHE", "🇨🇭", 7, 2, 85, 1, ["Genève", "Geneve"]),
+      answer("Los Angeles", "USA", "🇺🇸", 9, 3, 85, 1, []),
+    ],
+  };
+  const nyc = eligibleSuggestions(prompt, "nyc");
+  assert.equal(nyc.length, 1);
+  assert.equal(nyc[0].name, "New York City");
+  const gv = eligibleSuggestions(prompt, "Genève");
+  assert.equal(gv.length, 1);
+  assert.equal(gv[0].name, "Geneva");
+  // A known place that is not eligible for this prompt shows nothing.
+  assert.deepEqual(eligibleSuggestions(prompt, "Paris"), []);
+});
+
+test("eligibleSuggestions deduplicates and honors the match-length floor", () => {
+  const prompt = {
+    domain: "city",
+    answers: [
+      answer("New York City", "USA", "🇺🇸", 10, 1, 100, 0, ["NYC", "New York", "New York, NY"]),
+      answer("Amsterdam", "NLD", "🇳🇱", 8, 2, 85, 1, []),
+    ],
+  };
+  // <2 characters -> no suggestions.
+  assert.deepEqual(eligibleSuggestions(prompt, "n"), []);
+  // One canonical answer even when several aliases match.
+  const hits = eligibleSuggestions(prompt, "new york");
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].name, "New York City");
+});
+
+test("rejectionMessage says top-N excluded instead of blaming the frame", () => {
+  const prompt = {
+    domain: "country",
+    frameless: false,
+    excludedTop: 3,
+    excludedPlaces: [["Switzerland", "CHE"]],
+    metric: { id: "unodc-homicide" },
+    frame: { articleNoun: "a country outside Oceania", label: "countries outside Oceania" },
+    answers: [answer("France", "FRA", "🇫🇷", 1, 1, 100, 0, [])],
+  };
+  const tables = { country: { "unodc-homicide": ["CHE", "JPN", "FRA"] }, city: {} };
+  assert.equal(rejectionMessage(prompt, "Switzerland", rejectionPlaces, tables), "Switzerland is one of the top 3 excluded from this prompt — try another.");
+  assert.equal(rejectionMessage(prompt, "Japan", rejectionPlaces, tables), "Japan isn't a country outside Oceania.");
+});
+
+test("rejectionMessage never says 'isn't a country/city' on frameless prompts", () => {
+  const prompt = {
+    domain: "country",
+    frameless: true,
+    metric: { id: "wb-gdp-pcap-2024" },
+    frame: { articleNoun: "a country", label: "countries", frameless: true },
+    answers: [answer("France", "FRA", "🇫🇷", 10, 1, 100, 0, [])],
+  };
+  const tables = { country: { "wb-gdp-pcap-2024": ["FRA", "JPN"] }, city: {} };
+  assert.equal(rejectionMessage(prompt, "Japan", rejectionPlaces, tables), "Japan isn't eligible for this prompt — try another.");
 });
