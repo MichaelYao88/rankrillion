@@ -1,12 +1,12 @@
 // Pure game rules shared by the browser app and tests.
 
 export const TIERS = [
-  { id: "rankrillion", name: "One in a Rankrillion", glyph: "💎", points: 100, blurb: "The unique #1 answer." },
-  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~1.5% (ranks 2–3 in a 196-country field)." },
-  { id: "ishowspeed", name: "IshowSpeed", subtitle: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~5% (ranks 4–9 in a 196-country field)." },
-  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~10% (ranks 10–19 in a 196-country field)." },
-  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Top ~20% (ranks 20–40 in a 196-country field)." },
-  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "The rest of the eligible field." },
+  { id: "rankrillion", name: "One in a Rankrillion", glyph: "💎", points: 100, blurb: "The unique #1 answer.", icon: "./assets/art/tier-rankrillion.png" },
+  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~1.5% (ranks 2–3 in a 196-country field).", icon: "./assets/art/tier-deepcut.png" },
+  { id: "ishowspeed", name: "IshowSpeed", subtitle: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~5% (ranks 4–9 in a 196-country field).", icon: "./assets/art/tier-ishowspeed.png" },
+  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~10% (ranks 10–19 in a 196-country field).", icon: "./assets/art/tier-immigrant.png" },
+  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Top ~20% (ranks 20–40 in a 196-country field).", icon: "./assets/art/tier-tourist.png" },
+  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "The rest of the eligible field.", icon: "./assets/art/tier-npc.png" },
 ];
 
 export const TIER_BY_ID = new Map(TIERS.map(t => [t.id, t]));

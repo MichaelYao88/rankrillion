@@ -5,33 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Rankrillion — the daily country &amp; city deep dive</title>
   <meta name="description" content="Seven prompts a day. Name any country or city that fits the frame, and the closer its data rank is to the top, the deeper you go." />
-  <meta name="theme-color" content="#0b1220" />
+  <meta name="theme-color" content="#071121" />
   <meta property="og:title" content="Rankrillion — the daily country &amp; city deep dive" />
   <meta property="og:description" content="Seven prompts a day. Any eligible country or city scores. The closer to #1, the deeper the tier." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/art/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/art/favicon-64.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#app">Skip to the game</a>
   <header class="site-header">
     <a class="brand" href="./index.html" aria-label="Rankrillion home">
-      <span class="brand-gem" aria-hidden="true">💎</span><span>Rankrillion</span>
+      <img class="brand-mascot pix" src="./assets/art/mascot-krill.png" width="40" height="40" alt="" decoding="async" draggable="false" />
+      <span>Rankrillion</span>
     </a>
-    <nav class="site-nav" aria-label="Main">
-      <a href="./index.html" aria-current="page">Play</a>
-      <a href="./how-to-play.html">How to play</a>
-      <a href="./archive.html">Archive</a>
-      <a href="./sources.html">Sources</a>
-      <a href="./about.html">About</a>
-    </nav>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Main">
+        <a href="./index.html" aria-current="page">Play</a>
+        <a href="./how-to-play.html">How to play</a>
+        <a href="./archive.html">Archive</a>
+        <a href="./sources.html">Sources</a>
+        <a href="./about.html">About</a>
+      </nav>
+      <button type="button" class="sound-toggle" id="soundToggle"
+        aria-pressed="false" aria-label="Mute sound effects" title="Mute sound effects">
+        <img class="pix" src="./assets/art/icon-sound-on.png" width="32" height="32" alt="" decoding="async" draggable="false" />
+        <span class="sound-label">Sound on</span>
+      </button>
+    </div>
   </header>
 
   <main id="app" class="shell" tabindex="-1">
     <section class="loading-card">
-      <span class="loading-gem" aria-hidden="true">💎</span>
+      <img class="loading-mascot pix" src="./assets/art/mascot-krill.png" width="64" height="64" alt="" decoding="async" draggable="false" />
       <h1>Rankrillion</h1>
-      <p>Loading today’s dive…</p>
+      <p>Loading today's dive…</p>
       <noscript><p>Rankrillion needs JavaScript to run. The puzzle data is static, but the game is played in your browser.</p></noscript>
     </section>
   </main>

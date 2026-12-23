@@ -3,6 +3,10 @@ import {
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
 } from "./game-core.mjs";
+import {
+  play as playSfx, tick as tickSfx, resetTick, playTier, preload as preloadSfx,
+  mountSoundToggle,
+} from "./sfx.mjs";
 
 const LS_PREFIX = "rankrillion:v5:";
 const $ = sel => document.querySelector(sel);
@@ -21,6 +25,20 @@ const fmtDateShort = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-
 });
 const domainIcon = d => (d === "city" ? "🌆" : "🌍");
 const domainName = d => (d === "city" ? "City" : "Country");
+const MASCOT = "./assets/art/mascot-krill.png";
+const domainArt = d => {
+  const src = d === "city" ? "./assets/art/icon-city.png" : "./assets/art/icon-country.png";
+  const alt = d === "city" ? "City icon" : "Country icon";
+  return `<img class="pix chip-icon" src="${src}" alt="${alt}" width="32" height="32" decoding="async" draggable="false" />`;
+};
+function tierArt(tierIdx, w = 48, h = 48, cls = "pix tier-art") {
+  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
+  if (!tier.icon) return `<span class="tier-glyph">${tier.glyph}</span>`;
+  return `<img class="${cls}" src="${tier.icon}" alt="${esc(tier.name)}" width="${w}" height="${h}" decoding="async" draggable="false" />`;
+}
+function mascotImg(w = 44, h = 44, cls = "pix") {
+  return `<img class="${cls}" src="${MASCOT}" alt="Krill the mascot" width="${w}" height="${h}" decoding="async" draggable="false" />`;
+}
 
 let schedule = null;
 let day = null;
@@ -79,24 +97,31 @@ function renderMasthead() {
   const finished = state.results.filter(Boolean).length;
   return `
     <div class="day-bar">
-      <div class="day-id">
-        <span class="day-kicker">${isToday ? "Today's dive" : "Archive dive"}</span>
-        <strong>Daily #${day.day}</strong>
-        <span class="day-date">${esc(fmtDate(day.date))}</span>
+      <div class="day-headline">
+        ${mascotImg(44, 44, "pix day-mascot")}
+        <div class="day-id">
+          <span class="day-kicker">${isToday ? "Today's dive" : "Archive dive"}</span>
+          <strong>Daily #${day.day}</strong>
+          <span class="day-date">${esc(fmtDate(day.date))}</span>
+        </div>
       </div>
       <div class="day-score" aria-label="Score ${score} of ${MAX_SCORE}">
         <span class="score-points">${score}</span><span class="score-max">/${MAX_SCORE}</span>
       </div>
     </div>
     ${banner ? `<div class="banner">${esc(banner)}</div>` : ""}
-    <div class="progress-dots" aria-label="${finished} of 7 prompts answered">
+    <div class="dive-meter" aria-label="${finished} of 7 prompts answered">
       ${day.prompts.map((p, i) => {
         const r = state.results[i];
-        let cls = "dot";
+        let cls = "meter-slot";
         if (i === state.current && state.phase !== "done") cls += " current";
         if (r) cls += r.status === "scored" ? ` done tier-${r.tierIdx}` : " done missed";
-        const glyph = r && r.status === "scored" ? (TIERS[r.tierIdx]?.glyph || "•") : r ? "×" : (i + 1);
-        return `<span class="${cls}" title="Prompt ${i + 1}">${glyph}</span>`;
+        if (r && r.status === "scored") {
+          const tier = TIERS[r.tierIdx] || TIERS[TIERS.length - 1];
+          return `<span class="${cls}" title="${esc(tier.name)}">${tierArt(r.tierIdx, 26, 26)}</span>`;
+        }
+        if (r) return `<span class="${cls}" title="Prompt ${i + 1}">×</span>`;
+        return `<span class="${cls}" title="Prompt ${i + 1}"><span class="meter-num">${i + 1}</span></span>`;
       }).join("")}
     </div>
   `;
@@ -143,7 +168,7 @@ function renderPrompt() {
     ${renderMasthead()}
     <section class="prompt-card" aria-labelledby="promptTitle">
       <div class="prompt-top">
-        <span class="chip chip-domain">${domainIcon(prompt.domain)} ${domainName(prompt.domain)}</span>
+        <span class="chip chip-domain">${domainArt(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
         ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
         ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
@@ -153,6 +178,7 @@ function renderPrompt() {
       <p class="prompt-question">${esc(prompt.question)}</p>
       ${definitionHtml(prompt)}
       <div class="timer-row">
+        <img class="timer-icon pix" src="./assets/art/icon-timer.png" alt="Timer" width="32" height="32" decoding="async" draggable="false" />
         <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
         <span class="timer-num" id="timerNum" role="timer" aria-label="Time remaining">25s</span>
       </div>
@@ -245,20 +271,28 @@ function renderSuggestions(prompt, raw, container, input) {
 
 function startTimer() {
   if (timerHandle) clearInterval(timerHandle);
+  resetTick();
   const limit = PROMPT_LIMIT_MS;
   if (!state.promptStartedAt) { state.promptStartedAt = Date.now(); saveState(); }
   const deadline = state.promptStartedAt + limit;
   const fill = $("#timerFill");
   const num = $("#timerNum");
+  let lastSec = null;
   const tick = () => {
     if (state.phase !== "prompt") { clearInterval(timerHandle); timerHandle = null; return; }
     const left = timeLeftMs(deadline);
+    const sec = Math.max(0, Math.ceil(left / 1000));
     if (fill) {
       const pct = Math.max(0, Math.min(100, (left / limit) * 100));
       fill.style.width = pct + "%";
       fill.classList.toggle("low", left <= 7000);
     }
-    if (num) num.textContent = Math.max(0, Math.ceil(left / 1000)) + "s";
+    if (num) {
+      num.textContent = sec + "s";
+      num.classList.toggle("low", sec >= 1 && sec <= 5);
+    }
+    if (sec >= 1 && sec <= 5 && sec !== lastSec) tickSfx(sec);
+    lastSec = sec;
     if (left <= 0) {
       clearInterval(timerHandle); timerHandle = null;
       timeoutPrompt();
@@ -272,8 +306,8 @@ function submitGuess(rawValue) {
   if (state.phase !== "prompt") return { error: "ignored" };
   const prompt = day.prompts[state.current];
   const m = matchAnswer(prompt, rawValue);
-  if (m.status === "ambiguous") return { error: "ambiguous", matches: m.matches };
-  if (m.status !== "ok") return { error: "invalid" };
+  if (m.status === "ambiguous") { playSfx("error"); return { error: "ambiguous", matches: m.matches }; }
+  if (m.status !== "ok") { playSfx("error"); return { error: "invalid" }; }
   const a = m.answer;
   const tierIdx = a[6];
   state.results[state.current] = {
@@ -288,7 +322,9 @@ function submitGuess(rawValue) {
   state.promptStartedAt = null;
   saveState();
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  playSfx("submit");
   renderReveal();
+  playTier(TIERS[tierIdx].id);
   return { ok: true };
 }
 
@@ -298,13 +334,14 @@ function timeoutPrompt() {
   state.phase = "reveal";
   state.promptStartedAt = null;
   saveState();
+  playSfx("timeout");
   renderReveal();
 }
 
 function tierBadge(tierIdx, extraClass = "") {
   const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
   return `<span class="tier-badge tier-${tierIdx} ${extraClass}">
-    <span class="tier-glyph">${tier.glyph}</span>
+    ${tierArt(tierIdx)}
     <span class="tier-name">${esc(tier.name)}</span>
     ${tier.subtitle ? `<span class="tier-sub">${esc(tier.subtitle)}</span>` : ""}
   </span>`;
@@ -362,7 +399,7 @@ function renderReveal() {
     ${renderMasthead()}
     <section class="reveal-card ${verdictClass}" aria-live="polite">
       <div class="prompt-top">
-        <span class="chip chip-domain">${domainIcon(prompt.domain)} ${domainName(prompt.domain)}</span>
+        <span class="chip chip-domain">${domainArt(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
         ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
         ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
@@ -395,10 +432,12 @@ function renderReveal() {
   const next = $("#nextBtn");
   next.focus();
   next.addEventListener("click", () => {
+    playSfx("click");
     if (state.current >= 6) {
       state.phase = "done";
       state.completedAt = Date.now();
       saveState();
+      playSfx("complete");
       renderResults();
     } else {
       state.current += 1;
@@ -430,7 +469,7 @@ function renderResults() {
         <span class="result-user">${user || "—"}</span>
       </span>
       <span class="result-tier ${tier ? "tier-" + r.tierIdx : "missed"}">
-        <span class="result-glyph">${tier ? tier.glyph : MISS_GLYPH}</span>
+        ${tier ? tierArt(r.tierIdx, 32, 32) : `<span class="result-glyph">${MISS_GLYPH}</span>`}
         <span class="result-pts">${r && r.status === "scored" ? "+" + r.points : "0"}</span>
       </span>
       <span class="result-top">#1 ${esc(top[2])} ${esc(top[0])} <small>${esc(formatUnit(top[3], prompt))}</small></span>
@@ -442,6 +481,7 @@ function renderResults() {
     <section class="results-card">
       <div class="results-hero ${perfect ? "perfect" : ""}">
         <span class="results-eyebrow">${isToday ? "Daily dive complete" : "Archive dive complete"}</span>
+        ${mascotImg(80, 80, "pix results-mascot")}
         <div class="results-score"><span>${score}</span><small>/${MAX_SCORE}</small></div>
         ${perfect
           ? `<div class="perfect-badge">💎 One in a Rankrillion</div><p class="results-sub">Seven for seven. An actually perfect dive.</p>`
@@ -468,6 +508,7 @@ function renderResults() {
   const copyBtn = $("#copyBtn");
   const status = $("#copyStatus");
   copyBtn.addEventListener("click", async () => {
+    playSfx("click");
     try {
       await navigator.clipboard.writeText(shareText);
       status.textContent = "Copied!";
@@ -514,7 +555,17 @@ function renderLoadError(err) {
   `;
 }
 
+function armAudio() {
+  const once = () => preloadSfx();
+  try {
+    window.addEventListener("pointerdown", once, { once: true, passive: true });
+    window.addEventListener("keydown", once, { once: true, passive: true });
+  } catch { /* ignore */ }
+}
+
 async function boot() {
+  mountSoundToggle(".header-actions");
+  armAudio();
   try {
     shareUrl = location.protocol === "file:"
       ? "https://michaelyao88.github.io/rankrillion/"
