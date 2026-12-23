@@ -474,6 +474,7 @@ button, input { font: inherit; }
   cursor: pointer;
   image-rendering: pixelated;
 }
+.flight-stage:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
 .flight-stage::after {
   content: "";
   position: absolute;
@@ -492,17 +493,25 @@ button, input { font: inherit; }
   width: 100%; height: 100%;
   pointer-events: none;
 }
-.flight-trail path {
+.trail-mask {
   fill: none;
-  stroke: rgba(255, 246, 219, 0.85);
-  stroke-width: 3;
+  stroke: #fff;
+  stroke-width: 8;
   stroke-linecap: round;
-  stroke-dasharray: 0.5 30;
-  stroke-dashoffset: 1000;
-  filter: drop-shadow(0 0 3px rgba(255, 210, 120, 0.55));
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 0;
 }
-.flight-stage:not(.landed) .flight-trail path {
-  animation: trailDraw 1.15s linear forwards;
+.trail-dots {
+  fill: none;
+  stroke: rgba(255, 246, 219, 0.92);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 24;
+  filter: drop-shadow(0 0 3px rgba(255, 210, 120, 0.6));
+}
+.flight-stage.is-flying .trail-mask {
+  stroke-dashoffset: 1000;
+  animation: trailDraw 2.35s linear forwards;
 }
 @keyframes trailDraw {
   from { stroke-dashoffset: 1000; }
@@ -512,29 +521,34 @@ button, input { font: inherit; }
 .flight-plane {
   position: absolute;
   width: 48px; height: 48px;
-  left: 2%; top: 78%;
-  transform: translate(-50%, -50%);
+  left: 82%; top: 64%;
+  transform: translate(-50%, -50%) rotate(16deg);
   filter: drop-shadow(2px 3px 0 rgba(4, 10, 20, 0.6));
   z-index: 2;
   pointer-events: none;
+  opacity: 1;
 }
-.flight-stage:not(.landed) .flight-plane {
-  animation: flightArc 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.flight-stage.is-flying .flight-plane {
+  animation: flightArc 2.35s cubic-bezier(0.4, 0, 0.25, 1) forwards;
 }
 @keyframes flightArc {
-  0%   { left: 2%; top: 78%; transform: translate(-50%, -50%) rotate(0deg) scale(0.7); opacity: 0; }
-  10%  { opacity: 1; }
-  25%  { left: 20%; top: 42%; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
-  50%  { left: 42%; top: 24%; transform: translate(-50%, -50%) rotate(-10deg) scale(1.05); }
-  72%  { left: 62%; top: 40%; transform: translate(-50%, -50%) rotate(-4deg) scale(1); }
-  90%  { left: 76%; top: 56%; transform: translate(-50%, -50%) rotate(7deg) scale(0.95); }
-  100% { left: 82%; top: 64%; transform: translate(-50%, -50%) rotate(12deg) scale(1); opacity: 1; }
+  0%   { left: 2%; top: 80%; transform: translate(-50%, -50%) rotate(-4deg) scale(0.65); opacity: 0; }
+  6%   { opacity: 1; }
+  14%  { left: 12%; top: 58%; transform: translate(-50%, -50%) rotate(-16deg) scale(0.95); opacity: 1; }
+  26%  { left: 26%; top: 34%; transform: translate(-50%, -50%) rotate(-12deg) scale(1.02); }
+  50%  { left: 50%; top: 24%; transform: translate(-50%, -50%) rotate(-3deg) scale(1.06); }
+  72%  { left: 68%; top: 30%; transform: translate(-50%, -50%) rotate(6deg) scale(1.02); }
+  88%  { left: 77%; top: 46%; transform: translate(-50%, -50%) rotate(18deg) scale(0.98); }
+  100% { left: 82%; top: 64%; transform: translate(-50%, -50%) rotate(16deg) scale(1); opacity: 1; }
 }
-.flight-stage.landed .flight-plane {
-  left: 82%; top: 64%;
-  transform: translate(-50%, -50%) rotate(12deg);
-  animation: none;
-  opacity: 1;
+.flight-stage.just-landed .flight-plane {
+  animation: landingBounce 0.45s cubic-bezier(0.3, 0.8, 0.4, 1) both;
+}
+@keyframes landingBounce {
+  0%   { transform: translate(-50%, -50%) rotate(16deg) scale(1); }
+  35%  { transform: translate(-50%, -63%) rotate(11deg) scale(1.05); }
+  65%  { transform: translate(-50%, -46%) rotate(18deg) scale(0.97); }
+  100% { transform: translate(-50%, -50%) rotate(16deg) scale(1); }
 }
 
 .touchdown-ring {
@@ -549,13 +563,33 @@ button, input { font: inherit; }
   pointer-events: none;
   z-index: 1;
 }
-.flight-stage:not(.landed) .touchdown-ring {
-  animation: touchdown 0.5s ease-out 0.85s forwards;
+.flight-stage.just-landed .touchdown-ring {
+  animation: touchdown 0.5s ease-out forwards;
 }
 @keyframes touchdown {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
   30% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+}
+.touchdown-spark {
+  position: absolute;
+  left: 82%; top: 64%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  font-size: 22px;
+  line-height: 1;
+  color: #ffe89c;
+  text-shadow: 0 0 10px rgba(255, 208, 116, 0.9), 2px 2px 0 rgba(4, 10, 20, 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+.flight-stage.just-landed .touchdown-spark {
+  animation: sparkle 0.55s ease-out 0.03s both;
+}
+@keyframes sparkle {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+  30%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(35deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9) rotate(90deg); }
 }
 
 .dest-chip {
@@ -573,20 +607,56 @@ button, input { font: inherit; }
   background: linear-gradient(180deg, #ffe9b0, var(--tc, var(--gold)) 60%, #dfa63e);
   border: 2px solid var(--ink);
   box-shadow: 0 3px 0 var(--ink);
-  opacity: 0;
+  opacity: 1;
   pointer-events: none;
   overflow-wrap: anywhere;
 }
-.flight-stage:not(.landed) .dest-chip {
-  animation: chipPop 0.3s steps(2, end) 0.9s forwards;
-}
-.flight-stage.landed .dest-chip {
-  opacity: 1;
-  animation: none;
+.flight-stage.is-flying .dest-chip { opacity: 0; }
+.flight-stage.just-landed .dest-chip {
+  animation: chipPop 0.28s steps(2, end) 0.12s both;
 }
 @keyframes chipPop {
   from { opacity: 0; transform: translateY(8px) scale(0.85); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.flight-skip {
+  position: absolute;
+  left: 10px; bottom: 10px;
+  z-index: 4;
+  padding: 4px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 233, 176, 0.35);
+  background: rgba(4, 10, 19, 0.66);
+  color: var(--gold-soft, #ffe9b0);
+  font-family: var(--font-pixel);
+  font-size: 0.52rem;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  pointer-events: none;
+}
+.flight-stage.is-flying .flight-skip {
+  opacity: 0.9;
+  animation: skipPulse 1.4s ease-in-out infinite;
+}
+@keyframes skipPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+/* Keep the verdict and top 5 unrevealed until the plane lands. */
+.reveal-card.flight-pending .verdict,
+.reveal-card.flight-pending .top-list { opacity: 0; pointer-events: none; }
+.reveal-card.flight-pending .tier-badge img.tier-art { animation: none; }
+.reveal-card.flight-revealed .verdict {
+  animation: verdictPop 0.36s steps(4, end) both;
+}
+.reveal-card.flight-revealed .top-list {
+  animation: verdictPop 0.4s steps(4, end) 0.06s both;
+}
+@keyframes verdictPop {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.94); }
+  60%  { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 /* Results */

@@ -49,6 +49,7 @@ let banner = "";
 let timerHandle = null;
 let countdownHandle = null;
 let flightHandle = null;
+let fanfareHandle = null;
 let shareUrl = "";
 
 function dataUrl(rel) {
@@ -92,6 +93,7 @@ function clearTimers() {
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   if (countdownHandle) { clearInterval(countdownHandle); countdownHandle = null; }
   if (flightHandle) { clearTimeout(flightHandle); flightHandle = null; }
+  if (fanfareHandle) { clearTimeout(fanfareHandle); fanfareHandle = null; }
 }
 
 function renderMasthead() {
@@ -370,19 +372,34 @@ function tierBadge(tierIdx, extraClass = "") {
   </span>`;
 }
 
-function flightStageHtml(tierIdx) {
+const FLIGHT_MS = 2350;
+const FANFARE_DELAY_MS = 400;
+
+function prefersReducedMotion() {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function flightStageHtml(tierIdx, flying = false) {
   const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
   const label = (tier.destName || tier.name || "").toUpperCase();
+  const path = "M 2 78 C 24 34, 62 14, 82 64";
   return `
-    <div class="flight-stage tier-${tierIdx}" id="flightStage" tabindex="0"
+    <div class="flight-stage tier-${tierIdx} ${flying ? "is-flying" : "landed"}" id="flightStage" tabindex="0"
       role="img" aria-label="Flight landing at ${esc(tier.destName || tier.name)}">
       <img class="dest-bg pix" src="${tier.destImg || ""}" alt="" width="240" height="135" decoding="async" draggable="false" />
       <svg class="flight-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M 2 78 C 24 34, 62 14, 82 64" pathLength="1000" />
+        <defs>
+          <mask id="flightTrailMask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+            <path class="trail-mask" d="${path}" pathLength="1000" />
+          </mask>
+        </defs>
+        <path class="trail-dots" d="${path}" pathLength="1000" mask="url(#flightTrailMask)" />
       </svg>
       <span class="touchdown-ring" aria-hidden="true"></span>
+      <span class="touchdown-spark" aria-hidden="true">✦</span>
       <img class="flight-plane pix" src="./assets/art/plane.png" alt="" width="48" height="48" decoding="async" draggable="false" />
       <span class="dest-chip">LANDED · ${esc(label)}</span>
+      <span class="flight-skip" aria-hidden="true">Skip ▸</span>
     </div>`;
 }
 
@@ -392,25 +409,41 @@ function runFlight(tierIdx, fresh) {
   const stage = $("#flightStage");
   if (!stage) return;
   const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
-  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const animate = fresh && !prefersReducedMotion();
   let landed = false;
-  const land = () => {
+  const land = (skipped = false) => {
     if (landed) return;
     landed = true;
+    if (flightHandle) { clearTimeout(flightHandle); flightHandle = null; }
+    stage.classList.remove("is-flying");
     stage.classList.add("landed");
-    playTier(tier.id);
+    stage.classList.toggle("just-landed", animate && !skipped);
+    const card = stage.closest(".reveal-card");
+    if (card) {
+      card.classList.remove("flight-pending");
+      if (animate) card.classList.add("flight-revealed");
+    }
+    const fanfareDelay = animate && !skipped ? FANFARE_DELAY_MS : 0;
+    if (fanfareDelay) {
+      if (fanfareHandle) clearTimeout(fanfareHandle);
+      fanfareHandle = setTimeout(() => { fanfareHandle = null; playTier(tier.id); }, fanfareDelay);
+    } else {
+      playTier(tier.id);
+    }
   };
-  if (fresh) playSfx("plane");
-  if (!fresh || reduce) {
+  if (!animate) {
+    if (fresh) playSfx("plane");
     land();
     return;
   }
-  const t = setTimeout(() => { flightHandle = null; land(); }, 850);
-  flightHandle = t;
-  stage.addEventListener("click", () => {
-    if (t) clearTimeout(t);
-    flightHandle = null;
-    land();
+  playSfx("plane");
+  flightHandle = setTimeout(() => { flightHandle = null; land(); }, FLIGHT_MS);
+  stage.addEventListener("click", () => land(true));
+  stage.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      event.preventDefault();
+      land(true);
+    }
   });
 }
 
@@ -432,6 +465,7 @@ function renderReveal(fresh = false) {
   const prompt = day.prompts[idx];
   const result = state.results[idx];
   const tier = result.status === "scored" ? TIERS[result.tierIdx] : null;
+  const flightPending = result.status === "scored" && fresh && !prefersReducedMotion();
   const top = prompt.answers.slice(0, 5);
   const userInTop = result.status === "scored" && top.some((_, i) => i === result.answerIndex);
   const userRow = result.status === "scored" && !userInTop && prompt.answers[result.answerIndex]
@@ -464,8 +498,8 @@ function renderReveal(fresh = false) {
 
   app.innerHTML = `
     ${renderMasthead()}
-    <section class="reveal-card ${verdictClass}" aria-live="polite">
-      ${result.status === "scored" ? flightStageHtml(result.tierIdx) : ""}
+    <section class="reveal-card ${verdictClass}${flightPending ? " flight-pending" : ""}" aria-live="polite">
+      ${result.status === "scored" ? flightStageHtml(result.tierIdx, flightPending) : ""}
       <div class="prompt-top">
         <span class="chip chip-domain">${domainArt(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
@@ -503,6 +537,7 @@ function renderReveal(fresh = false) {
   next.addEventListener("click", () => {
     playSfx("click");
     if (flightHandle) { clearTimeout(flightHandle); flightHandle = null; }
+    if (fanfareHandle) { clearTimeout(fanfareHandle); fanfareHandle = null; }
     if (state.current >= 6) {
       state.phase = "done";
       state.completedAt = Date.now();

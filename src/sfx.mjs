@@ -4,7 +4,7 @@
 // or block gameplay.
 
 const LS_KEY = "rankrillion.muted";
-const VOLUME = 0.65;
+const VOLUME = 1.0;
 
 const SOUNDS = {
   click: "./assets/sfx/click.mp3",
@@ -108,7 +108,7 @@ export function tick(sec) {
   if (!Number.isInteger(sec)) return;
   if (sec === lastTickSec) return;
   lastTickSec = sec;
-  play("tick", 0.5);
+  play("tick", 0.8);
 }
 
 export function resetTick() {
@@ -123,7 +123,7 @@ export function preload() {
 // Tier fanfare keyed by tier id (e.g. "deepcut" -> tier-deepcut.mp3).
 export function playTier(tierId) {
   if (!tierId) return;
-  play("tier-" + tierId, 0.55);
+  play("tier-" + tierId, 0.9);
 }
 
 function toggleHtml() {

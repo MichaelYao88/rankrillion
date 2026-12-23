@@ -26,7 +26,8 @@ test("normalizeText folds case, accents, punctuation, st and dotted abbreviation
 test("tier ladder matches the agreed ranks and points", () => {
   const expected = [
     [1, 0, 100], [2, 1, 85], [3, 1, 85], [4, 2, 60], [9, 2, 60],
-    [10, 3, 30], [19, 3, 30], [20, 4, 15], [40, 4, 15], [41, 5, 10], [300, 5, 10],
+    [10, 3, 30], [19, 3, 30], [20, 4, 15], [40, 4, 15], [41, 4, 15],
+    [98, 4, 15], [99, 5, 10], [300, 5, 10],
   ];
   for (const [rank, tierIdx, points] of expected) {
     const got = tierForRank(rank, true, 196);
@@ -40,11 +41,11 @@ test("tier ladder matches the agreed ranks and points", () => {
 });
 
 test("tier cutoffs scale by percentage from the 196-country baseline", () => {
-  assert.deepEqual(tierCutoffs(196), { deep: 3, ishow: 9, immigrant: 19, tourist: 40 });
-  assert.deepEqual(tierCutoffs(1200), { deep: 19, ishow: 56, immigrant: 117, tourist: 245 });
-  assert.deepEqual(tierCutoffs(100), { deep: 2, ishow: 5, immigrant: 10, tourist: 21 });
-  assert.deepEqual(tierCutoffs(55), { deep: 2, ishow: 3, immigrant: 6, tourist: 12 });
-  assert.deepEqual(tierCutoffs(20), { deep: 2, ishow: 3, immigrant: 4, tourist: 5 });
+  assert.deepEqual(tierCutoffs(196), { deep: 3, ishow: 9, immigrant: 19, tourist: 98 });
+  assert.deepEqual(tierCutoffs(1200), { deep: 19, ishow: 56, immigrant: 117, tourist: 600 });
+  assert.deepEqual(tierCutoffs(100), { deep: 2, ishow: 5, immigrant: 10, tourist: 50 });
+  assert.deepEqual(tierCutoffs(55), { deep: 2, ishow: 3, immigrant: 6, tourist: 28 });
+  assert.deepEqual(tierCutoffs(20), { deep: 2, ishow: 3, immigrant: 4, tourist: 10 });
   assert.deepEqual(tierCutoffs(5), { deep: 2, ishow: 3, immigrant: 4, tourist: 5 });
   assert.equal(tierForRank(19, true, 1200).id, "deepcut");
   assert.equal(tierForRank(20, true, 1200).id, "ishowspeed");
@@ -52,12 +53,29 @@ test("tier cutoffs scale by percentage from the 196-country baseline", () => {
   assert.equal(tierForRank(57, true, 1200).id, "immigrant");
   assert.equal(tierForRank(117, true, 1200).id, "immigrant");
   assert.equal(tierForRank(118, true, 1200).id, "tourist");
-  assert.equal(tierForRank(245, true, 1200).id, "tourist");
-  assert.equal(tierForRank(246, true, 1200).id, "npc");
+  assert.equal(tierForRank(600, true, 1200).id, "tourist");
+  assert.equal(tierForRank(601, true, 1200).id, "npc");
+  assert.equal(tierForRank(10, true, 20).id, "tourist");
+  assert.equal(tierForRank(11, true, 20).id, "npc");
   assert.equal(tierForRank(2, true, 5).id, "deepcut");
   assert.equal(tierForRank(3, true, 5).id, "ishowspeed");
   assert.equal(tierForRank(4, true, 5).id, "immigrant");
   assert.equal(tierForRank(5, true, 5).id, "tourist");
+});
+
+test("NPC starts immediately after the top 50% (ceil(n/2)) boundary", () => {
+  assert.equal(tierForRank(98, true, 196).id, "tourist");
+  assert.equal(tierForRank(99, true, 196).id, "npc");
+  assert.equal(tierForRank(600, true, 1200).id, "tourist");
+  assert.equal(tierForRank(601, true, 1200).id, "npc");
+  assert.equal(tierForRank(28, true, 55).id, "tourist");
+  assert.equal(tierForRank(29, true, 55).id, "npc");
+  for (const n of [20, 55, 100, 196, 500, 1200]) {
+    const boundary = Math.ceil(n / 2);
+    assert.equal(tierForRank(boundary, true, n).id, "tourist", `n=${n} rank ${boundary}`);
+    assert.equal(tierForRank(boundary + 1, true, n).id, "npc", `n=${n} rank ${boundary + 1}`);
+    assert.equal(tierCutoffs(n).tourist, boundary, `n=${n} tourist cutoff`);
+  }
 });
 
 test("tied #1 removes One in a Rankrillion and puts ranks through the Deep Cut cutoff in Deep Cut", () => {
