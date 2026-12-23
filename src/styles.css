@@ -104,6 +104,8 @@ button, input { font: inherit; }
 
 /* Header / footer */
 .site-header {
+  position: relative;
+  z-index: 2;
   width: min(100% - 32px, 980px);
   margin: 0 auto;
   padding: 18px 0 10px;
@@ -112,6 +114,7 @@ button, input { font: inherit; }
   justify-content: space-between;
   gap: 14px 20px;
   flex-wrap: wrap;
+  transition: opacity 0.35s ease;
 }
 .header-actions { display: inline-flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .brand {
@@ -146,6 +149,8 @@ button, input { font: inherit; }
 .sound-label { font-family: var(--font-pixel); font-size: 0.56rem; letter-spacing: 0.04em; }
 
 .site-footer {
+  position: relative;
+  z-index: 2;
   width: min(100% - 32px, 980px);
   margin: 0 auto;
   padding: 24px 0 34px;
@@ -153,17 +158,29 @@ button, input { font: inherit; }
   font-size: 0.8rem;
   text-align: center;
   border-top: 2px solid var(--line-soft);
+  transition: opacity 0.35s ease;
 }
 .site-footer p { margin: 6px 0; }
 .site-footer a { color: var(--muted); }
 
 .shell {
+  position: relative;
+  z-index: 2;
   width: min(100% - 32px, 880px);
   margin: 0 auto;
   padding: 14px 0 48px;
   flex: 1;
   outline: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
 }
+body.journey-active { overflow: hidden; }
+body.journey-active #app {
+  opacity: 0;
+  transform: translateY(-14px);
+  pointer-events: none;
+}
+body.journey-active .site-header { opacity: 0.45; }
+body.journey-active .site-footer { opacity: 0; pointer-events: none; }
 .page-shell { width: min(100% - 32px, 920px); }
 
 /* Shared buttons — chunky pixel bevels */
@@ -460,134 +477,271 @@ button, input { font: inherit; }
 .reveal-actions { display: flex; justify-content: flex-end; }
 .btn-next { min-width: 190px; }
 
-/* Destination flight banner */
-.flight-stage {
-  position: relative;
+/* Back-layer journey */
+.journey-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
-  width: 100%;
-  height: clamp(170px, 24vw, 210px);
-  margin: 0 0 18px;
-  border: 2px solid var(--tc, var(--line));
-  border-radius: 6px;
+  pointer-events: none;
   background: #040a13;
-  box-shadow: 0 4px 0 var(--ink), inset 0 2px 0 rgba(140, 231, 255, 0.12);
-  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.35s ease;
   image-rendering: pixelated;
 }
-.flight-stage::after {
-  content: "";
+.journey-backdrop.is-visible {
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+.journey-dest-layer {
   position: absolute;
-  left: 0; right: 0; bottom: 0; height: 44%;
-  background: linear-gradient(180deg, transparent, rgba(4, 9, 18, 0.62));
-  pointer-events: none;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.38s ease;
+  will-change: opacity;
 }
-.dest-bg {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
+.journey-dest-layer.active { opacity: 1; }
+.journey-dest-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  image-rendering: pixelated; image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transform: scale(1.06);
+  transform-origin: center;
 }
-.flight-trail {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
+.journey-dest-layer.active .journey-dest-img {
+  animation: journeyDrift 6s ease-out both;
+}
+@keyframes journeyDrift {
+  from { transform: scale(1.11) translate3d(-1.4%, 0, 0); }
+  to { transform: scale(1.04) translate3d(1.1%, -0.7%, 0); }
+}
+.journey-scrim {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(4, 9, 18, 0.24) 0%, rgba(4, 9, 18, 0.04) 42%, rgba(4, 9, 18, 0.64) 100%),
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(4, 9, 18, 0.45) 100%);
+  opacity: 0.78;
+  transition: opacity 0.35s ease;
 }
-.flight-trail path {
+.journey-backdrop.is-landed .journey-scrim,
+body.journey-landed .journey-scrim {
+  opacity: 1;
+  background:
+    radial-gradient(120% 90% at 50% 45%, rgba(4, 9, 18, 0.12) 35%, rgba(4, 9, 18, 0.62) 100%),
+    linear-gradient(180deg, rgba(4, 9, 18, 0.72) 0%, rgba(5, 11, 22, 0.68) 50%, rgba(4, 9, 18, 0.82) 100%);
+}
+.journey-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+body.journey-landed .journey-path { opacity: 0; }
+.journey-path-base {
   fill: none;
-  stroke: rgba(255, 246, 219, 0.85);
-  stroke-width: 3;
+  stroke: rgba(255, 246, 219, 0.3);
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 0.5 30;
+  stroke-dasharray: 1 22;
+  filter: drop-shadow(0 0 2px rgba(255, 210, 120, 0.25));
+  vector-effect: non-scaling-stroke;
+}
+.journey-path-mask {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
-  filter: drop-shadow(0 0 3px rgba(255, 210, 120, 0.55));
+  vector-effect: non-scaling-stroke;
 }
-.flight-stage:not(.landed) .flight-trail path {
-  animation: trailDraw 1.15s linear forwards;
+.journey-path.drawing .journey-path-mask {
+  animation: journeyPathDraw var(--leg-ms, 850ms) linear forwards;
 }
-@keyframes trailDraw {
-  from { stroke-dashoffset: 1000; }
+@keyframes journeyPathDraw {
   to { stroke-dashoffset: 0; }
 }
-
-.flight-plane {
+.journey-path-dots {
+  fill: none;
+  stroke: rgba(255, 246, 219, 0.98);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 16;
+  filter: drop-shadow(0 0 4px rgba(255, 210, 120, 0.85)) drop-shadow(0 0 8px rgba(100, 240, 255, 0.45));
+  vector-effect: non-scaling-stroke;
+}
+.journey-traveler {
   position: absolute;
-  width: 48px; height: 48px;
-  left: 2%; top: 78%;
+  left: -4%;
+  top: 72%;
+  width: clamp(58px, 9vw, 90px);
+  height: auto;
   transform: translate(-50%, -50%);
-  filter: drop-shadow(2px 3px 0 rgba(4, 10, 20, 0.6));
-  z-index: 2;
-  pointer-events: none;
-}
-.flight-stage:not(.landed) .flight-plane {
-  animation: flightArc 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-@keyframes flightArc {
-  0%   { left: 2%; top: 78%; transform: translate(-50%, -50%) rotate(0deg) scale(0.7); opacity: 0; }
-  10%  { opacity: 1; }
-  25%  { left: 20%; top: 42%; transform: translate(-50%, -50%) rotate(-8deg) scale(1); }
-  50%  { left: 42%; top: 24%; transform: translate(-50%, -50%) rotate(-10deg) scale(1.05); }
-  72%  { left: 62%; top: 40%; transform: translate(-50%, -50%) rotate(-4deg) scale(1); }
-  90%  { left: 76%; top: 56%; transform: translate(-50%, -50%) rotate(7deg) scale(0.95); }
-  100% { left: 82%; top: 64%; transform: translate(-50%, -50%) rotate(12deg) scale(1); opacity: 1; }
-}
-.flight-stage.landed .flight-plane {
-  left: 82%; top: 64%;
-  transform: translate(-50%, -50%) rotate(12deg);
-  animation: none;
-  opacity: 1;
-}
-
-.touchdown-ring {
-  position: absolute;
-  left: 82%; top: 64%;
-  width: 26px; height: 26px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 3px solid rgba(255, 232, 156, 0.9);
-  box-shadow: 0 0 16px 5px rgba(255, 208, 116, 0.5);
+  filter: drop-shadow(3px 4px 0 rgba(4, 10, 20, 0.6)) drop-shadow(0 0 8px rgba(100, 240, 255, 0.25));
   opacity: 0;
+  z-index: 3;
   pointer-events: none;
-  z-index: 1;
+  will-change: left, top, transform, opacity;
 }
-.flight-stage:not(.landed) .touchdown-ring {
-  animation: touchdown 0.5s ease-out 0.85s forwards;
+.journey-traveler.traveling {
+  opacity: 1;
+  animation-duration: var(--leg-ms, 850ms);
+  animation-timing-function: cubic-bezier(0.35, 0.05, 0.3, 1);
+  animation-fill-mode: forwards;
+  animation-iteration-count: 1;
 }
-@keyframes touchdown {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+.journey-backdrop[data-transport="walk"] .journey-traveler.traveling { animation-name: journeyWalk; }
+.journey-backdrop[data-transport="bike"] .journey-traveler.traveling { animation-name: journeyBike; }
+.journey-backdrop[data-transport="train"] .journey-traveler.traveling { animation-name: journeyTrain; }
+.journey-backdrop[data-transport="plane"] .journey-traveler.traveling { animation-name: journeyPlane; }
+.journey-backdrop[data-transport="heli"] .journey-traveler.traveling { animation-name: journeyHeli; }
+.journey-backdrop[data-transport="rocket"] .journey-traveler.traveling { animation-name: journeyRocket; }
+
+@keyframes journeyWalk {
+  0%   { left: -4%; top: 74%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  10%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  25%  { left: 21%; top: 72.4%; transform: translate(-50%, -56%) scale(1); }
+  50%  { left: 48%; top: 74.5%; transform: translate(-50%, -44%) scale(1); }
+  75%  { left: 74%; top: 72.5%; transform: translate(-50%, -56%) scale(1); }
+  100% { left: 96%; top: 73.4%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes journeyBike {
+  0%   { left: -4%; top: 74%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  9%   { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  25%  { left: 22%; top: 72.8%; transform: translate(-50%, -54%) scale(1); }
+  50%  { left: 48%; top: 74.8%; transform: translate(-50%, -46%) scale(1); }
+  75%  { left: 73%; top: 72.8%; transform: translate(-50%, -54%) scale(1); }
+  100% { left: 96%; top: 73.5%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes journeyTrain {
+  0%   { left: -4%; top: 75%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  8%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { left: 96%; top: 75%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes journeyPlane {
+  0%   { left: -4%; top: 56%; opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(0.7); }
+  10%  { opacity: 1; transform: translate(-50%, -50%) rotate(-14deg) scale(1); }
+  50%  { left: 50%; top: 29%; transform: translate(-50%, -50%) rotate(-6deg) scale(1.02); }
+  100% { left: 96%; top: 42%; opacity: 1; transform: translate(-50%, -50%) rotate(8deg) scale(1); }
+}
+@keyframes journeyHeli {
+  0%   { left: -4%; top: 44%; opacity: 0; transform: translate(-50%, -50%) rotate(-4deg) scale(0.7); }
+  10%  { opacity: 1; transform: translate(-50%, -54%) rotate(-2deg) scale(1); }
+  35%  { left: 34%; top: 30%; transform: translate(-50%, -48%) rotate(0deg) scale(1.02); }
+  65%  { left: 66%; top: 33%; transform: translate(-50%, -56%) rotate(2deg) scale(1); }
+  100% { left: 96%; top: 38%; opacity: 1; transform: translate(-50%, -50%) rotate(4deg) scale(1); }
+}
+@keyframes journeyRocket {
+  0%   { left: -4%; top: 60%; opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(0.65); }
+  12%  { opacity: 1; transform: translate(-50%, -50%) rotate(-24deg) scale(1); }
+  50%  { left: 50%; top: 25%; transform: translate(-50%, -50%) rotate(-26deg) scale(1.04); }
+  100% { left: 96%; top: 30%; opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
 }
 
-.dest-chip {
+.journey-hud {
   position: absolute;
-  right: 10px; bottom: 10px;
-  z-index: 3;
-  max-width: calc(100% - 20px);
-  padding: 6px 11px;
-  border-radius: 3px;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 720px);
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px 9px;
+  border-radius: 8px;
+  background: rgba(4, 10, 19, 0.8);
+  border: 2px solid rgba(126, 184, 226, 0.35);
+  box-shadow: 0 4px 0 rgba(4, 10, 20, 0.65), inset 0 1px 0 rgba(140, 231, 255, 0.12);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: var(--text);
+  text-align: center;
+  z-index: 4;
+  transition: opacity 0.3s ease;
+}
+body.journey-landed .journey-hud { opacity: 0; }
+.journey-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  max-width: 420px;
+  margin: 0 auto 7px;
+}
+.journey-rail::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(119, 220, 153, 0.5), rgba(246, 196, 83, 0.45), rgba(126, 184, 226, 0.18));
+  opacity: 0.5;
+}
+.journey-stop {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 2px solid rgba(126, 184, 226, 0.35);
+  background: rgba(6, 16, 31, 0.84);
+  opacity: 0.55;
+  filter: grayscale(0.7);
+  transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+.journey-stop img { width: 20px; height: 20px; display: block; }
+.journey-stop.passed { opacity: 0.9; filter: none; border-color: rgba(119, 220, 153, 0.7); }
+.journey-stop.current {
+  opacity: 1;
+  filter: none;
+  border-color: var(--gold);
+  transform: scale(1.12);
+  box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.18), 0 0 12px rgba(246, 196, 83, 0.4);
+}
+.journey-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.journey-mode {
   font-family: var(--font-pixel);
   font-size: 0.58rem;
-  letter-spacing: 0.05em;
-  line-height: 1.4;
-  color: #101623;
-  background: linear-gradient(180deg, #ffe9b0, var(--tc, var(--gold)) 60%, #dfa63e);
-  border: 2px solid var(--ink);
-  box-shadow: 0 3px 0 var(--ink);
-  opacity: 0;
-  pointer-events: none;
-  overflow-wrap: anywhere;
+  letter-spacing: 0.04em;
+  color: var(--gold-soft);
+  text-transform: uppercase;
 }
-.flight-stage:not(.landed) .dest-chip {
-  animation: chipPop 0.3s steps(2, end) 0.9s forwards;
+.journey-sep { color: var(--faint); }
+.journey-dest-name { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.journey-hint {
+  margin-top: 5px;
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  animation: journeyHintPulse 1.6s ease-in-out infinite;
 }
-.flight-stage.landed .dest-chip {
-  opacity: 1;
-  animation: none;
+@keyframes journeyHintPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
 }
-@keyframes chipPop {
-  from { opacity: 0; transform: translateY(8px) scale(0.85); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+.reveal-card.journey-wait { opacity: 0; pointer-events: none; }
 
 /* Results */
 .results-card::before { background: linear-gradient(90deg, var(--teal), var(--gold), var(--coral)); }
@@ -708,7 +862,10 @@ button, input { font: inherit; }
 
 @media (max-width: 640px) {
   .site-header { padding-top: 14px; }
-  .flight-stage { height: clamp(135px, 40vw, 160px); }
+  .journey-hud { width: calc(100% - 18px); padding: 8px 10px; bottom: max(10px, env(safe-area-inset-bottom, 10px)); }
+  .journey-stop { width: 26px; height: 26px; }
+  .journey-stop img { width: 17px; height: 17px; }
+  .journey-hint { font-size: 0.58rem; }
   .site-nav a { font-size: 0.82rem; padding: 6px 8px; }
   .sound-label { display: none; }
   .definition-grid { grid-template-columns: 1fr; }
@@ -731,4 +888,9 @@ button, input { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 480px) {
+  /* Let long value strings wrap on phones so answer names keep a readable column. */
+  .rank-row .rank-value { white-space: normal; max-width: 24vw; }
 }

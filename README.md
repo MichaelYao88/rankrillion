@@ -8,7 +8,7 @@ Live site: **https://michaelyao88.github.io/rankrillion/**
 
 ## How scoring works
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the classic rank column below, while larger city/frame fields scale the cutoffs proportionally and small region fields keep at least one answer per tier until they run out. Exact cutoffs are computed per prompt and frozen.
+Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the classic rank column below, while larger city/frame fields scale the Deep Cut / IshowSpeed / Immigrant cutoffs proportionally, Tourist always covers the rest of the top 50%, and small region fields keep at least one answer per tier until they run out. Exact cutoffs are computed per prompt and frozen.
 
 | Tier | 196-country reference | General cutoff | Points |
 |---|---|---|---:|
@@ -16,13 +16,13 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 | ⛏️ **Deep Cut** | #2–3 | top ~1.53% | 85 |
 | 🎥 **IshowSpeed** (Cultural Ambassador) | #4–9 | top ~4.59% | 60 |
 | 🛂 **Immigrant** | #10–19 | top ~9.69% | 30 |
-| 🧳 **Tourist** | #20–40 | top ~20.41% | 15 |
-| 🧍 **NPC** | #41+ | rest | 10 |
+| 🧳 **Tourist** | #20–98 | top 50% | 15 |
+| 🧍 **NPC** | #99+ | not in the top 50% | 10 |
 
 - Ties use competition ranking and stay together.
 - If #1 is tied, there is no One in a Rankrillion for that prompt; every entry through the Deep Cut cutoff gets Deep Cut.
 - Maximum per day is **700** — seven One in a Rankrillions.
-- Examples: a 1,200-answer field cuts at ranks 19 / 56 / 117 / 245. A 55-answer field cuts at ranks 2 / 3 / 6 / 12.
+- Examples: a 1,200-answer field cuts at ranks 19 / 56 / 117 / 600. A 55-answer field cuts at ranks 2 / 3 / 6 / 28.
 
 ## What's in a day
 

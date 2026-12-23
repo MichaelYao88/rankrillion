@@ -4,8 +4,8 @@ import {
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
 } from "./game-core.mjs";
 import {
-  play as playSfx, tick as tickSfx, resetTick, playTier, preload as preloadSfx,
-  mountSoundToggle,
+  play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
+  preload as preloadSfx, mountSoundToggle,
 } from "./sfx.mjs";
 
 const LS_PREFIX = "rankrillion:v6:";
@@ -26,6 +26,38 @@ const fmtDateShort = iso => new Date(iso + "T00:00:00Z").toLocaleDateString("en-
 const domainIcon = d => (d === "city" ? "🌆" : "🌍");
 const domainName = d => (d === "city" ? "City" : "Country");
 const MASCOT = "./assets/art/mascot-explorer.png";
+
+const JOURNEY_ART = {
+  walk: "./assets/art/travel-walk.png",
+  bike: "./assets/art/travel-bike.png",
+  train: "./assets/art/travel-train.png",
+  plane: "./assets/art/travel-plane.png",
+  heli: "./assets/art/travel-heli.png",
+  rocket: "./assets/art/travel-rocket.png",
+};
+const JOURNEY_STAGES = [
+  { tierId: "npc", transport: "walk", mode: "Walking", img: JOURNEY_ART.walk },
+  { tierId: "tourist", transport: "bike", mode: "Cycling", img: JOURNEY_ART.bike },
+  { tierId: "immigrant", transport: "train", mode: "Train", img: JOURNEY_ART.train },
+  { tierId: "ishowspeed", transport: "plane", mode: "Plane", img: JOURNEY_ART.plane },
+  { tierId: "deepcut", transport: "heli", mode: "Helicopter", img: JOURNEY_ART.heli },
+  { tierId: "rankrillion", transport: "rocket", mode: "Rocket", img: JOURNEY_ART.rocket },
+];
+const JOURNEY_PATHS = {
+  walk: "M -4 73 C 24 70, 70 76, 100 73",
+  bike: "M -4 74 C 26 71, 68 77, 100 73",
+  train: "M -4 76 C 30 74, 70 77, 100 74",
+  plane: "M -4 54 C 22 30, 64 24, 100 42",
+  heli: "M -4 42 C 26 28, 62 30, 100 38",
+  rocket: "M -4 60 C 22 30, 68 18, 100 30",
+};
+const JOURNEY_SOUNDS = [
+  "leg-1", "leg-2", "leg-3", "leg-4", "leg-5", "leg-6", "journey-land",
+];
+const STAGE_MS = 850;
+const LANDING_BEAT_MS = 500;
+const FANFARE_DELAY_MS = 350;
+
 const domainArt = d => {
   const src = d === "city" ? "./assets/art/icon-city.png" : "./assets/art/icon-country.png";
   const alt = d === "city" ? "City icon" : "Country icon";
@@ -48,8 +80,10 @@ let isToday = true;
 let banner = "";
 let timerHandle = null;
 let countdownHandle = null;
-let flightHandle = null;
 let shareUrl = "";
+let journeyTimers = [];
+let journeyToken = 0;
+let activeJourney = null;
 
 function dataUrl(rel) {
   return new URL(rel, import.meta.url).href;
@@ -88,10 +122,24 @@ function saveState() {
   try { localStorage.setItem(LS_PREFIX + state.date, JSON.stringify(state)); } catch { /* ignore */ }
 }
 
+function clearJourneyTimers() {
+  for (const id of journeyTimers) clearTimeout(id);
+  journeyTimers = [];
+}
+
+function journeyLater(fn, ms) {
+  const id = setTimeout(() => {
+    journeyTimers = journeyTimers.filter(t => t !== id);
+    fn();
+  }, ms);
+  journeyTimers.push(id);
+  return id;
+}
+
 function clearTimers() {
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   if (countdownHandle) { clearInterval(countdownHandle); countdownHandle = null; }
-  if (flightHandle) { clearTimeout(flightHandle); flightHandle = null; }
+  clearJourneyTimers();
 }
 
 function renderMasthead() {
@@ -186,6 +234,7 @@ function sourceHtml(prompt) {
 }
 
 function renderPrompt() {
+  resetJourneyBackdrop();
   const prompt = day.prompts[state.current];
   const isCity = prompt.domain === "city";
   app.innerHTML = `
@@ -370,48 +419,321 @@ function tierBadge(tierIdx, extraClass = "") {
   </span>`;
 }
 
-function flightStageHtml(tierIdx) {
-  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
-  const label = (tier.destName || tier.name || "").toUpperCase();
-  return `
-    <div class="flight-stage tier-${tierIdx}" id="flightStage" tabindex="0"
-      role="img" aria-label="Flight landing at ${esc(tier.destName || tier.name)}">
-      <img class="dest-bg pix" src="${tier.destImg || ""}" alt="" width="240" height="135" decoding="async" draggable="false" />
-      <svg class="flight-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M 2 78 C 24 34, 62 14, 82 64" pathLength="1000" />
-      </svg>
-      <span class="touchdown-ring" aria-hidden="true"></span>
-      <img class="flight-plane pix" src="./assets/art/plane.png" alt="" width="48" height="48" decoding="async" draggable="false" />
-      <span class="dest-chip">LANDED · ${esc(label)}</span>
-    </div>`;
+function prefersReducedMotion() {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Start the flight-and-landing animation for a scored reveal, or resolve it
-// instantly (already landed) when skipped, resumed, or reduced-motion is set.
-function runFlight(tierIdx, fresh) {
-  const stage = $("#flightStage");
-  if (!stage) return;
-  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
-  const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let landed = false;
-  const land = () => {
-    if (landed) return;
-    landed = true;
-    stage.classList.add("landed");
-    playTier(tier.id);
-  };
-  if (fresh) playSfx("plane");
-  if (!fresh || reduce) {
-    land();
-    return;
+function stageForTierIdx(tierIdx) {
+  const n = Math.max(0, Math.min(5, Number.isInteger(tierIdx) ? tierIdx : 5));
+  const stageIndex = 5 - n;
+  return { ...JOURNEY_STAGES[stageIndex], stage: stageIndex + 1 };
+}
+
+function tierForStage(stage) {
+  return TIER_BY_ID.get(stage.tierId) || TIERS.find(t => t.id === stage.tierId) || TIERS[TIERS.length - 1];
+}
+
+function ensureJourneyBackdrop() {
+  let el = document.getElementById("journeyBackdrop");
+  if (el) return el;
+  const stops = JOURNEY_STAGES.map((stage, i) =>
+    `<span class="journey-stop" data-stage="${i + 1}" data-transport="${stage.transport}">
+      <img class="pix" src="${stage.img}" alt="" width="20" height="20" decoding="async" draggable="false" />
+    </span>`
+  ).join("");
+  el = document.createElement("div");
+  el.id = "journeyBackdrop";
+  el.className = "journey-backdrop";
+  el.setAttribute("aria-hidden", "true");
+  el.dataset.leg = "1";
+  el.dataset.transport = "walk";
+  el.dataset.dest = "npc";
+  el.style.setProperty("--leg-ms", `${STAGE_MS}ms`);
+  el.innerHTML = `
+    <div class="journey-dest-layer">
+      <img class="journey-dest-img pix" src="./assets/art/dest-npc.png" alt="" decoding="async" draggable="false" />
+    </div>
+    <div class="journey-dest-layer">
+      <img class="journey-dest-img pix" src="./assets/art/dest-npc.png" alt="" decoding="async" draggable="false" />
+    </div>
+    <div class="journey-scrim"></div>
+    <svg class="journey-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <mask id="journeyPathMask" maskUnits="userSpaceOnUse" x="-5" y="-5" width="110" height="110">
+          <path id="journeyPathMaskPath" class="journey-path-mask" d="${JOURNEY_PATHS.walk}" pathLength="1000" />
+        </mask>
+      </defs>
+      <path id="journeyPathBase" class="journey-path-base" d="${JOURNEY_PATHS.walk}" pathLength="1000" />
+      <path id="journeyPathDots" class="journey-path-dots" d="${JOURNEY_PATHS.walk}" pathLength="1000" mask="url(#journeyPathMask)" />
+    </svg>
+    <img class="journey-traveler pix" src="${JOURNEY_ART.walk}" alt="" decoding="async" draggable="false" />
+    <div class="journey-hud">
+      <div class="journey-rail">${stops}</div>
+      <div class="journey-meta">
+        <span class="journey-mode">Walking</span>
+        <span class="journey-sep">·</span>
+        <span class="journey-dest-name">Airport Parking Lot</span>
+      </div>
+      <div class="journey-hint">Tap / Space to skip</div>
+    </div>
+  `;
+  document.body.append(el);
+  return el;
+}
+
+function preloadJourneyArt() {
+  // Warm the tier portraits so the reveal never shows a cancelled first load.
+  for (const tier of TIERS) {
+    if (!tier.icon) continue;
+    try { const img = new Image(); img.src = tier.icon; } catch { /* ignore */ }
   }
-  const t = setTimeout(() => { flightHandle = null; land(); }, 850);
-  flightHandle = t;
-  stage.addEventListener("click", () => {
-    if (t) clearTimeout(t);
-    flightHandle = null;
-    land();
+  if (typeof Image === "undefined") return;
+  const srcs = new Set();
+  for (const stage of JOURNEY_STAGES) {
+    if (stage.img) srcs.add(stage.img);
+    const tier = tierForStage(stage);
+    if (tier.destImg) srcs.add(tier.destImg);
+  }
+  for (const src of srcs) {
+    try {
+      const img = new Image();
+      img.src = src;
+    } catch { /* ignore */ }
+  }
+}
+
+function setJourneyPath(transport, draw = true) {
+  const el = ensureJourneyBackdrop();
+  const d = JOURNEY_PATHS[transport] || JOURNEY_PATHS.walk;
+  for (const id of ["journeyPathMaskPath", "journeyPathBase", "journeyPathDots"]) {
+    const path = el.querySelector("#" + id);
+    if (path) path.setAttribute("d", d);
+  }
+  const svg = el.querySelector(".journey-path");
+  if (!svg) return;
+  svg.classList.remove("drawing");
+  if (draw) {
+    void svg.getBoundingClientRect();
+    svg.classList.add("drawing");
+  }
+}
+
+function setJourneyStage(stage, { crossfade = true } = {}) {
+  const el = ensureJourneyBackdrop();
+  const tier = tierForStage(stage);
+  el.dataset.leg = String(stage.stage);
+  el.dataset.transport = stage.transport;
+  el.dataset.dest = tier.id;
+
+  const layers = [...el.querySelectorAll(".journey-dest-layer")];
+  let nextLayer;
+  if (crossfade) {
+    nextLayer = layers.find(layer => !layer.classList.contains("active")) || layers[0];
+  } else {
+    nextLayer = layers.find(layer => layer.classList.contains("active")) || layers[0];
+  }
+  if (nextLayer) {
+    const img = nextLayer.querySelector(".journey-dest-img");
+    if (img && tier.destImg && img.getAttribute("src") !== tier.destImg) img.src = tier.destImg;
+  }
+  for (const layer of layers) layer.classList.toggle("active", layer === nextLayer);
+
+  const modeEl = el.querySelector(".journey-mode");
+  if (modeEl) modeEl.textContent = stage.mode;
+  const destEl = el.querySelector(".journey-dest-name");
+  if (destEl) destEl.textContent = tier.destName || tier.name;
+  el.querySelectorAll(".journey-stop").forEach((stop, i) => {
+    const stopNo = i + 1;
+    stop.classList.toggle("passed", stopNo < stage.stage);
+    stop.classList.toggle("current", stopNo === stage.stage);
   });
+  const traveler = el.querySelector(".journey-traveler");
+  if (traveler && stage.img) traveler.src = stage.img;
+  return el;
+}
+
+function startTravelerLeg(stage) {
+  const el = ensureJourneyBackdrop();
+  const traveler = el.querySelector(".journey-traveler");
+  if (!traveler) return;
+  traveler.src = stage.img || JOURNEY_ART[stage.transport];
+  traveler.classList.remove("traveling");
+  setJourneyPath(stage.transport, true);
+  el.style.setProperty("--leg-ms", `${STAGE_MS}ms`);
+  void traveler.offsetWidth;
+  traveler.classList.add("traveling");
+}
+
+function stopJourneySounds() {
+  for (const name of JOURNEY_SOUNDS) stopSfx(name);
+}
+
+function onJourneySkipClick(event) {
+  if (!activeJourney) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+  skipJourney();
+}
+
+function suppressJourneyKeyUp() {
+  const handler = event => {
+    if (event.key === " " || event.key === "Spacebar" || event.key === "Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+    }
+    window.removeEventListener("keyup", handler, true);
+  };
+  window.addEventListener("keyup", handler, true);
+}
+
+function onJourneySkipKey(event) {
+  if (!activeJourney) return;
+  if (event.key === " " || event.key === "Spacebar" || event.key === "Enter") {
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+    suppressJourneyKeyUp();
+    skipJourney();
+  }
+}
+
+function attachJourneySkip() {
+  window.addEventListener("click", onJourneySkipClick, true);
+  window.addEventListener("keydown", onJourneySkipKey, true);
+}
+
+function detachJourneySkip() {
+  window.removeEventListener("click", onJourneySkipClick, true);
+  window.removeEventListener("keydown", onJourneySkipKey, true);
+}
+
+function startJourney(tierIdx) {
+  clearJourneyTimers();
+  detachJourneySkip();
+  stopJourneySounds();
+  const finalStage = stageForTierIdx(tierIdx);
+  const token = ++journeyToken;
+  activeJourney = { token, finalStage, currentLeg: 0, running: true };
+  const el = ensureJourneyBackdrop();
+  el.classList.remove("is-landed");
+  el.classList.add("is-visible");
+  document.body.classList.add("journey-active");
+  document.body.classList.remove("journey-landed");
+  attachJourneySkip();
+
+  const runLeg = n => {
+    if (!activeJourney || activeJourney.token !== token) return;
+    activeJourney.currentLeg = n;
+    const stage = { ...JOURNEY_STAGES[n - 1], stage: n };
+    setJourneyStage(stage, { crossfade: n > 1 });
+    startTravelerLeg(stage);
+    playSfx("leg-" + n);
+    journeyLater(() => {
+      if (!activeJourney || activeJourney.token !== token) return;
+      if (n < finalStage.stage) runLeg(n + 1);
+      else arriveJourney(token);
+    }, STAGE_MS);
+  };
+  runLeg(1);
+}
+
+function arriveJourney(token) {
+  if (!activeJourney || activeJourney.token !== token) return;
+  const { finalStage } = activeJourney;
+  activeJourney.running = false;
+  const stage = { ...JOURNEY_STAGES[finalStage.stage - 1], stage: finalStage.stage };
+  const el = ensureJourneyBackdrop();
+  setJourneyStage(stage, { crossfade: false });
+  el.classList.add("is-landed");
+  playSfx("journey-land");
+  const tier = tierForStage(finalStage);
+  journeyLater(() => {
+    if (!activeJourney || activeJourney.token !== token) return;
+    playTier(tier.id);
+  }, FANFARE_DELAY_MS);
+  journeyLater(() => {
+    if (!activeJourney || activeJourney.token !== token) return;
+    landJourney(token, false);
+  }, LANDING_BEAT_MS);
+}
+
+function landJourney(token, skipped) {
+  if (!activeJourney || activeJourney.token !== token) return;
+  const { finalStage } = activeJourney;
+  activeJourney = null;
+  clearJourneyTimers();
+  detachJourneySkip();
+  const stage = { ...JOURNEY_STAGES[finalStage.stage - 1], stage: finalStage.stage };
+  const el = ensureJourneyBackdrop();
+  el.classList.add("is-visible", "is-landed");
+  if (skipped) {
+    setJourneyStage(stage, { crossfade: false });
+    setJourneyPath(stage.transport, false);
+  }
+  const traveler = el.querySelector(".journey-traveler");
+  if (traveler) traveler.classList.remove("traveling");
+  document.body.classList.remove("journey-active");
+  document.body.classList.add("journey-landed");
+  const card = $(".reveal-card");
+  if (card) card.classList.remove("journey-wait");
+  const next = $("#nextBtn");
+  if (next) {
+    try { next.focus({ preventScroll: true }); } catch { next.focus(); }
+  }
+}
+
+function skipJourney() {
+  if (!activeJourney) return;
+  const { token, finalStage } = activeJourney;
+  const stage = { ...JOURNEY_STAGES[finalStage.stage - 1], stage: finalStage.stage };
+  clearJourneyTimers();
+  stopJourneySounds();
+  const el = ensureJourneyBackdrop();
+  el.classList.add("is-visible", "is-landed");
+  setJourneyStage(stage, { crossfade: false });
+  setJourneyPath(stage.transport, false);
+  playTier(tierForStage(finalStage).id);
+  landJourney(token, true);
+}
+
+function showLandedReveal(tierIdx, { playFanfare = false } = {}) {
+  clearJourneyTimers();
+  detachJourneySkip();
+  activeJourney = null;
+  stopJourneySounds();
+  const stage = stageForTierIdx(tierIdx);
+  const el = ensureJourneyBackdrop();
+  el.classList.add("is-visible", "is-landed");
+  setJourneyStage(stage, { crossfade: false });
+  setJourneyPath(stage.transport, false);
+  const traveler = el.querySelector(".journey-traveler");
+  if (traveler) traveler.classList.remove("traveling");
+  document.body.classList.remove("journey-active");
+  document.body.classList.add("journey-landed");
+  if (playFanfare) playTier(tierForStage(stage).id);
+}
+
+function resetJourneyBackdrop() {
+  journeyToken += 1;
+  clearJourneyTimers();
+  detachJourneySkip();
+  stopJourneySounds();
+  activeJourney = null;
+  document.body.classList.remove("journey-active", "journey-landed");
+  const el = document.getElementById("journeyBackdrop");
+  if (!el) return;
+  el.classList.remove("is-visible", "is-landed");
+  const traveler = el.querySelector(".journey-traveler");
+  if (traveler) traveler.classList.remove("traveling");
+  const svg = el.querySelector(".journey-path");
+  if (svg) svg.classList.remove("drawing");
+  el.querySelectorAll(".journey-dest-layer").forEach(layer => layer.classList.remove("active"));
+  el.querySelectorAll(".journey-stop").forEach(stop => stop.classList.remove("passed", "current"));
+  el.dataset.leg = "1";
+  el.dataset.transport = "walk";
+  el.dataset.dest = "npc";
 }
 
 function answerRow(a, idx, prompt, userIdx) {
@@ -428,10 +750,13 @@ function answerRow(a, idx, prompt, userIdx) {
 }
 
 function renderReveal(fresh = false) {
+  resetJourneyBackdrop();
   const idx = state.current;
   const prompt = day.prompts[idx];
   const result = state.results[idx];
   const tier = result.status === "scored" ? TIERS[result.tierIdx] : null;
+  const isScored = result.status === "scored";
+  const animateJourney = isScored && fresh && !prefersReducedMotion();
   const top = prompt.answers.slice(0, 5);
   const userInTop = result.status === "scored" && top.some((_, i) => i === result.answerIndex);
   const userRow = result.status === "scored" && !userInTop && prompt.answers[result.answerIndex]
@@ -462,10 +787,14 @@ function renderReveal(fresh = false) {
     verdictMeta = result.guess ? `<strong>${esc(result.guess)}</strong> doesn’t qualify for this prompt.` : "No answer recorded.";
   }
 
+  if (animateJourney) {
+    document.body.classList.add("journey-active");
+    document.body.classList.remove("journey-landed");
+  }
+
   app.innerHTML = `
     ${renderMasthead()}
-    <section class="reveal-card ${verdictClass}" aria-live="polite">
-      ${result.status === "scored" ? flightStageHtml(result.tierIdx) : ""}
+    <section class="reveal-card ${verdictClass}${animateJourney ? " journey-wait" : ""}" aria-live="polite">
       <div class="prompt-top">
         <span class="chip chip-domain">${domainArt(prompt.domain)} ${domainName(prompt.domain)}</span>
         <span class="chip">${esc(prompt.metric.category || "Data")}</span>
@@ -497,12 +826,18 @@ function renderReveal(fresh = false) {
       </div>
     </section>
   `;
-  if (result.status === "scored") runFlight(result.tierIdx, fresh);
+  if (isScored) {
+    if (animateJourney) {
+      startJourney(result.tierIdx);
+    } else {
+      showLandedReveal(result.tierIdx, { playFanfare: fresh && prefersReducedMotion() });
+    }
+  }
   const next = $("#nextBtn");
-  next.focus();
+  if (!animateJourney) next.focus();
   next.addEventListener("click", () => {
     playSfx("click");
-    if (flightHandle) { clearTimeout(flightHandle); flightHandle = null; }
+    resetJourneyBackdrop();
     if (state.current >= 6) {
       state.phase = "done";
       state.completedAt = Date.now();
@@ -521,6 +856,7 @@ function renderReveal(fresh = false) {
 
 function renderResults() {
   clearTimers();
+  resetJourneyBackdrop();
   const score = scoreResults(state.results);
   const perfect = score >= MAX_SCORE;
   const url = shareUrl;
@@ -634,6 +970,8 @@ function armAudio() {
 }
 
 async function boot() {
+  ensureJourneyBackdrop();
+  preloadJourneyArt();
   mountSoundToggle(".header-actions");
   armAudio();
   try {

@@ -32,7 +32,7 @@ This file records what we agreed to build, how it works, and what is still open.
 
 Eligible entries are sorted by the metric in the stated direction, then ranked with competition ranking (ties share a rank, the next rank skips accordingly).
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the exact classic ladder; larger fields scale proportionally; small fields keep at least one answer per tier until they run out.
+Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the exact classic ladder; larger fields scale the top cutoffs proportionally, Tourist covers the rest of the top 50%, and small fields keep at least one answer per tier until they run out.
 
 | Tier | 196-answer reference | General cutoff | Points |
 |---|---|---|---:|
@@ -40,8 +40,8 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder. A 19
 | **Deep Cut** ⛏️ | #2–3 | top ~1.53% | 85 |
 | **IshowSpeed (Cultural Ambassador)** 🎥 | #4–9 | top ~4.59% | 60 |
 | **Immigrant** 🛂 | #10–19 | top ~9.69% | 30 |
-| **Tourist** 🧳 | #20–40 | top ~20.41% | 15 |
-| **NPC** 🧍 | #41+ | the rest | 10 |
+| **Tourist** 🧳 | #20–98 | top 50% | 15 |
+| **NPC** 🧍 | #99+ | not in the top 50% | 10 |
 
 Cutoff formula for a field of `N` eligible answers:
 
@@ -49,12 +49,12 @@ Cutoff formula for a field of `N` eligible answers:
 deep      = max(2, ceil(N * 3 / 196))
 ishow     = max(deep + 1, ceil(N * 9 / 196))
 immigrant = max(ishow + 1, ceil(N * 19 / 196))
-tourist   = max(immigrant + 1, ceil(N * 40 / 196))
+tourist   = max(immigrant + 1, ceil(N / 2))
 ```
 
-- Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc.
+- Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc. Ranks through `tourist` (at least the top half, `ceil(N/2)`) are Tourist; anything worse is NPC.
 - **Tied #1** means there is no single Rankrillion. Every entry with rank ≤ `deep` is Deep Cut.
-- Ties stay together. Examples: `N=196` → `{3, 9, 19, 40}`; `N=55` → `{2, 3, 6, 12}`; `N=1200` → `{19, 56, 117, 245}`; `N=5` → `{2, 3, 4, 5}`.
+- Ties stay together. Examples: `N=196` → `{3, 9, 19, 98}`; `N=55` → `{2, 3, 6, 28}`; `N=1200` → `{19, 56, 117, 600}`; `N=5` → `{2, 3, 4, 5}`.
 - Top-3-excluded prompts compute ranks **after** removing rank ≤ 3 entries, so the original #4 can be One in a Rankrillion.
 - Per-prompt max 100; daily max **700**. A perfect day is **💎 One in a Rankrillion**.
 - No prompt ships with fewer than 5 eligible answers or fewer than `min(5, eligible)` distinct values. More than 3 tied at the top drops the prompt.
@@ -192,7 +192,7 @@ Key decisions:
 
 ## 10. Tests
 
-- Tier ladder: percentage cutoffs at 196/55/20/5/1200 answers; unique #1, tied #1, boundaries.
+- Tier ladder: percentage cutoffs at 196/55/20/5/1200 answers; 50% NPC boundary (first NPC rank = ceil(N/2)+1); unique #1, tied #1, boundaries.
 - Competition ranking/ties.
 - `normalizeText`/aliases: U.S.A., UK, Türkiye, Côte d’Ivoire, St. Louis, San Jose ambiguity.
 - Share text, scoring, date/timer helpers.
@@ -236,4 +236,5 @@ Key decisions:
 | 2026-12-23 | Added outside Europe/Asia/Africa/North America/South America/Oceania frames plus city joins. |
 | 2026-12-23 | Added top-3-excluded variants on broad frames; ranks re-based after removing metric ranks 1–3; normal/excluded variants share pair slot. `localStorage` key bumped to v5. |
 | 2026-12-23 | Derived McDonald's restaurant count metric (2024 per-million × 2024 World Bank population, rounded; ≥1 only; lower is deeper) with custom ask “fewer McDonald's restaurants while still having at least one”. Featured pairs with large, mid-size-or-larger and mid-size-or-smaller frames boosted to appear from day 2. |
+| 2026-12-23 | NPC relaxed to anything outside the top 50%: Tourist cutoff is `max(immigrant + 1, ceil(N/2))` (196-field: Tourist #20–98, NPC #99+). |
 | 2026-12-23 | Population size taxonomy aligned: microstates <500k, small <10M, mid-size 10–50M, mid-size or larger ≥10M, mid-size or smaller ≤50M, large >50M, giant >100M. Size frames get hover/focus tooltips (`.term-tip`) in the prompt title and frame label explaining the exact cut. Size frames weight 3×; localStorage key bumped to v6. |
