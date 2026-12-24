@@ -9,7 +9,7 @@
     "build:days": "node tools/build-days.mjs --write --force",
     "check:days": "node tools/build-days.mjs --check",
     "validate": "node tools/validate.mjs",
-    "test": "node --test --test-concurrency=1 tests/game-core.test.mjs tests/data.test.mjs tests/content.test.mjs tests/frame-map.test.mjs tests/share-card.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/game-core.test.mjs tests/data.test.mjs tests/content.test.mjs tests/frame-map.test.mjs tests/share-card.test.mjs tests/report-issue.test.mjs",
     "check": "npm run validate && npm run check:days && npm test"
   },
   "engines": {

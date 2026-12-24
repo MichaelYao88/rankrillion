@@ -352,7 +352,7 @@ test("static pages reference existing local assets and scripts parse", () => {
       assert.ok(fs.existsSync(path.join(root, "src", ref)), `${page} -> missing ${ref}`);
     }
   }
-  for (const js of ["app.mjs", "game-core.mjs", "archive.mjs", "sources.mjs", "menu.mjs"]) {
+  for (const js of ["app.mjs", "game-core.mjs", "archive.mjs", "sources.mjs", "menu.mjs", "report-issue.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(root, "src", js)], { stdio: "pipe" });
   }
   const css = fs.readFileSync(path.join(root, "src", "styles.css"), "utf8");
