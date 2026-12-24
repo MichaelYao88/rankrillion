@@ -357,6 +357,8 @@ test("static pages reference existing local assets and scripts parse", () => {
   }
   const css = fs.readFileSync(path.join(root, "src", "styles.css"), "utf8");
   assert.match(css, /\.term-tip:hover::after/);
+  // Mobile prompt view hides the footer so the keyboard can't trigger a scrollbar from the bottom links.
+  assert.match(css, /body\.is-prompt-view \.site-footer\s*\{\s*display:\s*none;/);
   const app = fs.readFileSync(path.join(root, "src", "app.mjs"), "utf8");
   assert.match(app, /function titleHtml/);
   assert.match(app, /data-tooltip=/);

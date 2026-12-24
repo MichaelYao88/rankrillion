@@ -1599,16 +1599,7 @@ body.is-results-view .journey-traveler-wrap {
     margin-top: 5px;
   }
   body.is-prompt-view .site-footer {
-    width: calc(100% - 16px);
-    padding: 4px 0 6px;
-    font-size: 0.68rem;
-    border-top: none;
-  }
-  body.is-prompt-view .site-footer p:first-child {
     display: none;
-  }
-  body.is-prompt-view .site-footer p {
-    margin: 2px 0;
   }
 }
 
@@ -1656,8 +1647,7 @@ body.is-results-view .journey-traveler-wrap {
     margin-top: 4px;
   }
   body.is-prompt-view .site-footer {
-    padding: 2px 0 4px;
-    font-size: 0.64rem;
+    display: none;
   }
 }
 
