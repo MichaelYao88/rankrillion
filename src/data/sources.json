@@ -1,8 +1,8 @@
 {
   "snapshot": {
     "repo": "MichaelYao88/rankd",
-    "commit": "4b8a89fbd6a67ad35b2230464be8e1754a309041",
-    "syncedAt": "2026-12-23T11:03:10.972Z"
+    "commit": "44fe9c2d4743e0889d8d5f86eb0e28b9d9b75615",
+    "syncedAt": "2026-12-24T09:40:07.368Z"
   },
   "frames": [
     {
@@ -2429,6 +2429,51 @@
       "sensitive": true
     },
     {
+      "id": "homeless-rate",
+      "domain": "country",
+      "title": "Homelessness rate",
+      "category": "Society",
+      "direction": "high",
+      "stat": "People experiencing homelessness per 100,000 residents",
+      "unit": "per 100k",
+      "year": "2020-2026",
+      "source": "OECD Affordable Housing Database (HC3.1), one-night count; via Our World in Data (2026)",
+      "sourceUrl": "https://ourworldindata.org/grapher/homelessness-rate-point-in-time-count",
+      "caveat": "One-night counts for each country's latest year (2020-2026). Countries count different forms of homelessness and some include only shelters, so small gaps are not meaningful.",
+      "rankdTitle": "Homelessness Rate",
+      "sensitive": false
+    },
+    {
+      "id": "europe-box-office-2024",
+      "domain": "country",
+      "title": "Cinema box office",
+      "category": "Economy",
+      "direction": "high",
+      "stat": "Gross box office revenue, 2024, in US dollars",
+      "unit": "US$m",
+      "year": "2024",
+      "source": "International Union of Cinemas (UNIC), European box office 2024, via UK Cinema Association; converted at ECB 2024 annual average rates",
+      "sourceUrl": "https://cinemauk.org.uk/the-industry/facts-and-figures/international-comparison/box-office",
+      "caveat": "UNIC's 2024 box office for 32 European countries, converted to US dollars at 2024 average ECB rates. Seven countries whose currencies the ECB does not publish are left out; euro countries use the euro directly.",
+      "rankdTitle": "European Box Office",
+      "sensitive": false
+    },
+    {
+      "id": "sex-workers",
+      "domain": "country",
+      "title": "Sex worker estimates",
+      "category": "Mature",
+      "direction": "high",
+      "stat": "Estimated sex workers per 100,000 residents",
+      "unit": "per 100k",
+      "year": "2012-2019",
+      "source": "UNAIDS, Sex Workers: Size Estimates, compiled in Wikipedia's Prostitution statistics by country (rows consistent with the published count and population)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Prostitution_statistics_by_country",
+      "caveat": "UNAIDS country estimates from mostly 2016-2018. Countries use different methods and definitions, some count only female sex workers, and a few rows with inconsistent published figures were dropped.",
+      "rankdTitle": "Sex Worker Estimates",
+      "sensitive": true
+    },
+    {
       "id": "city-traffic-congestion",
       "domain": "city",
       "title": "Traffic congestion",
@@ -2727,6 +2772,21 @@
       "caveat": "Merged from two public sources: Wikipedia's worldwide list (the 2023–2024 ranking of the 50 highest-rate cities plus its broader \"Other statistics\" table, latest year 2017–2024 per city) and UNODC's official city-level intentional homicide rates for cities reporting 2023 (mostly Europe). Where a city appears in both, the Wikipedia row is kept. City boundaries, reporting years and police-recording practices differ by country; UNODC figures come from national authorities and may use a different city definition than the Wikipedia table.",
       "rankdTitle": "City Homicide (Wikipedia worldwide + UNODC 2023)",
       "sensitive": true
+    },
+    {
+      "id": "bar-density",
+      "domain": "city",
+      "title": "Bars for its size",
+      "category": "Cities",
+      "direction": "high",
+      "stat": "Bars per 100,000 residents",
+      "unit": "per 100k",
+      "year": "2018-2025",
+      "source": "World Cities Culture Forum, CREATIVE Data Explorer 2025 (city bar counts and resident population, 2018-2025)",
+      "sourceUrl": "https://worldcitiescultureforum.com/data-explorer-cities/",
+      "caveat": "Each city's own registry supplies bar counts, from licensing lists to business directories, and city borders vary (Melbourne counts its inner city only). Counts are not strictly comparable; years run 2018-2025.",
+      "rankdTitle": "Bar Density",
+      "sensitive": false
     }
   ]
 }

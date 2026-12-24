@@ -277,7 +277,7 @@ test("every metrics.json title has a clean descriptive topic", () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const metrics = JSON.parse(fs.readFileSync(path.join(root, "content", "metrics.json"), "utf8"));
   const all = Object.values(metrics).flat();
-  assert.equal(all.length, 113);
+  assert.equal(all.length, 117);
   for (const metric of all) {
     const topic = topicName(metric);
     assert.ok(topic.length > 0, metric.title);
@@ -674,21 +674,6 @@ test("eligibleSuggestions deduplicates and honors the match-length floor", () =>
   const hits = eligibleSuggestions(prompt, "new york");
   assert.equal(hits.length, 1);
   assert.equal(hits[0].name, "New York City");
-});
-
-test("rejectionMessage says top-N excluded instead of blaming the frame", () => {
-  const prompt = {
-    domain: "country",
-    frameless: false,
-    excludedTop: 3,
-    excludedPlaces: [["Switzerland", "CHE"]],
-    metric: { id: "unodc-homicide" },
-    frame: { articleNoun: "a country outside Oceania", label: "countries outside Oceania" },
-    answers: [answer("France", "FRA", "🇫🇷", 1, 1, 100, 0, [])],
-  };
-  const tables = { country: { "unodc-homicide": ["CHE", "JPN", "FRA"] }, city: {} };
-  assert.equal(rejectionMessage(prompt, "Switzerland", rejectionPlaces, tables), "Switzerland is one of the top 3 excluded from this prompt — try another.");
-  assert.equal(rejectionMessage(prompt, "Japan", rejectionPlaces, tables), "Japan isn't a country outside Oceania.");
 });
 
 test("rejectionMessage never says 'isn't a country/city' on frameless prompts", () => {

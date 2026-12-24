@@ -52,7 +52,7 @@ test("metric config and catalog agree, including the unlocked sensitive datasets
       assert.ok(m.deep.length > 5);
     }
   }
-  assert.equal(cfg.city.length, 20);
+  assert.equal(cfg.city.length, 21);
   assert.ok(cfg.country.length >= 90);
   const derived = catalog.datasets["mcdonalds-restaurants-2024"];
   assert.ok(derived, "derived McDonald's count dataset should exist");
@@ -337,7 +337,7 @@ test("generated day files are current (dry-run check matches)", () => {
 });
 
 test("static pages reference existing local assets and scripts parse", () => {
-  const pages = ["index.html", "how-to-play.html", "archive.html", "about.html"];
+  const pages = ["index.html", "how-to-play.html", "archive.html", "preview.html", "about.html"];
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, "src", page), "utf8");
     assert.match(html, /<title>[^<]+<\/title>/);
@@ -352,7 +352,7 @@ test("static pages reference existing local assets and scripts parse", () => {
       assert.ok(fs.existsSync(path.join(root, "src", ref)), `${page} -> missing ${ref}`);
     }
   }
-  for (const js of ["app.mjs", "game-core.mjs", "archive.mjs", "sources.mjs", "menu.mjs", "report-issue.mjs"]) {
+  for (const js of ["app.mjs", "game-core.mjs", "archive.mjs", "preview.mjs", "sources.mjs", "menu.mjs", "report-issue.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(root, "src", js)], { stdio: "pipe" });
   }
   const css = fs.readFileSync(path.join(root, "src", "styles.css"), "utf8");
@@ -368,4 +368,36 @@ test("static pages reference existing local assets and scripts parse", () => {
   for (const js of ["sync-rankd.mjs", "build-days.mjs", "lib/csv.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(root, "tools", js)], { stdio: "pipe" });
   }
+});
+
+test("shortlist metrics are synced with their source values", () => {
+  const catalog = readJson("content/catalog.json").datasets;
+  const metrics = readJson("content/metrics.json");
+  const ids = [...metrics.country, ...metrics.city].map(m => m.id);
+  for (const id of ["homeless-rate", "bar-density", "europe-box-office-2024", "sex-workers"]) {
+    assert.ok(ids.includes(id), id + " configured");
+    assert.ok(catalog[id], id + " synced");
+  }
+  const val = (id, key) => {
+    const ds = catalog[id];
+    const row = ds.domain === "city" ? ds.rows.find(r => r[0] === key) : ds.rows.find(r => r[0] === key);
+    assert.ok(row, id + " " + key);
+    return ds.domain === "city" ? row[3] : row[1];
+  };
+  assert.equal(catalog["homeless-rate"].rows.length, 25);
+  assert.equal(val("homeless-rate", "GBR"), 583.7);
+  assert.equal(val("homeless-rate", "DEU"), 582.9);
+  assert.equal(val("homeless-rate", "JPN"), 2.1);
+  assert.equal(catalog["bar-density"].rows.length, 23);
+  assert.equal(val("bar-density", "Vienna"), 347.6);
+  assert.equal(val("bar-density", "São Paulo"), 295.2);
+  assert.equal(val("bar-density", "Taipei"), 2);
+  assert.equal(catalog["europe-box-office-2024"].rows.length, 32);
+  assert.equal(val("europe-box-office-2024", "FRA"), 1458.8);
+  assert.equal(val("europe-box-office-2024", "POL"), 283.4);
+  assert.equal(catalog["sex-workers"].rows.length, 103);
+  assert.equal(val("sex-workers", "SLE"), 3244.9);
+  assert.equal(val("sex-workers", "KEN"), 346.5);
+  assert.equal(catalog["sex-workers"].sensitive, true);
+  assert.equal(catalog["homeless-rate"].sensitive, false);
 });

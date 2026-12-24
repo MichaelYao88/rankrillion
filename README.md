@@ -2,7 +2,7 @@
 
 **Seven prompts a day. Any eligible country or city scores. The closer to #1, the deeper the tier.**
 
-Rankrillion is a daily data-ranking game built from the [rankd](https://github.com/MichaelYao88/rankd) country and city tables. Prompts read **“Name a ___ with ___”**: the blank is an optional **frame** (who qualifies) and the rest is a **metric** plus direction. You name any eligible country or city — its rank on the metric decides your tier. Some prompts are frameless, some use broad frames like *outside Europe*, and some exclude the top 3 ranked answers.
+Rankrillion is a daily data-ranking game built from the [rankd](https://github.com/MichaelYao88/rankd) country and city tables. Prompts read **“Name a ___ with ___”**: the blank is an optional **frame** (who qualifies) and the rest is a **metric** plus direction. You name any eligible country or city — its rank on the metric decides your tier. Some prompts are frameless, some use broad frames like *outside Europe*, and every framed prompt excludes the metric's #1 answer so the same metric never repeats the same leaderboard.
 
 Live site: **https://michaelyao88.github.io/rankrillion/**
 
@@ -33,7 +33,7 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 - After each accepted answer: tier, points, top five, frame rule, metric source and caveat.
 - **Size tooltips:** population-size terms in titles and frame labels are dotted; hover or focus shows the exact World Bank 2024 cut (e.g. “Large = population over 50 million”).
 - Same prompts for everyone, rolled over at 00:00 UTC.
-- No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v6:<date>`).
+- No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v7:<date>`).
 - **Real places only:** administrative regions, provinces, prefectures, districts, counties, townships, cantonments and arrondissements are dropped from city tables. The 4,620-row WHO PM2.5 table is resolved onto the core city tables (keeping the highest reading where service-area rows collapse), so labels like “Riyadh Region” disappear instead of masquerading as cities.
 - **One city, one name:** the same real city appears under many spellings across datasets (“New York City” vs “New York, NY”/“New York”, “Quebec City” vs “Quebec”, “Taipei” vs “Taipei City”, “Guadalajara” vs “Guadalajara, Mexico”). Each resolves to a single canonical city with one display name and every other spelling as an alias, so any spelling of the same place scores. Different-state US cities stay distinct (“Portland, OR” ≠ “Portland, ME”), as do metro-area labels like “New York, NY-NJ-PA”. The canonical identity lives in `content/city-duplicates.json`.
 - **Fuzzy spelling:** answers still match on exact name and alias first; if neither hits, a normalized Levenshtein similarity ≥ 0.80 (e.g. “Soth Africa” → “South Africa”, “Philidelphia” → “Philadelphia”) is accepted and flagged in the reveal verdict. Inputs under four characters, gibberish, and a known place that isn’t eligible for the prompt are never fuzzy-corrected.
@@ -43,9 +43,9 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 ```text
 content/
   countries.json         196-country snapshot from rankd country_attributes.csv
-  catalog.json           normalized metric rows from rankd (93 country + 21 city = 114 metrics; 26 sensitive), including derived McDonald's restaurant counts
+  catalog.json           normalized metric rows from rankd (93 country + 20 city = 113 metrics; 25 sensitive), including derived McDonald's restaurant counts
   metrics.json           curated metric allowlist and prompt wording (sensitive flags)
-  frames.json            113 frame definitions (59 country incl. USA context-only + 54 city), including outside-*, frameless and population-size frames with tooltips
+  frames.json            114 frame definitions (60 country incl. USA context-only + 54 city), including outside-*, frameless and population-size frames with tooltips
   clubs.json             10 curated club/culture memberships (EU, OECD, NATO, Arab League, former communist, island nations, …)
   regions.json           16 UN M49 subregions (East/Southeast/South/Central/Western Asia, African/European subregions, Central America, Caribbean)
   featured.json          featured metric+frame pairs (McDonald's count with large / mid-size-or-larger / mid-size-or-smaller)
@@ -53,7 +53,7 @@ content/
   city-aliases.json      common city aliases
   city-duplicates.json   same-city variants folded into one canonical city (display name + aliases)
 PLAN.md                  founding plan and decisions log
-src/                     static site (index, archive, how-to-play, about)
+src/                     static site (index, archive, preview, how-to-play, about)
   app.mjs                daily game UI
   game-core.mjs          pure rules, matching, scoring, sharing
   data/
@@ -119,13 +119,15 @@ Frames can be:
 
 Frames are meant to be instantly recognisable groups — geography, population bands, income, clubs, language and history — not arbitrary thresholds on another dataset.
 
-A prompt can also carry **`excludedTop: 3`** on broad frames (worldwide and outside-*): the top three ranks on the metric are removed from the eligible set and everyone else is re-ranked, giving a fresh #1. Broad-frame candidates are generated both with and without this twist, sharing one pair slot so the normal and excluded variants never both appear.
+**Natural frames exclude the metric's #1 answer.** A framed candidate is only kept when the frame's membership does not contain any place tied for #1 on the metric's base ranking. So one-person households (led by Norway) can appear as *outside Europe* (Japan leads), and tallest-building prompts can use frames that actually exclude Dubai rather than reusing the same skyscraper leaderboard. Data-derived scope frames are mandatory and exempt, and curated featured pairs in `content/featured.json` keep their intentional size slices.
 
-Prompt copy is generated as `Name <frame article noun> with <metric comparative phrase>.` (or `that has`/`and has` after “without”/relative-clause frames), e.g. “Name a country outside Europe with more alcohol drunk per person (top 3 excluded).” The subline is the “X goes deeper” line.
+Prompt copy is generated as `Name <frame article noun> with <metric comparative phrase>.` (or `that has`/`and has` after “without”/relative-clause frames), e.g. “Name a country outside Europe with more one-person households.” The subline is the “X goes deeper” line.
 
-Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule (normal/excluded variants share a slot); same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; 18-1,500 eligible entries; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots; frameless frames get an 8× weight so plain worldwide prompts recur; population-size frames get 3×; feature pairs in `content/featured.json` get an 80× boost from day 2 (guarantees the McDonald's count prompts with large, mid-size-or-larger and mid-size-or-smaller frames). A metric can carry a `weight`. Derived metrics (`derived.from` + `perMillionTimesPopulation`) are computed at sync from a per-million rate and 2024 population. See `tools/build-days.mjs`.
+Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule; same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; no two prompts on the same metric share the same top 3 answers; 18-1,500 eligible entries; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots; frameless frames get an 8× weight so plain worldwide prompts recur; population-size frames get 3×; feature pairs in `content/featured.json` get an 80× boost from day 2 (guarantees the McDonald's count prompts with large, mid-size-or-larger and mid-size-or-smaller frames). A metric can carry a `weight`. Derived metrics (`derived.from` + `perMillionTimesPopulation`) are computed at sync from a per-million rate and 2024 population. See `tools/build-days.mjs`.
 
-Two extra rules keep prompts honest about coverage. First, a metric whose rows cover only a geographic subset is pinned to a **scope frame** detected from the actual rows — US-only city metrics (`us-city-obesity`, `us-city-life-expectancy`, `us-metro-median-home-price`) get “US cities”, and `holocaust-jewish-losses` (Europe-only countries) gets “European countries” — so they never appear frameless or under a broader frame that hides their scope; city metrics whose rows are worldwide keep the frameless city frame (the “OECD cities” *label* on `city-population-density` / `city-days-above-35` is not trusted). Second, among a metric's framed candidates, any that produce a different #1 than the frameless (or scope) #1 are preferred, and framed candidates that keep the base #1 are dropped when at least one frame changes it (featured pairs are exempt) — so framed prompts usually reveal a fresh #1.
+One more rule keeps prompts honest about coverage: a metric whose rows cover only a geographic subset is pinned to a **scope frame** detected from the actual rows — US-only city metrics (`us-city-obesity`, `us-city-life-expectancy`, `us-metro-median-home-price`) get “US cities”, and `holocaust-jewish-losses` (Europe-only countries) gets “European countries” — so they never appear frameless or under a broader frame that hides their scope; city metrics whose rows are worldwide keep the frameless city frame (the “OECD cities” *label* on `city-population-density` / `city-days-above-35` is not trusted). An explicit `scopeFrame` on a metric (e.g. Northern Hemisphere female homicide) is treated as a chosen frame and still has to pass the #1-exclusion rule.
+
+A future-days preview archive lives at `src/preview.html`: it lists the scheduled questions for days after today (UTC) and links straight into each day via `?d=YYYY-MM-DD`.
 
 ## Deployment
 

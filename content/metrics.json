@@ -687,6 +687,28 @@
       "direction": "high",
       "deep": "more stabbing deaths go deeper",
       "sensitive": true
+    },
+    {
+      "id": "homeless-rate",
+      "title": "Homelessness rate",
+      "category": "Society",
+      "direction": "high",
+      "deep": "a higher homelessness rate goes deeper"
+    },
+    {
+      "id": "europe-box-office-2024",
+      "title": "Cinema box office",
+      "category": "Economy",
+      "direction": "high",
+      "deep": "higher cinema box office revenue goes deeper"
+    },
+    {
+      "id": "sex-workers",
+      "title": "Sex worker estimates",
+      "category": "Mature",
+      "direction": "high",
+      "deep": "more estimated sex workers per 100,000 people goes deeper",
+      "sensitive": true
     }
   ],
   "city": [
@@ -831,6 +853,13 @@
       "direction": "high",
       "deep": "a higher murder rate goes deeper",
       "sensitive": true
+    },
+    {
+      "id": "bar-density",
+      "title": "Bars for its size",
+      "category": "Cities",
+      "direction": "high",
+      "deep": "more bars per 100,000 residents goes deeper"
     }
   ]
 }

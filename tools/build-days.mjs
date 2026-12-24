@@ -598,7 +598,9 @@ function countryAnswerAliases(iso3) {
 
 function rankEntries(entries, direction) {
   const dir = direction === "low" ? 1 : -1;
-  const sorted = entries.slice().sort((a, b) => {
+  // Clone entries before assigning ranks: callers reuse the raw entry objects
+  // and an in-place rank mutation leaks one ranking into another.
+  const sorted = entries.map(e => ({ ...e })).sort((a, b) => {
     const d = (a.value - b.value) * dir;
     if (d !== 0) return d;
     return (a.iso3 + a.name).localeCompare(b.iso3 + b.name);
@@ -617,12 +619,8 @@ function sentenceCase(text) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
-function makeCandidate(domain, metric, frame, rawEntries, excludeTop = 0) {
-  const ranked = rankEntries(rawEntries, metric.direction);
-  const kept = excludeTop > 0 ? rankEntries(ranked.filter(e => e.rank > excludeTop), metric.direction) : ranked;
-  // Remember which entries the top-N exclusion removed so the client can say so
-  // honestly instead of blaming the frame.
-  const excludedEntries = excludeTop > 0 ? ranked.filter(e => e.rank <= excludeTop) : [];
+function makeCandidate(domain, metric, frame, rawEntries) {
+  const kept = rankEntries(rawEntries, metric.direction);
   const uniqueTop = kept.filter(e => e.rank === 1).length === 1;
   const answers = kept.map(e => {
     const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, kept.length);
@@ -635,41 +633,37 @@ function makeCandidate(domain, metric, frame, rawEntries, excludeTop = 0) {
     : /\bwithout\b/.test(noun)
       ? `Name ${noun} that has ${ask}`
       : `Name ${noun} with ${ask}`;
-  const title = excludeTop > 0 ? `${titleBase} (top ${excludeTop} excluded).` : `${titleBase}.`;
-  const topicBase = `${metric.title} in ${frame.label}`;
-  const topic = excludeTop > 0 ? `${topicBase} (top ${excludeTop} excluded)` : topicBase;
+  const title = `${titleBase}.`;
+  const topic = `${metric.title} in ${frame.label}`;
+  const topSignature = kept.slice(0, 3).map(e => e.iso3 + "|" + normalizeText(e.name)).join("|");
   return {
     domain,
     metricId: metric.id,
     frameId: frame.id,
     pairKey: metric.id + "|" + frame.id,
-    excludeTop,
-    excludedPlaces: excludedEntries.map(e => [e.name, e.iso3]),
-    featured: excludeTop === 0 && featuredPairs.has(metric.id + "|" + frame.id),
+    featured: featuredPairs.has(metric.id + "|" + frame.id),
     metric,
     frame,
     eligible: kept.length,
     answers,
-    signature: domain + "|" + metric.id + "|" + excludeTop + "|" + kept.map(e => domain === "country" ? e.iso3 : `${e.iso3}:${normalizeText(e.name)}`).join(","),
+    topSignature,
+    signature: domain + "|" + metric.id + "|" + kept.map(e => domain === "country" ? e.iso3 : `${e.iso3}:${normalizeText(e.name)}`).join(","),
     title,
     topic,
     question: `${sentenceCase(metric.deep)}.`,
   };
 }
 
-function candidateEligible(domain, metric, frame, rawEntries, excludeTop) {
+function candidateEligible(domain, metric, frame, rawEntries) {
   if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) return null;
-  const ranked = rankEntries(rawEntries, metric.direction);
-  const kept = excludeTop > 0 ? rankEntries(ranked.filter(e => e.rank > excludeTop), metric.direction) : ranked;
+  const kept = rankEntries(rawEntries, metric.direction);
   if (kept.length < MIN_ELIGIBLE || kept.length > MAX_ELIGIBLE) return null;
   const distinctValues = new Set(kept.map(e => e.value)).size;
   if (distinctValues < Math.min(5, kept.length)) return null;
   const topTie = kept.filter(e => e.rank === 1).length;
   if (topTie > 3) return null;
-  return makeCandidate(domain, metric, frame, rawEntries, excludeTop);
+  return makeCandidate(domain, metric, frame, rawEntries);
 }
-
-const BROAD_FRAME_RE = /^(?:all-countries|cities|outside-|in-outside-)/;
 
 // ---------------------------------------------------------------------------
 // FIX 2: scope detection for partial-coverage metrics
@@ -818,6 +812,12 @@ function buildCandidatesForDomain(domain) {
       weight: Number(mcfg.weight) || 1,
     };
     const scopeFrameId = metricScopeFrame(domain, ds, mcfg);
+    // Data-derived scope frames (single-country, single-continent, sparse club
+    // coverage) are mandatory because the metric only covers that scope. An
+    // explicit mcfg.scopeFrame (e.g. Northern Hemisphere female homicide) is a
+    // chosen frame and is held to the same top-#1 exclusion rule as any other.
+    const dataScoped = !!scopeFrameId && !mcfg.scopeFrame;
+    const disincludeTop = metricBaseTop(domain, metric, ds, null);
     const perSignature = new Map();
     for (const frame of frameList) {
       if (frame.contextOnly) continue;
@@ -878,17 +878,23 @@ function buildCandidatesForDomain(domain) {
         }
       }
       if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) continue;
-      const variants = [0];
-      if (BROAD_FRAME_RE.test(frame.id)) variants.push(3);
-      for (const excludeTop of variants) {
-        const cand = candidateEligible(domain, metric, frame, rawEntries, excludeTop);
-        if (!cand) continue;
-        // Frames that produce the same set for the same metric are duplicate prompts.
-        // Prefer in-usa when it is present, otherwise the earliest configured frame.
-        const existing = perSignature.get(cand.signature);
-        const prefer = c => (c.frameId === "in-usa" ? -1 : 0);
-        if (!existing || prefer(cand) < prefer(existing)) perSignature.set(cand.signature, cand);
+      // Natural frames must disinclude the metric's base #1 answer, so a frame
+      // never republishes the same #1 puzzle. Frameless worldwide is the base,
+      // data-derived scope frames are mandatory, and featured pairs are curated
+      // size slices that intentionally reuse the base metric.
+      const isBaseFrame = !!frame.frameless || (dataScoped && frame.id === scopeFrameId);
+      const isFeatured = featuredPairs.has(metric.id + "|" + frame.id);
+      if (!isBaseFrame && !isFeatured && disincludeTop.size) {
+        const frameIds = new Set(rawEntries.map(e => e.iso3 + "|" + normalizeText(e.name)));
+        if ([...disincludeTop].some(id => frameIds.has(id))) continue;
       }
+      const cand = candidateEligible(domain, metric, frame, rawEntries);
+      if (!cand) continue;
+      // Frames that produce the same set for the same metric are duplicate prompts.
+      // Prefer in-usa when it is present, otherwise the earliest configured frame.
+      const existing = perSignature.get(cand.signature);
+      const prefer = c => (c.frameId === "in-usa" ? -1 : 0);
+      if (!existing || prefer(cand) < prefer(existing)) perSignature.set(cand.signature, cand);
     }
     let metricCands = [...perSignature.values()];
     // FIX 3: prefer framed candidates whose #1 differs from the base universe's #1.
@@ -934,6 +940,7 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
     const usageMetric = new Map();
     const usageFrame = new Map();
     const usedPairs = new Set();
+    const usedTopSigs = new Set();
     const plan = [];
     let ok = true;
     for (let day = 1; day <= DAY_COUNT && ok; day++) {
@@ -947,6 +954,7 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
           !framesToday.has(c.frameId) &&
           !metricsToday.has(c.metricId) &&
           !usedPairs.has(c.pairKey) &&
+          !usedTopSigs.has(c.metricId + "|" + c.topSignature) &&
           (!lastMetric.has(c.metricId) || day - lastMetric.get(c.metricId) >= METRIC_GAP) &&
           (!lastFrame.has(c.frameId) || day - lastFrame.get(c.frameId) >= FRAME_GAP)
         );
@@ -977,6 +985,7 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
         metricsToday.add(pick.metricId);
         if (pick.metric.sensitive) sensitiveToday += 1;
         usedPairs.add(pick.pairKey);
+        usedTopSigs.add(pick.metricId + "|" + pick.topSignature);
         usageMetric.set(pick.metricId, (usageMetric.get(pick.metricId) || 0) + 1);
         usageFrame.set(pick.frameId, (usageFrame.get(pick.frameId) || 0) + 1);
         lastMetric.set(pick.metricId, day);
@@ -1031,8 +1040,6 @@ function buildAll() {
       topic: c.topic,
       question: c.question,
       frameless: !!c.frame.frameless,
-      excludedTop: c.excludeTop || 0,
-      ...(c.excludeTop > 0 ? { excludedPlaces: c.excludedPlaces } : {}),
       frame: {
         id: c.frame.id,
         label: c.frame.label,

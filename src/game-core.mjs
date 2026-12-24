@@ -352,16 +352,6 @@ export function rejectionMessage(prompt, rawInput, places, baseTables) {
   if (!matches.length) return null;
 
   const name = matches[0].name;
-  // Places removed by a "top N excluded" rule are in the metric's table (and
-  // usually inside the frame), so say that instead of blaming the frame.
-  const excluded = Array.isArray(prompt.excludedPlaces) ? prompt.excludedPlaces : [];
-  const isExcluded = excluded.some(([exName, exIso]) => matches.some(m =>
-    (m.iso3 === exIso && normalizeText(m.name) === normalizeText(exName))
-    || (domain === "country" && normalizeText(m.name) === normalizeText(exName))));
-  if (isExcluded) {
-    const n = Number(prompt.excludedTop) || excluded.length;
-    return `${name} is one of the top ${n} excluded from this prompt — try another.`;
-  }
   const base = baseTables && baseTables[domain] && baseTables[domain][prompt.metric && prompt.metric.id];
   const inBase = base && matches.some(m => base.includes(domain === "city" ? `${m.iso3}|${m.name}` : m.iso3));
   if (inBase) {

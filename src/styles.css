@@ -286,7 +286,6 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
 .chip img.pix { width: 16px; height: 16px; }
 .chip-domain { color: var(--gold-soft); border-color: rgba(246, 196, 83, 0.45); background: rgba(246, 196, 83, 0.08); }
 .chip-sensitive { color: #ffb3a7; border-color: rgba(255, 122, 89, 0.5); background: rgba(255, 122, 89, 0.12); }
-.chip-excluded { color: var(--gold-soft); border-color: rgba(246, 196, 83, 0.42); background: rgba(246, 196, 83, 0.1); }
 .definition-grid.single { grid-template-columns: 1fr; }
 .term-tip {
   position: relative;
@@ -1090,6 +1089,16 @@ body.journey-landed .journey-hud { opacity: 0; }
 .archive-status.done { background: rgba(121, 223, 157, 0.14); color: var(--green); }
 .archive-status.progress { background: rgba(123, 184, 255, 0.14); color: var(--tier-4); }
 .archive-note { margin-top: 14px; }
+
+/* Future preview */
+.preview-list { list-style: none; padding: 0; margin: 18px 0 10px; display: grid; gap: 14px; }
+.preview-day { list-style: none; border: 2px solid var(--line-soft); background: rgba(5, 14, 26, 0.5); border-radius: 4px; padding: 14px 16px; scroll-margin-top: 16px; }
+.preview-day-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.preview-date { color: var(--muted); font-size: 0.9rem; margin-left: 9px; }
+.preview-play { padding: 9px 13px; font-size: 0.82rem; }
+.preview-prompts { margin: 0; padding-left: 22px; display: grid; gap: 8px; color: #d7dfec; }
+.preview-prompt { line-height: 1.45; }
+.preview-domain { display: inline-block; font-family: var(--font-pixel); font-size: 0.55rem; letter-spacing: 0.06em; color: var(--teal); text-transform: uppercase; margin-right: 8px; min-width: 54px; }
 
 /* Sources */
 #sources { scroll-margin-top: 18px; }

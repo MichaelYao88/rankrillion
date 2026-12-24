@@ -48,8 +48,9 @@ test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or m
       assert.ok((p.question || "").endsWith("."), p.question);
       assert.ok(p.topic && p.topic.length > 3);
       assert.equal(typeof p.frameless, "boolean");
-      assert.ok([0, 3].includes(p.excludedTop), `unexpected excludedTop ${p.excludedTop}`);
-      assert.equal(p.excludedTop === 3, p.title.includes("(top 3 excluded)."), p.title);
+      assert.equal("excludedTop" in p, false, `${p.id} should not carry excludedTop`);
+      assert.equal("excludedPlaces" in p, false, `${p.id} should not carry excludedPlaces`);
+      assert.doesNotMatch(p.title, /excluded/i, p.title);
       assert.equal(p.frameless, !!p.frame.frameless);
       assert.ok(p.frame.rule.length > 3);
       assert.match(p.frame.sourceUrl, /^https?:\/\//);
@@ -146,14 +147,12 @@ test("schedule respects pair, metric, and frame cooldowns", () => {
   }
 });
 
-test("prompts use Name-a wording, can be frameless, and include broad outside frames and top-3-excluded variants", () => {
+test("prompts use Name-a wording, can be frameless, and include broad outside frames", () => {
   const all = days.flatMap(day => day.prompts);
   const frameless = all.filter(p => p.frameless);
-  const excluded = all.filter(p => p.excludedTop === 3);
   const outside = all.filter(p => /^(?:in-)?outside-/.test(p.frame.id));
   assert.ok(frameless.length >= 8, `expected recurring frameless prompts, got ${frameless.length}`);
-  assert.ok(excluded.length >= 8, `expected recurring top-3-excluded prompts, got ${excluded.length}`);
-  assert.ok(outside.length >= 10, `expected broad outside frame prompts, got ${outside.length}`);
+  assert.ok(outside.length >= 6, `expected broad outside frame prompts, got ${outside.length}`);
   assert.ok(outside.some(p => p.frame.id === "outside-europe" || p.frame.id === "in-outside-europe"));
   assert.ok(outside.some(p => p.frame.id === "outside-asia" || p.frame.id === "in-outside-asia"));
   assert.ok(frameless.some(p => p.domain === "country" && p.title.startsWith("Name a country with ")));
@@ -162,12 +161,45 @@ test("prompts use Name-a wording, can be frameless, and include broad outside fr
     assert.equal(p.frame.frameless, true);
     assert.equal(/^Name (?:a|an) (country|city) (?:with|that has|and has)/.test(p.title), true, p.title);
   }
-  for (const p of excluded) {
-    assert.match(p.title, /\(top 3 excluded\)\.$/, p.title);
-  }
   for (const p of all) {
+    assert.doesNotMatch(p.title, /\(top \d+ excluded\)/i, p.title);
     assert.doesNotMatch(p.title, /\bwithout\b.*\bwith\b/, `awkward title: ${p.title}`);
     assert.doesNotMatch(p.title, /\bthat (?:has|drives|have)\b.*\bwith\b/, `awkward title: ${p.title}`);
+  }
+});
+
+test("no two prompts on the same metric share the same top 3 answers", () => {
+  const byMetric = new Map();
+  for (const day of days) {
+    for (const p of day.prompts) {
+      const key = `${p.domain}|${p.metric.id}`;
+      if (!byMetric.has(key)) byMetric.set(key, []);
+      byMetric.get(key).push({ date: day.date, p });
+    }
+  }
+  for (const [key, list] of byMetric) {
+    if (list.length < 2) continue;
+    const seen = new Map();
+    for (const { date, p } of list) {
+      if (p.frameless) continue; // the frameless base prompt is the reference ranking
+      const sig = p.answers.slice(0, 3).map(a => `${a[1]}|${normalizeText(a[0])}`).join(",");
+      assert.equal(seen.has(sig), false, `${key}: ${seen.get(sig)} and ${date} share the same top 3`);
+      seen.set(sig, date);
+    }
+  }
+});
+
+test("natural frames disinclude the metric's base #1 answer", () => {
+  const all = days.flatMap(day => day.prompts);
+  const onePerson = all.filter(p => p.metric.id === "one-person-households");
+  assert.ok(onePerson.length >= 1, "one-person-households should appear in the schedule");
+  for (const p of onePerson) {
+    assert.ok(!p.answers.some(a => a[1] === "NOR"), "Norway is the worldwide #1 and must not be eligible");
+  }
+  const femaleHomicide = all.filter(p => p.metric.id === "unodc-homicide-female");
+  assert.ok(femaleHomicide.length >= 1, "unodc-homicide-female should appear in the schedule");
+  for (const p of femaleHomicide) {
+    assert.ok(!p.answers.some(a => a[1] === "ZAF"), "South Africa is the worldwide #1 and is outside the Northern Hemisphere frame");
   }
 });
 
@@ -176,7 +208,7 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
   const mcd = all.filter(p => p.metric.id === "mcdonalds-restaurants-2024");
   assert.ok(mcd.length >= 1, "McDonald's restaurant count prompt should be in rotation");
   for (const p of mcd) {
-    assert.match(p.title, /^Name a .* with fewer McDonald's restaurants while still having at least one(?: \(top 3 excluded\))?\.$/);
+    assert.match(p.title, /^Name a .* with fewer McDonald's restaurants while still having at least one\.$/);
     assert.equal(p.metric.direction, "low");
     assert.equal(p.answers.some(a => a[3] === 0), false, "McDonald's prompt must only include countries with at least one");
   }

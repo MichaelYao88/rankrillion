@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Future preview — Rankrillion</title>
+  <meta name="description" content="Preview the questions for upcoming Rankrillion daily dives and play them early." />
+  <meta name="theme-color" content="#071121" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/art/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./assets/art/favicon-64.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#preview">Skip to preview</a>
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="Rankrillion home">
+      <img class="brand-mascot pix" src="./assets/art/mascot-explorer.png" width="40" height="40" alt="" decoding="async" draggable="false" />
+      <span>Rankrillion</span>
+    </a>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Main">
+        <a href="./index.html">Play</a>
+        <a href="./how-to-play.html">How to play</a>
+        <a href="./about.html">About</a>
+      </nav>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteMenu">
+        <span class="menu-bar"></span><span class="menu-bar"></span><span class="menu-bar"></span>
+      </button>
+    </div>
+  </header>
+  <div class="menu-scrim" id="menuScrim" hidden></div>
+  <nav id="siteMenu" class="menu-panel" aria-label="Menu" hidden>
+    <p class="menu-panel-title">Menu</p>
+    <a href="./archive.html">Archive &amp; history</a>
+    <a href="./preview.html" aria-current="page">Future preview</a>
+    <a href="./how-to-play.html">How to play</a>
+    <a href="./about.html">About</a>
+  </nav>
+
+  <main id="preview" class="shell page-shell">
+    <div class="page-card">
+      <p class="eyebrow">Upcoming dives</p>
+      <h1>Future preview</h1>
+      <p class="lede">Spoiler warning: this lists the seven questions for each upcoming day. Pick any future day to play it early — progress saves in this browser, and the day joins the regular archive at 00:00 UTC.</p>
+      <div id="previewList"><p class="muted">Loading upcoming days…</p></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Rankrillion is a daily data game built from the rankd country and city tables. No accounts. No trackers.</p>
+    <p><a href="./how-to-play.html">How to play</a> · <a href="./about.html#sources">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
+  </footer>
+  <script type="module" src="./preview.mjs"></script>
+  <script type="module" src="./menu.mjs"></script>
+  <script type="module" src="./clear-stats.mjs"></script>
+</body>
+</html>
