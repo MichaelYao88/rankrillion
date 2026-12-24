@@ -4,6 +4,7 @@ import {
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
+  roundVehicleTimeline, vehicleAtTime,
   popularAnswers, seededAnswerPct,
 } from "./game-core.mjs";
 import {
@@ -52,9 +53,9 @@ const JOURNEY_SOUNDS = [
 const LANDING_BEAT_MS = 500;
 const FANFARE_DELAY_MS = 350;
 
-// Seamless 6-destination panorama (the pre-stitched strip from PR #7).
+// Seamless 11-panel full-length panorama (6 major destinations + 5 full-length transition scenes).
 const PANORAMA_SRC = "./assets/art/world-panorama.jpg";
-const PANORAMA_ASPECT = 4560 / 540;
+const PANORAMA_ASPECT = 9700 / 540;
 
 // Mostly linear travel with soft ease-in/out so the scenery starts moving right away.
 function easeTravel(x) {
@@ -524,17 +525,22 @@ function preloadJourneyArt() {
   }
 }
 
-function applyStage(stage, { pop = true } = {}) {
+function applyDestZone(el, destZone) {
+  if (!destZone) return;
+  const tier = tierForStage(destZone);
+  el.dataset.dest = destZone.tierId || tier.id;
+  const destEl = el.querySelector(".journey-dest-name");
+  if (destEl) destEl.textContent = destZone.destName || tier.destName || tier.name;
+}
+
+function applyStage(stage, { pop = true, destZone = null } = {}) {
   const el = ensureJourneyBackdrop();
   const s = JOURNEY_STAGES[Math.max(0, Math.min(JOURNEY_STAGES.length - 1, stage - 1))];
-  const tier = tierForStage(s);
   el.dataset.leg = String(s.stage);
   el.dataset.transport = s.transport;
-  el.dataset.dest = tier.id;
   const modeEl = el.querySelector(".journey-mode");
   if (modeEl) modeEl.textContent = s.mode;
-  const destEl = el.querySelector(".journey-dest-name");
-  if (destEl) destEl.textContent = s.destName || tier.destName || tier.name;
+  applyDestZone(el, destZone || s);
   el.querySelectorAll(".journey-stop").forEach((stop, i) => {
     const n = i + 1;
     stop.classList.toggle("passed", n < s.stage);
@@ -667,10 +673,16 @@ function startJourney(fromKm, toKm, tierIdx) {
   const startZone = zoneForCumulativeKm(fromKm);
   const endZone = zoneForCumulativeKm(toKm);
   const durationMs = journeyDurationMs(deltaKm);
+  const timeline = roundVehicleTimeline(tierIdx, durationMs);
+  const firstLeg = timeline[0];
+  const finalLeg = timeline[timeline.length - 1];
   const token = ++journeyToken;
   activeJourney = {
     token, fromKm, toKm, deltaKm, tierIdx, startZone, endZone,
-    currentStage: startZone.stage,
+    timeline,
+    currentVehicleStage: firstLeg.stage,
+    finalVehicleStage: finalLeg.stage,
+    currentDestStage: startZone.stage,
     durationMs,
     running: true,
     startTime: performance.now(),
@@ -680,12 +692,12 @@ function startJourney(fromKm, toKm, tierIdx) {
   el.classList.add("is-visible");
   document.body.classList.add("journey-active");
   document.body.classList.remove("journey-landed");
-  applyStage(startZone.stage, { pop: false });
+  applyStage(firstLeg.stage, { pop: false, destZone: startZone });
   applyPanorama(el, panoramaFractionForKm(fromKm));
   applyOdometer(el, fromKm, deltaKm);
   el.dataset.km = String(Math.round(fromKm));
   setTravelerReset(el);
-  playSfx("leg-" + startZone.stage);
+  playSfx(firstLeg.sfx);
   attachJourneySkip();
   journeyRaf = requestAnimationFrame(tickJourney);
 }
@@ -701,10 +713,15 @@ function tickJourney(now) {
   const gp = easeTravel(Math.min(1, T > 0 ? t / T : 1));
   const kmNow = j.fromKm + (j.toKm - j.fromKm) * gp;
   const zoneNow = zoneForCumulativeKm(kmNow);
-  if (zoneNow.stage !== j.currentStage) {
-    j.currentStage = zoneNow.stage;
-    applyStage(zoneNow.stage, { pop: true });
-    playSfx("leg-" + zoneNow.stage);
+  const legNow = vehicleAtTime(j.timeline, t);
+  if (legNow.stage !== j.currentVehicleStage) {
+    j.currentVehicleStage = legNow.stage;
+    j.currentDestStage = zoneNow.stage;
+    applyStage(legNow.stage, { pop: true, destZone: zoneNow });
+    playSfx(legNow.sfx);
+  } else if (zoneNow.stage !== j.currentDestStage) {
+    j.currentDestStage = zoneNow.stage;
+    applyDestZone(el, zoneNow);
   }
 
   if (t >= T) {
@@ -722,11 +739,11 @@ function tickJourney(now) {
 
 function arriveJourney(token) {
   if (!activeJourney || activeJourney.token !== token) return;
-  const { endZone, toKm, deltaKm, tierIdx } = activeJourney;
+  const { endZone, finalVehicleStage, toKm, deltaKm, tierIdx } = activeJourney;
   activeJourney.running = false;
   cancelJourneyFrame();
   const el = ensureJourneyBackdrop();
-  applyStage(endZone.stage, { pop: false });
+  applyStage(finalVehicleStage, { pop: false, destZone: endZone });
   applyPanorama(el, panoramaFractionForKm(toKm));
   applyOdometer(el, toKm, deltaKm);
   el.dataset.km = String(Math.round(toKm));
@@ -764,13 +781,13 @@ function landJourney(token, skipped) {
 
 function skipJourney() {
   if (!activeJourney) return;
-  const { token, endZone, toKm, deltaKm, tierIdx } = activeJourney;
+  const { token, endZone, finalVehicleStage, toKm, deltaKm, tierIdx } = activeJourney;
   cancelJourneyFrame();
   clearJourneyTimers();
   stopJourneySounds();
   const el = ensureJourneyBackdrop();
   el.classList.add("is-visible", "is-landed");
-  applyStage(endZone.stage, { pop: false });
+  applyStage(finalVehicleStage, { pop: false, destZone: endZone });
   applyPanorama(el, panoramaFractionForKm(toKm));
   applyOdometer(el, toKm, deltaKm);
   el.dataset.km = String(Math.round(toKm));
@@ -787,9 +804,11 @@ function showLandedReveal(totalKm, deltaKm, tierIdx, { playFanfare = false } = {
   activeJourney = null;
   stopJourneySounds();
   const zone = zoneForCumulativeKm(totalKm);
+  const timeline = roundVehicleTimeline(tierIdx);
+  const finalLeg = timeline[timeline.length - 1];
   const el = ensureJourneyBackdrop();
   el.classList.add("is-visible", "is-landed");
-  applyStage(zone.stage, { pop: false });
+  applyStage(finalLeg.stage, { pop: false, destZone: zone });
   applyPanorama(el, panoramaFractionForKm(totalKm));
   applyOdometer(el, totalKm, deltaKm);
   el.dataset.km = String(Math.round(totalKm));

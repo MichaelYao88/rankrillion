@@ -8,7 +8,7 @@ import {
   eligibleSuggestions,
   popularAnswers, seededAnswerPct,
 } from "../src/game-core.mjs";
-import { PROMPT_LIMIT_MS, CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm } from "../src/game-core.mjs";
+import { PROMPT_LIMIT_MS, CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, roundVehicleTimeline, vehicleAtTime, cumulativeKm } from "../src/game-core.mjs";
 
 const tiers = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
 const answer = (name, iso3, emoji, value, rank, points, tierIdx, aliases = []) =>
@@ -559,4 +559,58 @@ test("popularAnswers handles small answer pools cleanly", () => {
   assert.ok(two[0].pct > two[1].pct);
 
   assert.deepEqual(popularAnswers({ id: "p0", answers: [] }, 3), []);
+});
+
+test("roundVehicleTimeline escalates vehicles per round tier after a brief walk", () => {
+  const npc = roundVehicleTimeline(5, 2200);
+  assert.deepEqual(npc.map(s => [s.transport, s.sfx, s.startFrac, s.endFrac]), [
+    ["walk", "leg-1", 0, 1],
+  ]);
+
+  const tourist = roundVehicleTimeline(4, 2367);
+  assert.deepEqual(tourist.map(s => [s.transport, s.sfx, s.startFrac, s.endFrac]), [
+    ["walk", "leg-1", 0, 0.22],
+    ["bike", "leg-2", 0.22, 1],
+  ]);
+
+  const immigrant = roundVehicleTimeline(3, 2867);
+  assert.deepEqual(immigrant.map(s => [s.transport, s.sfx, s.startFrac, s.endFrac]), [
+    ["walk", "leg-1", 0, 0.14],
+    ["bike", "leg-2", 0.14, 0.32],
+    ["train", "leg-3", 0.32, 1],
+  ]);
+
+  const ishow = roundVehicleTimeline(2, 3867);
+  assert.deepEqual(ishow.map(s => [s.transport, s.sfx, s.startFrac, s.endFrac]), [
+    ["walk", "leg-1", 0, 0.11],
+    ["train", "leg-3", 0.11, 0.28],
+    ["plane", "leg-4", 0.28, 1],
+  ]);
+
+  const deep = roundVehicleTimeline(1, 4700);
+  assert.deepEqual(deep.map(s => [s.transport, s.sfx, s.startFrac, s.endFrac]), [
+    ["walk", "leg-1", 0, 0.09],
+    ["plane", "leg-4", 0.09, 0.30],
+    ["heli", "leg-5", 0.30, 1],
+  ]);
+
+  const rank = roundVehicleTimeline(0, 5200);
+  assert.deepEqual(rank.map(s => [s.transport, s.sfx, s.startFrac, s.endFrac]), [
+    ["walk", "leg-1", 0, 0.08],
+    ["plane", "leg-4", 0.08, 0.28],
+    ["rocket", "leg-6", 0.28, 1],
+  ]);
+  assert.equal(rank[0].startMs, 0);
+  assert.equal(rank[0].endMs, Math.round(0.08 * 5200));
+  assert.equal(rank[1].startMs, Math.round(0.08 * 5200));
+  assert.equal(rank[2].startMs, Math.round(0.28 * 5200));
+  assert.equal(rank[2].endMs, 5200);
+
+  assert.equal(vehicleAtTime(rank, 0).transport, "walk");
+  assert.equal(vehicleAtTime(rank, 200).transport, "walk");
+  assert.equal(vehicleAtTime(rank, 600).transport, "plane");
+  assert.equal(vehicleAtTime(rank, 2000).transport, "rocket");
+  assert.equal(vehicleAtTime(rank, 99999).transport, "rocket");
+
+  assert.deepEqual(roundVehicleTimeline(null, 2200).map(s => s.transport), ["walk"]);
 });
