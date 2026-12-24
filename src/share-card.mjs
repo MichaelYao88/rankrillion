@@ -5,6 +5,9 @@ import {
   TIERS, TIER_BY_ID, MAX_DISTANCE_KM, MAX_SCORE,
   distanceKm, scoreResults, zoneForCumulativeKm, bestTopic, formatShare, formatDistance,
 } from "./game-core.mjs";
+import {
+  buildDistributionModel, normalCurveWeights, DIST_STEPS, DIST_STEP_KM,
+} from "./distribution.mjs";
 
 export const SHARE_CARD_WIDTH = 1080;
 export const SHARE_CARD_HEIGHT = 1350;
@@ -113,6 +116,7 @@ export function buildShareCardModel(day, results, url = "") {
   const bestTopicValue = best ? best.topic : null;
   const callout = best ? `You know your ${best.topic}!` : "";
   const displayUrl = safeUrl.replace(/^https?:\/\//i, "");
+  const distribution = buildDistributionModel(scoreKm, dayNumber);
 
   return {
     dayNumber,
@@ -124,6 +128,7 @@ export function buildShareCardModel(day, results, url = "") {
     rounds,
     bestTopic: bestTopicValue,
     callout,
+    distribution,
     url: safeUrl,
     displayUrl,
     fileName: `rankrillion-day-${dayNumber}.png`,
@@ -522,13 +527,40 @@ function buildTopicTokens(prefix, topic, suffix) {
   return tokens;
 }
 
+function tokensWidth(tokens, spaceW, font, ctx) {
+  let width = 0;
+  tokens.forEach((token, i) => {
+    if (i > 0 && token.spaceBefore) width += spaceW;
+    width += measureText(ctx, token.text, font);
+  });
+  return width;
+}
+
+function splitTokenToWidth(ctx, token, font, maxWidth) {
+  const fullWidth = measureText(ctx, token.text, font);
+  if (fullWidth <= maxWidth) return [token];
+  const pieces = [];
+  let rest = token.text;
+  let first = true;
+  while (rest.length) {
+    let take = rest.length;
+    while (take > 1 && measureText(ctx, rest.slice(0, take), font) > maxWidth) take -= 1;
+    pieces.push({ ...token, text: rest.slice(0, take), spaceBefore: first ? token.spaceBefore : false });
+    rest = rest.slice(take);
+    first = false;
+  }
+  return pieces;
+}
+
 function layoutTopicLines(ctx, tokens, font, maxWidth) {
   ctx.font = font;
   const spaceW = measureText(ctx, " ", font);
   const lines = [];
   let current = [];
   let currentWidth = 0;
-  for (const token of tokens) {
+  const expanded = [];
+  for (const token of tokens) expanded.push(...splitTokenToWidth(ctx, token, font, maxWidth));
+  for (const token of expanded) {
     const wordW = measureText(ctx, token.text, font);
     const gap = current.length && token.spaceBefore ? spaceW : 0;
     if (current.length && currentWidth + gap + wordW > maxWidth && token.spaceBefore) {
@@ -544,7 +576,27 @@ function layoutTopicLines(ctx, tokens, font, maxWidth) {
   return { lines, spaceW };
 }
 
-function drawTopicBand(ctx, model, y) {
+function trimLineWithEllipsis(ctx, line, spaceW, font, maxWidth) {
+  const tokens = line.tokens.map(token => ({ ...token }));
+  const ellipsis = "…";
+  const ellipsisW = measureText(ctx, ellipsis, font);
+  while (tokens.length) {
+    const width = tokensWidth(tokens, spaceW, font, ctx);
+    if (width + ellipsisW <= maxWidth) break;
+    const last = tokens[tokens.length - 1];
+    if (last.text.length > 1) last.text = last.text.slice(0, -1);
+    else tokens.pop();
+  }
+  const ellipsisToken = {
+    text: ellipsis,
+    color: tokens.length ? tokens[tokens.length - 1].color : COLORS.gold,
+    spaceBefore: false,
+  };
+  tokens.push(ellipsisToken);
+  return { tokens, width: tokensWidth(tokens, spaceW, font, ctx) };
+}
+
+function drawTopicBand(ctx, model, y, fixedHeight = 104) {
   let topic = "";
   if (typeof model.bestTopic === "string") topic = model.bestTopic.trim();
   else if (model.bestTopic && typeof model.bestTopic === "object") topic = String(model.bestTopic.topic || "").trim();
@@ -555,11 +607,12 @@ function drawTopicBand(ctx, model, y) {
   if (!topic) return 0;
   const x0 = 60, contentW = 960;
   const bandY = Math.round(y);
+  const bandHeight = Math.round(fixedHeight);
   const prefix = "You know your ";
   const suffix = "!";
   const maxTextWidth = contentW - 48;
   let chosen = null;
-  for (let size = 42; size >= 20; size -= 2) {
+  for (let size = 34; size >= 20; size -= 2) {
     const font = bodyFont(size, 600);
     const pw = measureText(ctx, prefix, font);
     const tw = measureText(ctx, topic, font);
@@ -570,36 +623,36 @@ function drawTopicBand(ctx, model, y) {
     }
   }
 
-  let bandHeight;
   let lineHeight = 0;
   let linesLayout = null;
   let layoutFont = null;
   if (!chosen) {
-    for (let size = 42; size >= 16; size -= 2) {
+    for (let size = 32; size >= 14; size -= 2) {
       const font = bodyFont(size, 600);
       const tokens = buildTopicTokens(prefix, topic, suffix);
       const layout = layoutTopicLines(ctx, tokens, font, maxTextWidth);
-      if (layout.lines.length <= 2) {
-        chosen = { size };
+      const testLineHeight = Math.round(size * 1.24);
+      if (layout.lines.length <= 2 && layout.lines.length * testLineHeight <= bandHeight - 16) {
         layoutFont = font;
         linesLayout = layout;
-        lineHeight = Math.round(size * 1.28);
+        lineHeight = testLineHeight;
         break;
       }
     }
     if (!layoutFont) {
-      const size = 16;
+      const size = 14;
       const font = bodyFont(size, 600);
       const tokens = buildTopicTokens(prefix, topic, suffix);
       const layout = layoutTopicLines(ctx, tokens, font, maxTextWidth);
-      layout.lines = layout.lines.slice(0, 2);
+      lineHeight = Math.round(size * 1.24);
+      if (layout.lines.length > 2) {
+        const first = layout.lines[0];
+        const second = trimLineWithEllipsis(ctx, layout.lines[1], layout.spaceW, font, maxTextWidth);
+        layout.lines = [first, second];
+      }
       layoutFont = font;
       linesLayout = layout;
-      lineHeight = Math.round(size * 1.28);
     }
-    bandHeight = 30 + linesLayout.lines.length * lineHeight;
-  } else {
-    bandHeight = 92;
   }
 
   // Framed band with pixel accents.
@@ -612,8 +665,8 @@ function drawTopicBand(ctx, model, y) {
   ctx.fillRect(x0, bandY + 3, 8, 3);
   ctx.fillRect(x0 + contentW - 8, bandY + bandHeight - 6, 8, 3);
   ctx.fillStyle = COLORS.goldSoft;
-  ctx.fillRect(x0 + 16, bandY + 14, 4, 4);
-  ctx.fillRect(x0 + contentW - 20, bandY + bandHeight - 18, 4, 4);
+  ctx.fillRect(x0 + 16, bandY + 15, 4, 4);
+  ctx.fillRect(x0 + contentW - 20, bandY + bandHeight - 19, 4, 4);
 
   if (chosen && chosen.font) {
     const startX = Math.round(x0 + (contentW - chosen.total) / 2);
@@ -622,7 +675,8 @@ function drawTopicBand(ctx, model, y) {
     drawText(ctx, topic, startX + chosen.pw, baselineY, { font: chosen.font, fill: COLORS.gold, baseline: "middle" });
     drawText(ctx, suffix, startX + chosen.pw + chosen.tw, baselineY, { font: chosen.font, fill: COLORS.muted, baseline: "middle" });
   } else if (linesLayout) {
-    const top = Math.round(bandY + (bandHeight - linesLayout.lines.length * lineHeight) / 2);
+    const totalLinesHeight = linesLayout.lines.length * lineHeight;
+    const top = Math.round(bandY + (bandHeight - totalLinesHeight) / 2);
     linesLayout.lines.forEach((line, li) => {
       let cursor = Math.round(x0 + (contentW - line.width) / 2);
       const lineY = top + li * lineHeight;
@@ -638,6 +692,195 @@ function drawTopicBand(ctx, model, y) {
   }
 
   return bandHeight;
+}
+
+function drawDistributionPanel(ctx, distribution, x, y, w, h) {
+  const panelX = Math.round(x), panelY = Math.round(y);
+  const panelW = Math.round(w), panelH = Math.round(h);
+  drawPixelPanel(ctx, panelX, panelY, panelW, panelH, {
+    outer: COLORS.ink, border: COLORS.line, fill: COLORS.panel, step: 4, borders: 4,
+  });
+
+  const scoreKm = Number(distribution && distribution.scoreKm) || 0;
+  const distModel = distribution || buildDistributionModel(scoreKm, 0);
+  const params = distModel.params || { meanKm: 28_000, sdKm: 12_000 };
+  const contentX = panelX + 24;
+  const contentR = panelX + panelW - 24;
+  const padTop = panelH < 270 ? 12 : 16;
+
+  const kickerTop = panelY + padTop;
+  drawText(ctx, distModel.kicker || "Distance vs other players", contentX, kickerTop, {
+    font: pixelFont(12), fill: COLORS.teal, baseline: "top",
+  });
+
+  const topText = String(distModel.topLabel || "Top 50%");
+  const badgeFont = pixelFont(13);
+  const badgeW = Math.max(88, Math.round(measureText(ctx, topText, badgeFont)) + 22);
+  const badgeH = 32;
+  const badgeX = contentR - badgeW;
+  const badgeY = kickerTop;
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(badgeX - 2, badgeY - 2, badgeW + 4, badgeH + 4);
+  ctx.fillStyle = COLORS.gold;
+  ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+  ctx.fillStyle = COLORS.goldSoft;
+  ctx.fillRect(badgeX, badgeY, badgeW, 2);
+  drawText(ctx, topText, badgeX + Math.round(badgeW / 2), badgeY + Math.round(badgeH / 2), {
+    font: badgeFont, fill: "#1c1405", align: "center", baseline: "middle",
+  });
+
+  const headlineText = String(distModel.headline || "Better than 50% of players");
+  const headlineMaxW = Math.max(120, badgeX - contentX - 16);
+  const headlineTop = kickerTop + 20;
+  const headlineSize = fitFontSize(ctx, headlineText, headlineMaxW, size => bodyFont(size, 700), 26, 18, 1);
+  drawText(ctx, headlineText, contentX, headlineTop, {
+    font: bodyFont(headlineSize, 700), fill: COLORS.text, baseline: "top",
+  });
+
+  const headlineBottom = headlineTop + Math.round(headlineSize * 1.3);
+  const calloutH = 28;
+  const calloutY = Math.round(headlineBottom + 10);
+  const plotX0 = contentX + 24;
+  const plotX1 = contentR - 24;
+  const plotW = plotX1 - plotX0;
+  const midX = plotX0 + plotW / 2;
+  const baseline = panelY + panelH - 34;
+  const plotTop = calloutY + calloutH + 8;
+  const plotH = Math.max(48, baseline - plotTop);
+
+  // Plot background and grid baseline.
+  ctx.fillStyle = COLORS.bg1;
+  ctx.fillRect(Math.round(plotX0), Math.round(plotTop), Math.round(plotW), Math.round(baseline - plotTop));
+  ctx.fillStyle = COLORS.line;
+  ctx.fillRect(Math.round(plotX0), Math.round(baseline), Math.round(plotW), 2);
+  ctx.fillRect(Math.round(plotX0), Math.round(baseline), 2, 6);
+  ctx.fillRect(Math.round(midX) - 1, Math.round(baseline), 2, 6);
+  ctx.fillRect(Math.round(plotX1) - 2, Math.round(baseline), 2, 6);
+
+  const scoreFraction = clamp(Number(distModel.scoreFraction) || 0, 0, 1);
+  const scoreX = plotX0 + scoreFraction * plotW;
+  const meanFraction = clamp(Number(distModel.average && distModel.average.fraction) || clamp(params.meanKm / MAX_DISTANCE_KM, 0, 1), 0, 1);
+  const meanX = plotX0 + meanFraction * plotW;
+  const stepW = plotW / DIST_STEPS;
+  const weights = normalCurveWeights(params);
+  const ys = weights.map(weight => {
+    const heightPx = clamp(weight, 0, 1) * plotH;
+    return Math.round(baseline - heightPx);
+  });
+
+  // Base area, gold shade, and stepped pixel outline.
+  for (let i = 0; i < ys.length; i++) {
+    const xL = Math.round(plotX0 + i * stepW);
+    const xR = Math.round(plotX0 + (i + 1) * stepW);
+    const stepWidth = Math.max(0, xR - xL);
+    if (stepWidth <= 0) continue;
+    const y = ys[i];
+    const heightPx = Math.max(0, Math.round(baseline) - y);
+    if (heightPx > 0) {
+      ctx.fillStyle = "rgba(72, 215, 201, 0.16)";
+      ctx.fillRect(xL, y, stepWidth, heightPx);
+    }
+  }
+  if (scoreX > plotX0) {
+    for (let i = 0; i < ys.length; i++) {
+      const xL = Math.round(plotX0 + i * stepW);
+      const xR = Math.round(plotX0 + (i + 1) * stepW);
+      if (xL >= scoreX) break;
+      const shadeRight = Math.min(xR, Math.round(scoreX));
+      const shadeW = Math.max(0, shadeRight - xL);
+      const y = ys[i];
+      const heightPx = Math.max(0, Math.round(baseline) - y);
+      if (shadeW > 0 && heightPx > 0) {
+        ctx.fillStyle = "rgba(246, 196, 83, 0.38)";
+        ctx.fillRect(xL, y, shadeW, heightPx);
+      }
+    }
+  }
+  for (let i = 0; i < ys.length; i++) {
+    const xL = Math.round(plotX0 + i * stepW);
+    const xR = Math.round(plotX0 + (i + 1) * stepW);
+    const stepWidth = Math.max(0, xR - xL);
+    if (stepWidth <= 0) continue;
+    const y = ys[i];
+    ctx.fillStyle = COLORS.ice;
+    ctx.fillRect(xL, y - 2, stepWidth + 1, 4);
+    if (i + 1 < ys.length) {
+      const nextY = ys[i + 1];
+      const riserTop = Math.min(y, nextY) - 2;
+      const riserH = Math.abs(nextY - y) + 4;
+      ctx.fillRect(xR - 2, riserTop, 4, riserH);
+    }
+  }
+
+  // Dashed average line + label.
+  const avgX = Math.round(meanX);
+  for (let dashY = Math.round(plotTop); dashY < baseline; dashY += 18) {
+    const dashH = Math.min(10, Math.max(0, Math.round(baseline) - dashY));
+    if (dashH <= 0) break;
+    ctx.fillStyle = COLORS.ice;
+    ctx.fillRect(avgX - 1, dashY, 3, dashH);
+  }
+  const avgLabel = String((distModel.average && distModel.average.label) || "Avg");
+  const avgFont = pixelFont(13);
+  const avgW = Math.max(42, Math.round(measureText(ctx, avgLabel, avgFont)) + 16);
+  const avgH = 24;
+  const avgBoxX = Math.round(clamp(meanX - avgW / 2, plotX0, plotX1 - avgW));
+  const avgBoxY = Math.round(baseline - 32);
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(avgBoxX - 2, avgBoxY - 2, avgW + 4, avgH + 4);
+  ctx.fillStyle = COLORS.bg1;
+  ctx.fillRect(avgBoxX, avgBoxY, avgW, avgH);
+  ctx.fillStyle = COLORS.line;
+  ctx.fillRect(avgBoxX, avgBoxY, avgW, 2);
+  ctx.fillRect(avgBoxX, avgBoxY + avgH - 2, avgW, 2);
+  ctx.fillRect(avgBoxX, avgBoxY, 2, avgH);
+  ctx.fillRect(avgBoxX + avgW - 2, avgBoxY, 2, avgH);
+  drawText(ctx, avgLabel, avgBoxX + Math.round(avgW / 2), avgBoxY + Math.round(avgH / 2), {
+    font: avgFont, fill: COLORS.ice, align: "center", baseline: "middle",
+  });
+
+  // You callout, vertical marker, and curve marker.
+  const calloutText = `You · ${Math.round(scoreKm).toLocaleString("en-US")} km`;
+  const calloutSize = fitFontSize(ctx, calloutText, plotW - 20, size => bodyFont(size, 700), 18, 12, 1);
+  const calloutFont = bodyFont(calloutSize, 700);
+  const calloutW = Math.min(plotW, Math.ceil(measureText(ctx, calloutText, calloutFont)) + 20);
+  const calloutX = Math.round(clamp(scoreX - calloutW / 2, plotX0, plotX1 - calloutW));
+  const calloutYInt = Math.round(calloutY);
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(calloutX - 2, calloutYInt - 2, calloutW + 4, calloutH + 4);
+  ctx.fillStyle = COLORS.bg0;
+  ctx.fillRect(calloutX, calloutYInt, calloutW, calloutH);
+  ctx.fillStyle = COLORS.gold;
+  ctx.fillRect(calloutX, calloutYInt, calloutW, 2);
+  ctx.fillRect(calloutX, calloutYInt + calloutH - 2, calloutW, 2);
+  ctx.fillRect(calloutX, calloutYInt, 2, calloutH);
+  ctx.fillRect(calloutX + calloutW - 2, calloutYInt, 2, calloutH);
+  drawText(ctx, calloutText, calloutX + Math.round(calloutW / 2), calloutYInt + Math.round(calloutH / 2), {
+    font: calloutFont, fill: COLORS.goldSoft, align: "center", baseline: "middle",
+  });
+
+  const scoreStepIndex = scoreKm >= MAX_DISTANCE_KM
+    ? ys.length - 1
+    : clamp(Math.floor(scoreKm / DIST_STEP_KM), 0, ys.length - 1);
+  const scoreY = ys[scoreStepIndex];
+  const scoreXInt = Math.round(scoreX);
+  const markerTop = calloutYInt + calloutH;
+  const markerH = Math.max(0, Math.round(baseline) - markerTop);
+  ctx.fillStyle = COLORS.gold;
+  ctx.fillRect(scoreXInt - 2, markerTop, 4, markerH);
+  const dotX = Math.round(clamp(scoreX, plotX0, plotX1));
+  const dotY = Math.round(clamp(scoreY, plotTop, baseline));
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(dotX - 7, dotY - 7, 14, 14);
+  ctx.fillStyle = COLORS.gold;
+  ctx.fillRect(dotX - 5, dotY - 5, 10, 10);
+
+  // Axis labels.
+  const axisFont = pixelFont(12);
+  const axisY = Math.round(baseline + 10);
+  drawText(ctx, "0 km", plotX0, axisY, { font: axisFont, fill: COLORS.faint, align: "left", baseline: "top" });
+  drawText(ctx, "35,000 km", midX, axisY, { font: axisFont, fill: COLORS.faint, align: "center", baseline: "top" });
+  drawText(ctx, "70,000 km", plotX1, axisY, { font: axisFont, fill: COLORS.faint, align: "right", baseline: "top" });
 }
 
 export function drawShareCard(ctx, model, images = {}) {
@@ -693,16 +936,16 @@ export function drawShareCard(ctx, model, images = {}) {
   const CONTENT_W = X1 - X0;
 
   // Header
-  drawSprite(ctx, images, MASCOT_ART, X0, 54, 64, 64);
-  drawText(ctx, "RANKRILLION", X0 + 80, 58, { font: pixelFont(34), fill: COLORS.goldSoft, baseline: "top" });
-  drawText(ctx, "DAILY COUNTRY & CITY DEEP DIVE", X0 + 80, 106, {
-    font: bodyFont(18, 600), fill: COLORS.teal, baseline: "top",
+  drawSprite(ctx, images, MASCOT_ART, X0, 50, 58, 58);
+  drawText(ctx, "RANKRILLION", X0 + 74, 54, { font: pixelFont(32), fill: COLORS.goldSoft, baseline: "top" });
+  drawText(ctx, "DAILY COUNTRY & CITY DEEP DIVE", X0 + 74, 94, {
+    font: bodyFont(17, 600), fill: COLORS.teal, baseline: "top",
   });
 
   const badgeText = `DAY #${dayNumber}`;
-  const badgeW = 176, badgeH = 68;
+  const badgeW = 176, badgeH = 60;
   const badgeX = X1 - badgeW;
-  const badgeY = 54;
+  const badgeY = 50;
   drawPixelPanel(ctx, badgeX, badgeY, badgeW, badgeH, {
     outer: COLORS.ink, border: COLORS.gold, fill: COLORS.panel, step: 4, borders: 4,
   });
@@ -712,20 +955,21 @@ export function drawShareCard(ctx, model, images = {}) {
   });
 
   // Destination hero
-  const destX = 60, destY = 166, destW = 480, destH = 270;
+  const destX = 60, destY = 140, destW = 464, destH = 252;
   ctx.fillStyle = COLORS.ink;
   ctx.fillRect(destX - 8, destY - 8, destW + 16, destH + 16);
   ctx.fillStyle = COLORS.gold;
   ctx.fillRect(destX - 4, destY - 4, destW + 8, destH + 8);
   drawSprite(ctx, images, destination.destImg || "", destX, destY, destW, destH);
 
-  const sideX = 580;
-  drawSprite(ctx, images, MASCOT_ART, sideX, 184, 128, 128);
-  drawText(ctx, "FINAL STOP", sideX + 148, 202, { font: pixelFont(17), fill: COLORS.teal, baseline: "top" });
+  const sideX = 556;
+  const sideTextX = sideX + 124;
+  drawSprite(ctx, images, MASCOT_ART, sideX, 154, 108, 108);
+  drawText(ctx, "FINAL STOP", sideTextX, 162, { font: pixelFont(16), fill: COLORS.teal, baseline: "top" });
   const destName = String(destination.destName || "Unknown destination");
-  const destNameFont = bodyFont(32, 700);
+  const destNameFont = bodyFont(28, 700);
   ctx.font = destNameFont;
-  const destMaxW = X1 - (sideX + 148);
+  const destMaxW = X1 - sideTextX;
   const destWords = destName.split(/\s+/).filter(Boolean);
   const destLines = [];
   let currentLine = "";
@@ -741,43 +985,42 @@ export function drawShareCard(ctx, model, images = {}) {
   if (currentLine) destLines.push(currentLine);
   const fittedDestLines = destLines.length > 3 ? destLines.slice(0, 3) : destLines;
   fittedDestLines.forEach((line, i) => {
-    drawText(ctx, line, sideX + 148, 242 + i * 38, {
+    drawText(ctx, line, sideTextX, 196 + i * 34, {
       font: destNameFont, fill: COLORS.text, baseline: "top",
     });
   });
 
   // Score block
-  let yCursor = 614;
-  drawText(ctx, "DISTANCE TRAVELED", X0, 460, { font: pixelFont(14), fill: COLORS.faint, baseline: "top" });
+  drawText(ctx, "DISTANCE TRAVELED", X0, 408, { font: pixelFont(13), fill: COLORS.faint, baseline: "top" });
   const scoreText = scoreKm.toLocaleString("en-US");
   const suffixText = `/ ${maxKm.toLocaleString("en-US")} km`;
   const suffixFont = pixelFont(24);
   const suffixWidth = measureText(ctx, suffixText, suffixFont);
   const maxScoreWidth = CONTENT_W - Math.round(suffixWidth) - 24;
-  const scoreSize = fitFontSize(ctx, scoreText, maxScoreWidth, size => pixelFont(size), 92, 44, 4);
+  const scoreSize = fitFontSize(ctx, scoreText, maxScoreWidth, size => pixelFont(size), 76, 40, 4);
   const scoreFont = pixelFont(scoreSize);
-  const scoreBaseline = 588;
+  const scoreBaseline = 500;
   drawText(ctx, scoreText, X0, scoreBaseline, { font: scoreFont, fill: COLORS.goldSoft, baseline: "alphabetic" });
   const scoreWidth = measureText(ctx, scoreText, scoreFont);
   drawText(ctx, suffixText, X0 + Math.round(scoreWidth) + 18, scoreBaseline, {
     font: suffixFont, fill: COLORS.faint, baseline: "alphabetic",
   });
 
+  let yCursor = 512;
   if (perfect) {
-    const ribbonY = 608;
+    const ribbonY = 510;
+    const ribbonH = 48;
     ctx.fillStyle = COLORS.ink;
-    ctx.fillRect(X0, ribbonY, CONTENT_W, 76);
+    ctx.fillRect(X0, ribbonY, CONTENT_W, ribbonH);
     ctx.fillStyle = COLORS.gold;
-    ctx.fillRect(X0 + 6, ribbonY + 6, CONTENT_W - 12, 64);
-    drawSprite(ctx, images, RANKRILLION_ART, X0 + 12, ribbonY + 6, 64, 64);
+    ctx.fillRect(X0 + 6, ribbonY + 6, CONTENT_W - 12, ribbonH - 12);
+    drawSprite(ctx, images, RANKRILLION_ART, X0 + 10, ribbonY + 6, 36, 36);
     const ribbonText = "PERFECT DIVE — ONE IN A RANKRILLION";
-    const ribbonSize = fitFontSize(ctx, ribbonText, CONTENT_W - 120, size => pixelFont(size), 16, 10, 1);
-    drawText(ctx, ribbonText, X0 + 88, ribbonY + 38, {
+    const ribbonSize = fitFontSize(ctx, ribbonText, CONTENT_W - 80, size => pixelFont(size), 14, 10, 1);
+    drawText(ctx, ribbonText, X0 + 56, ribbonY + Math.round(ribbonH / 2), {
       font: pixelFont(ribbonSize), fill: "#1c1405", baseline: "middle",
     });
-    yCursor = ribbonY + 76 + 16;
-  } else {
-    yCursor = 604;
+    yCursor = ribbonY + ribbonH + 12;
   }
 
   if (bestTopicValue) {
@@ -785,12 +1028,19 @@ export function drawShareCard(ctx, model, images = {}) {
       ...safeModel,
       bestTopic: bestTopicValue,
     };
-    const bandHeight = drawTopicBand(ctx, safeForTopic, yCursor);
-    yCursor += bandHeight + 18;
+    drawTopicBand(ctx, safeForTopic, yCursor, 104);
+    yCursor += 104 + 12;
+  } else {
+    yCursor += 8;
   }
 
+  const distribution = safeModel.distribution || buildDistributionModel(scoreKm, dayNumber);
+  const panelY = Math.round(yCursor);
+  const panelH = 928 - panelY;
+  drawDistributionPanel(ctx, distribution, X0, panelY, CONTENT_W, panelH);
+
   // Seven-round ladder
-  const ladderTop = Math.round(yCursor + 4);
+  const ladderTop = 946;
   const colW = 130, gap = 8, totalW = 7 * colW + 6 * gap;
   const startX = Math.round((SHARE_CARD_WIDTH - totalW) / 2);
   rounds.forEach((round, i) => {
@@ -799,23 +1049,23 @@ export function drawShareCard(ctx, model, images = {}) {
     const roundNumber = Number.isFinite(Number(round && round.round)) ? Number(round.round) : i + 1;
     const scored = !!(round && (round.scored === true || round.status === "scored"));
 
-    drawPixelPanel(ctx, colX + 39, ladderTop, 52, 30, {
+    drawPixelPanel(ctx, colX + 41, ladderTop, 48, 26, {
       outer: COLORS.ink, border: COLORS.line, fill: COLORS.panel, step: 2, borders: 3,
     });
-    drawText(ctx, String(roundNumber), centerX, ladderTop + 16, {
-      font: pixelFont(13), fill: COLORS.goldSoft, align: "center", baseline: "middle",
+    drawText(ctx, String(roundNumber), centerX, ladderTop + 13, {
+      font: pixelFont(12), fill: COLORS.goldSoft, align: "center", baseline: "middle",
     });
 
-    const spriteY = ladderTop + 44;
+    const spriteY = ladderTop + 32;
     if (scored) {
-      drawSprite(ctx, images, (round && round.icon) || "", colX + 1, spriteY, 128, 128);
+      drawSprite(ctx, images, (round && round.icon) || "", colX + 5, spriteY, 120, 120);
     } else {
-      drawMissTile(ctx, colX + 1, spriteY, 128);
+      drawMissTile(ctx, colX + 5, spriteY, 120);
     }
 
     const points = scored ? clamp(Number(round && round.points) || 0, 0, 100) : 0;
     const tierIdx = Number.isInteger(round && round.tierIdx) ? round.tierIdx : 5;
-    const barX = colX + 10, barY = spriteY + 128 + 18, barW = 110, barH = 16;
+    const barX = colX + 13, barY = spriteY + 120 + 10, barW = 104, barH = 14;
     ctx.fillStyle = COLORS.ink;
     ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
     ctx.fillStyle = COLORS.bg0;
@@ -829,8 +1079,8 @@ export function drawShareCard(ctx, model, images = {}) {
     }
 
     const kmLabel = String((round && round.kmLabel) || (scored ? "+0" : "0"));
-    drawText(ctx, kmLabel, centerX, barY + 30, {
-      font: bodyFont(22, 700),
+    drawText(ctx, kmLabel, centerX, barY + 22, {
+      font: bodyFont(20, 700),
       fill: scored ? COLORS.text : COLORS.faint,
       align: "center",
       baseline: "top",
@@ -838,21 +1088,21 @@ export function drawShareCard(ctx, model, images = {}) {
   });
 
   // Footer
-  const dividerY = 1164;
+  const dividerY = 1184;
   for (let i = 0; i < 30; i++) {
     const colors = [COLORS.gold, COLORS.line, COLORS.teal, COLORS.line];
     ctx.fillStyle = colors[i % colors.length];
     ctx.fillRect(68 + i * 32, dividerY, 16, 4);
   }
   if (displayUrl) {
-    const urlSize = fitFontSize(ctx, displayUrl, CONTENT_W, size => bodyFont(size, 600), 24, 12, 1);
-    drawText(ctx, displayUrl, 540, 1184, {
+    const urlSize = fitFontSize(ctx, displayUrl, CONTENT_W, size => bodyFont(size, 600), 22, 12, 1);
+    drawText(ctx, displayUrl, 540, 1204, {
       font: bodyFont(urlSize, 600), fill: COLORS.muted, align: "center", baseline: "top",
     });
   }
   const footerText = `Rankrillion #${dayNumber} · Daily country & city deep dive`;
-  const footerSize = fitFontSize(ctx, footerText, CONTENT_W, size => bodyFont(size, 400), 16, 10, 1);
-  drawText(ctx, footerText, 540, 1228, {
+  const footerSize = fitFontSize(ctx, footerText, CONTENT_W, size => bodyFont(size, 400), 14, 10, 1);
+  drawText(ctx, footerText, 540, 1240, {
     font: bodyFont(footerSize, 400), fill: COLORS.faint, align: "center", baseline: "top",
   });
 

@@ -1,7 +1,7 @@
 import {
   TIERS, TIER_BY_ID, MISS_GLYPH, PROMPT_LIMIT_MS, MAX_SCORE,
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
-  bestTopic, nextDivePrompt, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
+  nextDivePrompt, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
@@ -17,7 +17,6 @@ import {
   canNativeShare, canShareFiles, canCopyPngImage,
 } from "./share-card.mjs";
 import { mountReportIssue, APP_VERSION } from "./report-issue.mjs";
-import { distributionCardHtml } from "./distribution.mjs";
 
 const LS_PREFIX = "rankrillion:v7:";
 let worldMap = null;
@@ -96,14 +95,6 @@ function tierArt(tierIdx, w = 48, h = 48, cls = "pix tier-art") {
 function mascotImg(w = 44, h = 44, cls = "pix") {
   return `<img class="${cls}" src="${MASCOT}" alt="Rankrillion explorer emblem" width="${w}" height="${h}" decoding="async" draggable="false" />`;
 }
-function pixelStarSvg(size = 12, cls = "pixel-icon") {
-  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
-    <rect x="5" y="1" width="2" height="10" fill="#f6c453"/>
-    <rect x="1" y="5" width="10" height="2" fill="#f6c453"/>
-    <rect x="4" y="4" width="4" height="4" fill="#ffe4a3"/>
-    <rect x="5" y="5" width="2" height="2" fill="#040a14"/>
-  </svg>`;
-}
 function pixelCompassSvg(size = 16, cls = "pixel-icon") {
   return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
     <rect x="5" y="1" width="6" height="2" fill="#f6c453"/>
@@ -154,6 +145,7 @@ let journeyToken = 0;
 let activeJourney = null;
 let journeyRaf = null;
 let shareDialogState = null;
+let resultsRenderToken = 0;
 let bootError = "";
 
 function reportContext() {
@@ -318,9 +310,9 @@ function closeShareDialog({ restoreFocus = true } = {}) {
   }
 }
 
-function openShareDialog(dayData, results, url) {
+function openShareDialog(dayData, results, url, options = {}) {
   closeShareDialog({ restoreFocus: false });
-  const model = buildShareCardModel(dayData, results, url);
+  const model = options.model || buildShareCardModel(dayData, results, url);
   const caption = model.caption;
   const fileName = model.fileName || shareFileName(model);
   const nativeSupported = canNativeShare(navigator);
@@ -344,7 +336,7 @@ function openShareDialog(dayData, results, url) {
         <p class="share-caption" id="shareCaption">${esc(caption)}</p>
         <div class="share-actions-grid" id="shareActions">
           <button type="button" class="share-action share-action-primary" id="shareNativeBtn" data-action="native">
-            <span class="action-label">Native Share</span>
+            <span class="action-label">Share to IG/FB</span>
             <span class="action-hint" id="shareNativeHint"></span>
           </button>
           <button type="button" class="share-action" id="shareDownloadBtn" data-action="download">
@@ -556,16 +548,30 @@ function openShareDialog(dayData, results, url) {
   focusFirstAction();
 
   const token = ++dialog.token;
-  renderShareCard(dayData, results, url, { model }).then(({ canvas, blob }) => {
+  const reuseInlinePreview = !!options.preRenderedPromise;
+  const renderPromise = reuseInlinePreview
+    ? Promise.resolve(options.preRenderedPromise).catch(() => renderShareCard(dayData, results, url, { model }))
+    : renderShareCard(dayData, results, url, { model });
+  renderPromise.then(({ canvas, blob }) => {
     if (dialog.closed || shareDialogState !== dialog || token !== dialog.token) return;
     dialog.canvas = canvas;
     dialog.blob = blob;
     dialog.renderFailed = false;
-    canvas.className = "share-card-canvas";
-    canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", `Rankrillion day ${model.dayNumber} share card`);
     previewFrame.innerHTML = "";
-    previewFrame.append(canvas);
+    if (reuseInlinePreview && blob && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+      const objectUrl = URL.createObjectURL(blob);
+      dialog.objectUrls.add(objectUrl);
+      const img = document.createElement("img");
+      img.className = "share-card-canvas";
+      img.src = objectUrl;
+      img.alt = `Rankrillion day ${model.dayNumber} share card`;
+      previewFrame.append(img);
+    } else {
+      canvas.className = "share-card-canvas";
+      canvas.setAttribute("role", "img");
+      canvas.setAttribute("aria-label", `Rankrillion day ${model.dayNumber} share card`);
+      previewFrame.append(canvas);
+    }
     previewFrame.classList.add("is-ready");
     updateButtons();
   }).catch(err => {
@@ -1441,18 +1447,17 @@ function renderReveal(fresh = false) {
 }
 
 function renderResults() {
+  const renderToken = ++resultsRenderToken;
   clearTimers();
   document.body.classList.remove("is-prompt-view", "is-intro-view");
   document.body.classList.add("is-results-view");
   positionAmbientPanorama(cumulativeKm(state.results));
   const score = scoreResults(state.results);
   const perfect = score >= MAX_SCORE;
-  const url = shareUrl;
   const zone = zoneForCumulativeKm(distanceKm(score));
   const destTier = TIER_BY_ID.get(zone.tierId) || TIERS[TIERS.length - 1];
   const destImg = (destTier && destTier.destImg) || "./assets/art/dest-npc.png";
   const destName = zone.destName || (destTier && destTier.destName) || "Destination";
-  const best = bestTopic(day.prompts, state.results);
   const next = nextDiveAction();
   const nextHtml = !next ? "" : next.kind === "yesterday"
     ? `<a class="btn btn-primary btn-next" id="nextDiveBtn" href="./?d=${esc(next.date)}">Play yesterday's puzzle →</a>`
@@ -1478,13 +1483,11 @@ function renderResults() {
     </li>`;
   }).join("");
 
-  const topicRibbon = best ? `
-      <div class="topic-ribbon">
-        ${pixelStarSvg(12, "pixel-icon topic-star")}
-        <span class="topic-ribbon-text">You know your <strong class="topic-ribbon-topic">${esc(best.topic)}</strong>!</span>
-        ${pixelStarSvg(12, "pixel-icon topic-star")}
-      </div>` : "";
-  const distributionHtml = distributionCardHtml(distanceKm(score), day.day);
+  const inlineModel = buildShareCardModel(day, state.results, shareUrl);
+  const inlineDistribution = inlineModel.distribution;
+  const inlineAria = inlineDistribution
+    ? `Rankrillion day ${inlineModel.dayNumber} share card. ${inlineDistribution.ariaLabel} ${inlineDistribution.topLabel}.`
+    : `Rankrillion day ${inlineModel.dayNumber} share card for ${fmtKmNum(score)} km.`;
 
   app.innerHTML = `
     ${renderMasthead()}
@@ -1512,9 +1515,10 @@ function renderResults() {
             : `<p class="results-sub">${esc(scoreLine(score))}</p>`}
         </div>
       </div>
-      ${topicRibbon}
-      ${distributionHtml}
       <div class="share-cta">
+        <div class="share-inline-card" id="shareInlineCard" role="img" aria-label="${esc(inlineAria)}" aria-busy="true">
+          <div class="share-inline-loading" id="shareInlineLoading" aria-hidden="true">Crafting your card…</div>
+        </div>
         <button type="button" class="btn btn-primary share-result-btn" id="shareResultBtn">Share result</button>
         <p class="share-cta-help">1080×1350 card + spoiler-free caption</p>
         <span id="resultsShareStatus" class="copy-status" role="status" aria-live="polite"></span>
@@ -1536,11 +1540,40 @@ function renderResults() {
 
   const shareResultBtn = $("#shareResultBtn");
   const unlockBtn = $("#unlockBtn");
+  let inlineRenderPromise = null;
+  const inlineContainer = $("#shareInlineCard");
+  const inlineLoading = $("#shareInlineLoading");
+  if (inlineContainer) {
+    inlineRenderPromise = renderShareCard(day, state.results, shareUrl, { model: inlineModel });
+    inlineRenderPromise.then(({ canvas }) => {
+      if (renderToken !== resultsRenderToken || !inlineContainer.isConnected
+        || document.getElementById("shareInlineCard") !== inlineContainer) return;
+      canvas.className = "share-inline-canvas";
+      canvas.setAttribute("aria-hidden", "true");
+      inlineContainer.replaceChildren(canvas);
+      inlineContainer.setAttribute("aria-busy", "false");
+    }).catch(err => {
+      if (renderToken !== resultsRenderToken || !inlineContainer.isConnected
+        || document.getElementById("shareInlineCard") !== inlineContainer) return;
+      console.error(err);
+      inlineContainer.setAttribute("aria-busy", "false");
+      inlineContainer.removeAttribute("role");
+      inlineContainer.setAttribute("aria-label", "Share card preview unavailable.");
+      if (inlineLoading) {
+        inlineLoading.textContent = "Couldn't render your card — tap Share result to try again.";
+        inlineLoading.classList.add("is-error");
+        inlineLoading.setAttribute("aria-hidden", "false");
+      }
+    });
+  }
   if (unlockBtn) unlockBtn.addEventListener("click", () => { playSfx("click"); openUnlockDialog(); });
   if (shareResultBtn) {
     shareResultBtn.addEventListener("click", () => {
       playSfx("click");
-      openShareDialog(day, state.results, shareUrl);
+      openShareDialog(day, state.results, shareUrl, {
+        model: inlineModel,
+        preRenderedPromise: inlineRenderPromise,
+      });
     });
   }
 

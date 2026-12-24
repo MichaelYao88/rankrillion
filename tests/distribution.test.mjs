@@ -7,7 +7,7 @@ import {
   DIST_BIN_COUNT, DIST_BIN_KM, DIST_STEPS, DIST_STEP_KM,
   erf, normalCdf, distributionParams, percentile, histogramBins,
   playerBin, averageMarker, topPercent, betterThanLabel, topLabel,
-  buildDistributionModel, distributionChartSvg, distributionCardHtml,
+  buildDistributionModel, normalCurveWeights, distributionChartSvg, distributionCardHtml,
 } from "../src/distribution.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -25,6 +25,23 @@ test("erf and normalCdf are accurate", () => {
   assert.equal(normalCdf(Infinity), 1);
   assert.equal(normalCdf(-Infinity), 0);
   assert.ok(Number.isFinite(normalCdf(NaN)));
+});
+
+test("normalCurveWeights exposes the shared 56-step seeded bell curve", () => {
+  for (const day of [1, 3, 42, 365]) {
+    const params = distributionParams(day);
+    const weights = normalCurveWeights(params);
+    assert.equal(weights.length, DIST_STEPS);
+    assert.deepEqual(normalCurveWeights(params), weights);
+    for (const weight of weights) {
+      assert.ok(Number.isFinite(weight) && weight > 0 && weight <= 1);
+    }
+    const maxWeight = Math.max(...weights);
+    assert.ok(maxWeight > 0.99);
+    const peakIndex = weights.indexOf(maxWeight);
+    const expectedIndex = Math.floor(params.meanKm / DIST_STEP_KM);
+    assert.ok(Math.abs(peakIndex - expectedIndex) <= 1);
+  }
 });
 
 test("seeded params stay in generous ranges and are deterministic", () => {
@@ -179,30 +196,41 @@ test("card markup includes kicker, headline and accessible chart", () => {
   assert.doesNotMatch(html, /NaN|undefined|Infinity/);
 });
 
-test("renderResults wires the distribution chart between topic ribbon and Share CTA", () => {
+test("renderResults shows the live share card inside the Share CTA without ribbon or dist-card", () => {
   const app = read("src/app.mjs");
-  assert.match(app, /import \{ distributionCardHtml \} from "\.\/distribution\.mjs"/);
+  assert.equal(app.includes("distributionCardHtml"), false);
+  assert.match(app, /Share to IG\/FB/);
+  assert.equal(app.includes("Native Share"), false);
+  assert.match(app, /navigator\.share/);
   const start = app.indexOf("function renderResults()");
   const end = app.indexOf("function scoreLine(");
   assert.ok(start > 0 && end > start);
   const results = app.slice(start, end);
-  assert.match(results, /distributionCardHtml\(distanceKm\(score\), day\.day\)/);
-  const ribbonAt = results.indexOf("${topicRibbon}");
-  const chartAt = results.indexOf("${distributionHtml}");
+  assert.equal(results.includes("topic-ribbon"), false);
+  assert.equal(results.includes("dist-card"), false);
+  assert.equal(results.includes("distributionCardHtml"), false);
+  assert.equal(results.includes("You know your"), false);
   const shareAt = results.indexOf('<div class="share-cta">');
-  assert.ok(ribbonAt > 0 && chartAt > ribbonAt && shareAt > chartAt);
+  const inlineAt = results.indexOf("share-inline-card", shareAt);
+  const btnAt = results.indexOf('id="shareResultBtn"', shareAt);
+  assert.ok(shareAt > 0 && inlineAt > shareAt && btnAt > inlineAt);
+  assert.ok(results.includes("Crafting your card…"));
+  assert.ok(results.includes('aria-label="${esc(inlineAria)}"'));
+  assert.match(results, /role="img"/);
+  assert.match(results, /renderShareCard\(day, state\.results, shareUrl, \{ model: inlineModel \}\)/);
+  assert.match(results, /resultsRenderToken/);
+  assert.match(results, /isConnected/);
+  assert.match(results, /\.catch\(/);
 });
 
-test("distribution styles exist with palette and mobile rules", () => {
+test("inline share card styles replace the removed ribbon and distribution styles", () => {
   const css = read("src/styles.css");
-  for (const cls of [
-    ".dist-card", ".dist-head", ".dist-kicker", ".dist-headline",
-    ".dist-top", ".dist-chart", ".dist-area", ".dist-shade",
-    ".dist-curve", ".dist-avg-line", ".dist-avg-label",
-    ".dist-you-line", ".dist-you-label", ".dist-axis-label",
-  ]) {
-    assert.ok(css.includes(cls), `missing ${cls}`);
-  }
-  assert.match(css, /\.dist-card\s*\{[^}]*var\(--line\)/s);
-  assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.dist-card \{ padding: 12px 10px 8px/);
+  assert.ok(css.includes(".share-inline-card"));
+  assert.ok(css.includes(".share-inline-loading"));
+  assert.match(css, /\.share-inline-card\s*\{[^}]*aspect-ratio:\s*1080\s*\/\s*1350/s);
+  assert.match(css, /\.share-inline-card\s*\{[^}]*max-width:\s*440px/s);
+  assert.match(css, /\.share-inline-card canvas,\s*\.share-inline-card img\s*\{[^}]*image-rendering:\s*pixelated/s);
+  assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.share-inline-card \{ max-width: 100%; \}/);
+  assert.equal(css.includes(".topic-ribbon"), false);
+  assert.equal(css.includes(".dist-card"), false);
 });

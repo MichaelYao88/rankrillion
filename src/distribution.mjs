@@ -170,15 +170,20 @@ export function buildDistributionModel(scoreKm, dayNumber) {
   };
 }
 
-function curveHeights(params) {
-  const ys = [];
-  for (let i = 0; i < DIST_STEPS; i++) {
-    const midKm = (i + 0.5) * DIST_STEP_KM;
+export function normalCurveWeights(params, steps = DIST_STEPS) {
+  const count = Math.max(1, Math.round(Number(steps) || DIST_STEPS));
+  const stepKm = MAX_DISTANCE_KM / count;
+  const weights = [];
+  for (let i = 0; i < count; i++) {
+    const midKm = (i + 0.5) * stepKm;
     const z = (midKm - params.meanKm) / params.sdKm;
-    const weight = Math.exp(-0.5 * z * z);
-    ys.push(BASELINE - weight * PLOT_H);
+    weights.push(Math.exp(-0.5 * z * z));
   }
-  return ys;
+  return weights;
+}
+
+function curveHeights(params) {
+  return normalCurveWeights(params).map(weight => BASELINE - weight * PLOT_H);
 }
 
 function steppedLinePath(ys) {
