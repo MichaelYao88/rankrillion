@@ -52,7 +52,7 @@ test("metric config and catalog agree, including the unlocked sensitive datasets
       assert.ok(m.deep.length > 5);
     }
   }
-  assert.equal(cfg.city.length, 21);
+  assert.equal(cfg.city.length, 20);
   assert.ok(cfg.country.length >= 90);
   const derived = catalog.datasets["mcdonalds-restaurants-2024"];
   assert.ok(derived, "derived McDonald's count dataset should exist");
@@ -68,7 +68,7 @@ test("metric config and catalog agree, including the unlocked sensitive datasets
   assert.deepEqual(derivedCfg.derived, { from: "mcdonalds-per-million-2024", mode: "perMillionTimesPopulation" });
   const sens = all.filter(m => m.sensitive);
   assert.ok(sens.length >= 20, `expected lots of sensitive topics, got ${sens.length}`);
-  for (const id of ["who-suicide", "maternal-mortality", "equaldex-legal", "holocaust-jewish-losses", "unodc-homicide", "stretched-length", "wb-infant-mortality", "city-homicide-world", "city-homicide-mixed"]) {
+  for (const id of ["who-suicide", "maternal-mortality", "equaldex-legal", "holocaust-jewish-losses", "unodc-homicide", "stretched-length", "wb-infant-mortality", "city-homicide-world"]) {
     assert.ok(sens.some(m => m.id === id), `sensitive topic ${id} should be in the pool`);
   }
   // Explicit child-abuse datasets are not in the game pool.

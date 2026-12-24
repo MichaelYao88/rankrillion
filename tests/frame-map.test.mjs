@@ -24,7 +24,8 @@ test("world-map.json covers all 196 countries with a polygon and stays small", (
     assert.ok(rings.length > 0 && rings.every(r => r.length >= 3), "unparseable path for " + c.iso3);
   }
   for (const iso of ["HKG", "TWN", "NCL", "PRI"]) assert.ok(map.countries[iso], "missing territory polygon " + iso);
-  assert.equal(Object.keys(map.countries).length, 200);
+  assert.ok(map.countries.MAC, "missing territory polygon MAC");
+  assert.equal(Object.keys(map.countries).length, 201);
   for (const iso of ["SGP", "MLT", "MCO", "LUX", "BHR", "MDV", "VAT", "BRB", "ATG", "SYC", "TON", "PLW"]) {
     assert.ok(Array.isArray(map.dots[iso]), "missing marker dot for " + iso);
   }
