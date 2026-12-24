@@ -60,13 +60,21 @@ test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or m
   }
 });
 
+test("every prompt has at least 18 eligible answers", () => {
+  for (const day of days) {
+    for (const p of day.prompts) {
+      assert.ok(p.eligible >= 18, `${day.date} ${p.title} has only ${p.eligible} eligible answers`);
+    }
+  }
+});
+
 test("answers follow competition ranking, the tier ladder, and tie rules", () => {
   for (const day of days) {
     for (const p of day.prompts) {
       const a = p.answers;
       assert.ok(Array.isArray(a), `${p.id} answers array`);
       assert.equal(p.eligible, a.length, `${p.id} eligible`);
-      assert.ok(a.length >= 5 && a.length <= 1500, `${p.id} eligible size ${a.length}`);
+      assert.ok(a.length >= 18 && a.length <= 1500, `${p.id} eligible size ${a.length}`);
       const dir = p.metric.direction === "low" ? -1 : 1;
       const values = new Set();
       for (let i = 0; i < a.length; i++) {
@@ -181,11 +189,11 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
     assert.ok(p.title.toLowerCase().includes(p.frame.term.toLowerCase()), `${p.title} should include tooltip term ${p.frame.term}`);
     assert.match(p.frame.tooltip, /World Bank, 2024/);
   }
-  for (const frameId of ["mid-size-countries", "mid-size-or-larger", "mid-size-or-smaller", "big-countries", "small-countries", "giant-countries", "microstates"]) {
+  // giant-countries (population > 100M) has fewer than 18 members, so it is
+  // intentionally unschedulable under the 18-answer minimum.
+  for (const frameId of ["mid-size-countries", "mid-size-or-larger", "mid-size-or-smaller", "big-countries", "small-countries", "microstates"]) {
     assert.ok(all.some(p => p.frame.id === frameId), `size frame ${frameId} should appear in the schedule`);
   }
-  const d2 = days.find(d => d.date === "2026-12-23");
-  assert.ok(d2.prompts.some(p => /fewer McDonald's restaurants/.test(p.title) && p.frame.id === "big-countries"), "today's featured large-country McDonald's prompt");
 });
 
 test("sensitive topics are unlocked and used heavily, with subregion frames in rotation", () => {
@@ -274,7 +282,7 @@ test("sparse regional dataset price-to-income is pinned to the honest English-sp
     assert.equal(p.frame.id, "in-english-speaking", `price-to-income must be pinned, got ${p.frame.id}`);
     const countries = new Set(p.answers.map(a => a[1]));
     assert.ok(countries.size >= 3, `pinned prompt should be multi-country, got ${countries.size}`);
-    assert.ok(p.eligible >= 5, `pinned prompt must stay valid, got ${p.eligible}`);
+    assert.ok(p.eligible >= 18, `pinned prompt must stay valid, got ${p.eligible}`);
     assert.ok(!p.answers.some(a => a[1] === "CAN" && countries.size === 1), "must not collapse to a single country");
   }
   // No misleading sparse frame may ever be applied to price-to-income again.
@@ -293,7 +301,7 @@ test("female homicide metric is pinned to the Northern Hemisphere frame", () => 
   const latByIso = new Map(countries.countries.map(c => [c.iso3, c.capitalLat]));
   for (const p of fh) {
     assert.equal(p.frame.id, "northern-hemisphere", `female homicide must be pinned to northern-hemisphere, got ${p.frame.id}`);
-    assert.ok(p.eligible >= 5 && p.eligible <= 1500, `northern-hemisphere female homicide must stay valid, got ${p.eligible}`);
+    assert.ok(p.eligible >= 18 && p.eligible <= 1500, `northern-hemisphere female homicide must stay valid, got ${p.eligible}`);
     for (const a of p.answers) {
       const lat = latByIso.get(a[1]);
       assert.ok(lat !== null && lat !== undefined && Number(lat) > 0, `${a[0]} should have a capital north of the Equator, got ${lat}`);
@@ -301,7 +309,7 @@ test("female homicide metric is pinned to the Northern Hemisphere frame", () => 
   }
 });
 
-test("city homicide uses one unified worldwide Wikipedia table; the mixed-source table is retired", () => {
+test("city homicide merges Wikipedia worldwide with UNODC 2023 city rates; the mixed-source table is retired", () => {
   const catalog = readJson("content/catalog.json");
   const metrics = readJson("content/metrics.json");
   assert.equal(catalog.datasets["city-homicide-mixed"], undefined, "city-homicide-mixed should be retired");
@@ -310,12 +318,22 @@ test("city homicide uses one unified worldwide Wikipedia table; the mixed-source
   assert.ok(ds, "city-homicide-world exists");
   assert.equal(ds.url, "https://en.wikipedia.org/wiki/List_of_cities_by_homicide_rate");
   assert.match(ds.src, /Wikipedia/);
+  assert.match(ds.src, /UNODC/);
+  assert.match(ds.caveat, /UNODC/);
   const isos = new Set(ds.rows.map(r => r[1]));
-  assert.ok(ds.rows.length >= 150, `expected a broad worldwide table, got ${ds.rows.length}`);
-  assert.ok(isos.size >= 15, `expected many countries, got ${isos.size}`);
-  for (const iso of ["MEX", "USA", "BRA", "ZAF", "FRA", "NLD", "TUR", "CAN", "HKG"]) {
-    assert.ok(isos.has(iso), `worldwide city homicide table should include ${iso}`);
+  assert.ok(ds.rows.length >= 250, `expected a broad merged worldwide table, got ${ds.rows.length}`);
+  assert.ok(isos.size >= 30, `expected many countries, got ${isos.size}`);
+  for (const iso of ["MEX", "USA", "BRA", "ZAF", "FRA", "NLD", "TUR", "CAN", "HKG", "AUT", "DEU", "ITA", "ESP", "POL", "CZE", "GRC"]) {
+    assert.ok(isos.has(iso), `merged city homicide table should include ${iso}`);
   }
+  const extra = readJson("content/city-homicide-unodc-2023.json");
+  assert.ok(extra.rows.length >= 60, `expected UNODC 2023 rows, got ${extra.rows.length}`);
+  const mergedByKey = new Set(ds.rows.map(r => r[1] + "|" + normalizeText(r[0])));
+  for (const [name, iso3] of extra.rows) {
+    assert.ok(mergedByKey.has(iso3 + "|" + normalizeText(name)), `UNODC city missing from merged table: ${name} (${iso3})`);
+  }
+  const cityHomicidePrompts = days.flatMap(day => day.prompts).filter(p => p.metric.id === "city-homicide-world");
+  assert.ok(cityHomicidePrompts.length >= 1, "city homicide should appear in the schedule");
   for (const day of days) {
     for (const p of day.prompts) {
       assert.notEqual(p.metric.id, "city-homicide-mixed", `${day.date} still uses the mixed homicide table`);

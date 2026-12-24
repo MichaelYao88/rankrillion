@@ -13,7 +13,7 @@ import {
 } from "./sfx.mjs";
 import { frameMapHtml } from "./frame-map.mjs";
 
-const LS_PREFIX = "rankrillion:v6:";
+const LS_PREFIX = "rankrillion:v7:";
 let worldMap = null;
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
@@ -243,7 +243,7 @@ function sourceHtml(prompt) {
     </div>
   `;
 }
-// Krillion-style start screen: an unstarted day waits here, and the 30s clock
+// Krillion-style start screen: an unstarted day waits here, and the 45s clock
 // only starts once the player presses "Begin journey".
 function renderIntro() {
   clearTimers();
@@ -257,7 +257,7 @@ function renderIntro() {
       <h1 id="introTitle" class="intro-title">Ready to travel?</h1>
       <p class="intro-text">Seven prompts a day. Name any country or city that fits — the closer to #1, the further you travel.</p>
       <button type="button" class="btn btn-primary intro-begin" id="beginBtn">Begin journey →</button>
-      <p class="micro intro-note">30 seconds per prompt · the clock starts when you begin</p>
+      <p class="micro intro-note">45 seconds per prompt · the clock starts when you begin</p>
     </section>
   `;
   const btn = $("#beginBtn");
@@ -292,7 +292,7 @@ function renderPrompt() {
       <div class="timer-row">
         <img class="timer-icon pix" src="./assets/art/icon-timer.png" alt="Timer" width="32" height="32" decoding="async" draggable="false" />
         <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
-        <span class="timer-num" id="timerNum" role="timer" aria-label="Time remaining">30s</span>
+        <span class="timer-num" id="timerNum" role="timer" aria-label="Time remaining">45s</span>
       </div>
       <form id="guessForm" class="guess-form" autocomplete="off">
         <label for="guessInput" class="sr-only">Your ${isCity ? "city" : "country"}</label>

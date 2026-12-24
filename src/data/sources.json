@@ -2721,11 +2721,11 @@
       "direction": "high",
       "stat": "Intentional homicides per 100,000 residents",
       "unit": "per 100k",
-      "year": "2017–2024",
-      "source": "Wikipedia: List of cities by homicide rate",
+      "year": "2017–2024 (UNODC rows: 2023)",
+      "source": "Wikipedia: List of cities by homicide rate; UNODC city-level intentional homicide data (2023)",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_cities_by_homicide_rate",
-      "caveat": "Compiled from the two city tables on Wikipedia's worldwide list: the 2023–2024 ranking of the 50 cities with the highest rates (population 300,000+) and the broader \"Other statistics\" table. Where a city appears in both, the 2023–2024 ranking is used; otherwise the latest year listed (2017–2024), so years differ by city, and city-limit definitions vary between sources.",
-      "rankdTitle": "City Homicide (Wikipedia, worldwide)",
+      "caveat": "Merged from two public sources: Wikipedia's worldwide list (the 2023–2024 ranking of the 50 highest-rate cities plus its broader \"Other statistics\" table, latest year 2017–2024 per city) and UNODC's official city-level intentional homicide rates for cities reporting 2023 (mostly Europe). Where a city appears in both, the Wikipedia row is kept. City boundaries, reporting years and police-recording practices differ by country; UNODC figures come from national authorities and may use a different city definition than the Wikipedia table.",
+      "rankdTitle": "City Homicide (Wikipedia worldwide + UNODC 2023)",
       "sensitive": true
     }
   ]

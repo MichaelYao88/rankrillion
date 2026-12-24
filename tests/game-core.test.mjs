@@ -458,8 +458,8 @@ test("rejectionMessage never says 'isn't a country/city' on frameless prompts", 
   assert.equal(rejectionMessage(prompt, "Japan", rejectionPlaces, tables), "Japan isn't eligible for this prompt — try another.");
 });
 
-test("prompt timer is 30 seconds", () => {
-  assert.equal(PROMPT_LIMIT_MS, 30_000);
+test("prompt timer is 45 seconds", () => {
+  assert.equal(PROMPT_LIMIT_MS, 45_000);
 });
 
 test("cumulative 7-round journey zones span 0 to 70,000 km", () => {

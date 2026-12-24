@@ -39,5 +39,10 @@
   "USA|salt lake city": ["SLC"],
   "USA|oklahoma city": ["OKC"],
   "USA|kansas city": ["KC"],
-  "USA|atlanta": ["ATL"]
+  "USA|atlanta": ["ATL"],
+  "POL|krakow": ["Cracow"],
+  "POL|lodz": ["Lodz"],
+  "SRB|nis": ["Nish"],
+  "LVA|liepaja": ["Liepaja"],
+  "DNK|aalborg": ["Ålborg", "Alborg"]
 }

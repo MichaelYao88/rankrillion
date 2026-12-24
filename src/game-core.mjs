@@ -11,7 +11,7 @@ export const TIERS = [
 
 export const TIER_BY_ID = new Map(TIERS.map(t => [t.id, t]));
 export const MISS_GLYPH = "⬛";
-export const PROMPT_LIMIT_MS = 30_000;
+export const PROMPT_LIMIT_MS = 45_000;
 export const MAX_SCORE = 700;
 export const BASELINE_FIELD = 196;
 

@@ -9,7 +9,7 @@ This file records what we agreed to build, how it works, and what is still open.
 ## 1. Core loop
 
 - **7 prompts per day**, the same for everyone worldwide: 4 country + 3 city, shuffled.
-- **25-second timer** per prompt. Only an eligible country or city is accepted.
+- **45-second timer** per prompt. Only an eligible country or city is accepted.
 - **Invalid answers are blocked, not scored.** An error appears, the score and attempt are unchanged, and the clock keeps running. You can retry until time runs out. (Different from Krillion’s one-shot rule by design.)
 - A prompt is a **frame** (who qualifies, optional) + a **metric** (what ranks them) + a **direction** (higher or lower goes deeper).
 - **Prompt copy is a plain-language “Name a ___” question**:
@@ -57,7 +57,7 @@ tourist   = max(immigrant + 1, ceil(N / 2))
 - Ties stay together. Examples: `N=196` → `{3, 9, 19, 98}`; `N=55` → `{2, 3, 6, 28}`; `N=1200` → `{19, 56, 117, 600}`; `N=5` → `{2, 3, 4, 5}`.
 - Top-3-excluded prompts compute ranks **after** removing rank ≤ 3 entries, so the original #4 can be One in a Rankrillion.
 - Per-prompt max 100; daily max **700**. A perfect day is **💎 One in a Rankrillion**.
-- No prompt ships with fewer than 5 eligible answers or fewer than `min(5, eligible)` distinct values. More than 3 tied at the top drops the prompt.
+- No prompt ships with fewer than 18 eligible answers or fewer than `min(5, eligible)` distinct values. More than 3 tied at the top drops the prompt.
 
 Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 
@@ -67,7 +67,7 @@ Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 - No frame or metric repeats within a day.
 - A `(metric, frame)` pair never repeats within the frozen schedule; normal and top-3-excluded variants share that pair slot.
 - Same metric at least **4 days** apart; same frame at least **3 days** apart.
-- 5–1,500 eligible entries per prompt.
+- 18-1,500 eligible entries per prompt.
 - **Sensitive topics are unlocked and used heavily:** 2–3 sensitive country prompts per day (min 2, max 3) plus occasional sensitive city prompts, sensitive metrics weighted 4× for remaining slots. Current 30-day schedule: **80 of 210 prompts (38.1%) sensitive**; deep-cut-safe max 4/day.
 - **Frameless prompts** get an 8× weight; current schedule has **16 frameless prompts** across 30 days. **Top-3-excluded variants:** 17 prompts. **Outside-* frames:** 34 prompts. Population-size frames get a 3× weight; featured metric+frame pairs in `content/featured.json` (McDonald's restaurant count with large, mid-size-or-larger and mid-size-or-smaller) get an 80× boost from day 2, guaranteeing those prompts near the top of the schedule. Current schedule has 4 McDonald's prompts, including today's “Name a large country with fewer McDonald's restaurants while still having at least one.”
 - 30 days: **2026-12-22 → 2027-01-20**, frozen in `src/data/days/YYYY-MM-DD.json`.
@@ -112,7 +112,7 @@ All metrics come from rankd at `4b8a89f` (allowlist in `content/metrics.json`).
 ### City metrics (21)
 
 - **General:** traffic congestion, metro network length, tallest building, airport passengers, median home price (US metros), price-to-income, EIU liveability, PM2.5, life expectancy (US cities), adult obesity (US cities), metro population, population density, elevation, record low, record high, annual rainfall, sunshine hours, snow days, days above 35°C
-- **Sensitive (2):** city homicide rate (50-city world table), city homicide rate (mixed-source 5-city table)
+- **Sensitive (1):** city homicide rate (Wikipedia worldwide list merged with UNODC 2023 official city rates; the old 50-city and 5-city mixed tables are retired)
 
 Rules:
 
@@ -158,7 +158,7 @@ Key decisions:
 ## 7. Client
 
 - Vanilla ES modules, no runtime deps, no browser build step.
-- Daily flow: prompt → 25s timer/blocking validation → reveal (tier, points, top 5, explanations, sources) → next → results.
+- Daily flow: prompt → 45s timer/blocking validation → reveal (tier, points, top 5, explanations, sources) → next → results.
 - Invalid/ambiguous answers show an inline error and do not advance or change score; timer keeps running.
 - Frameless prompts hide the Frame definition box and frame source line; the Title is always the “Name a …” sentence.
 - Top-3-excluded prompts show a “Top 3 excluded” chip on prompt and reveal.
@@ -219,6 +219,8 @@ Key decisions:
 
 | Date | Decision |
 |---|---|
+| 2026-12-24 | Sources moved into About; top nav is Play · How to play · Archive · About. |
+| 2026-12-24 | Prompt timer raised from 30s to 45s. Minimum eligible answers raised from 5 to 18; all 30 days regenerated. City homicide table merges Wikipedia worldwide with UNODC 2023 city-level rates. |
 | 2026-12-22 | Name: Rankrillion. |
 | 2026-12-22 | Seven prompts/day, 4 country + 3 city, any eligible answer scores by rank. |
 | 2026-12-22 | Tier ladder: Rankrillion 100; Deep Cut 85; IshowSpeed 60; Immigrant 30; Tourist 15; NPC 10. Max 700. |
