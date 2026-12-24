@@ -38,7 +38,7 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder. A 19
 |---|---|---|---:|
 | **One in a Rankrillion** 💎 | #1 | unique #1 only | 100 |
 | **Deep Cut** ⛏️ | #2–3 | top ~1.53% | 85 |
-| **IshowSpeed (Cultural Ambassador)** 🎥 | #4–9 | top ~4.59% | 60 |
+| **Cultural Ambassador** 🎥 | #4–9 | top ~4.59% | 60 |
 | **Immigrant** 🛂 | #10–19 | top ~9.69% | 30 |
 | **Tourist** 🧳 | #20–98 | top 50% | 15 |
 | **NPC** 🧍 | #99+ | not in the top 50% | 10 |
@@ -203,7 +203,7 @@ Key decisions:
 
 ## 11. Open questions
 
-1. IshowSpeed tier uses a real person’s name; About has a non-affiliation note.
+1. ~~IshowSpeed tier uses a real person’s name~~ Resolved 2026-12-24: tier renamed to "Cultural Ambassador".
 2. Krillion similarity: ladder and “One in a …” inspired; our own prompts/copy/visuals.
 3. Licence.
 4. Domain.
@@ -225,7 +225,7 @@ Key decisions:
 | 2026-12-24 | Copied result includes a "You know your <best category>!" line based on average points per metric category. |
 | 2026-12-22 | Name: Rankrillion. |
 | 2026-12-22 | Seven prompts/day, 4 country + 3 city, any eligible answer scores by rank. |
-| 2026-12-22 | Tier ladder: Rankrillion 100; Deep Cut 85; IshowSpeed 60; Immigrant 30; Tourist 15; NPC 10. Max 700. |
+| 2026-12-22 | Tier ladder: Rankrillion 100; Deep Cut 85; IshowSpeed 60 (renamed Cultural Ambassador 2026-12-24); Immigrant 30; Tourist 15; NPC 10. Max 700. |
 | 2026-12-22 | Tied #1: no Rankrillion; ranks through Deep Cut cutoff are Deep Cut. |
 | 2026-12-22 | Public repo, static site, no backend; GitHub Pages via Actions. |
 | 2026-12-22 | Snapshot pinned to rankd `4b8a89f`; 30 days frozen 2026-12-22 → 2027-01-20. |
