@@ -104,6 +104,7 @@ npm run check
 - Edit `content/frames.json` or `content/metrics.json`.
 - Run `node tools/sync-rankd.mjs --rankd ../rankd` if you added a dataset ID.
 - Run `node tools/build-days.mjs --write --force` and `npm run check`.
+- To swap a prompt on a specific day without changing the deterministic schedule, add an entry to `content/schedule-swaps.json` (`date`, `out` metric/frame, `in` metric/frame). The build applies swaps after scheduling and re-checks the cooldown, pair, sensitive-count and top-3 rules; the day files are still generated, so `npm run check:days` stays happy.
 
 Frames can be:
 

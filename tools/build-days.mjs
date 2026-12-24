@@ -33,6 +33,9 @@ const groups = { ...clubs, ...regions };
 const featuredCfg = readJson("content/featured.json");
 const featuredPairs = new Set((featuredCfg.pairs || []).map(p => p.metric + "|" + p.frame));
 const FEATURED_MIN_DAY = Math.max(1, Number(featuredCfg.minDay) || 1);
+const swapsCfg = fs.existsSync(path.join(root, "content", "schedule-swaps.json"))
+  ? readJson("content/schedule-swaps.json")
+  : { swaps: [] };
 
 const countries = countriesFile.countries;
 const countryByIso = new Map(countries.map(c => [c.iso3, c]));
@@ -1002,6 +1005,111 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
 }
 
 // ---------------------------------------------------------------------------
+// Curated per-day swaps (content/schedule-swaps.json)
+// ---------------------------------------------------------------------------
+// The scheduler is deterministic; a swap replaces one generated prompt with
+// another valid candidate (same domain) on a chosen date. The result is still
+// checked against the same rules the tests enforce.
+function makePrompt(date, idx, c) {
+  return {
+    id: `${date}-${idx + 1}`,
+    domain: c.domain,
+    title: c.title,
+    topic: c.topic,
+    question: c.question,
+    frameless: !!c.frame.frameless,
+    frame: {
+      id: c.frame.id,
+      label: c.frame.label,
+      articleNoun: c.frame.articleNoun,
+      rule: c.frame.rule,
+      ruleShort: c.frame.ruleShort,
+      frameless: !!c.frame.frameless,
+      tooltip: c.frame.tooltip || "",
+      term: c.frame.term || "",
+      source: c.frame.source,
+      sourceUrl: c.frame.sourceUrl,
+    },
+    metric: {
+      id: c.metric.id,
+      title: c.metric.title,
+      stat: c.metric.stat,
+      unit: c.metric.unit,
+      year: c.metric.year,
+      source: c.metric.source,
+      sourceUrl: c.metric.sourceUrl,
+      caveat: c.metric.caveat,
+      decimals: c.metric.decimals,
+      direction: c.metric.direction,
+      deep: c.metric.deep,
+      category: c.metric.category,
+      sensitive: !!c.metric.sensitive,
+    },
+    eligible: c.eligible,
+    answers: c.answers,
+  };
+}
+
+function validateSwappedSchedule(days) {
+  const metricDays = new Map();
+  const frameDays = new Map();
+  const pairs = new Set();
+  const topSeen = new Map();
+  for (const day of days) {
+    const country = day.prompts.filter(p => p.domain === "country").length;
+    if (day.prompts.length !== 7 || country !== 4) throw new Error(`swapped day ${day.date} must stay 4 country + 3 city`);
+    const metrics = new Set(day.prompts.map(p => p.metric.id));
+    const frames = new Set(day.prompts.map(p => p.frame.id));
+    if (metrics.size !== 7) throw new Error(`swapped day ${day.date} repeats a metric`);
+    if (frames.size !== 7) throw new Error(`swapped day ${day.date} repeats a frame`);
+    const sensCountry = day.prompts.filter(p => p.metric.sensitive && p.domain === "country").length;
+    const sensAll = day.prompts.filter(p => p.metric.sensitive).length;
+    if (sensCountry < 2 || sensCountry > 3) throw new Error(`swapped day ${day.date} has ${sensCountry} sensitive country prompts`);
+    if (sensAll < 2) throw new Error(`swapped day ${day.date} has fewer than 2 sensitive prompts`);
+    for (const p of day.prompts) {
+      const pair = `${p.domain}|${p.metric.id}|${p.frame.id}`;
+      if (pairs.has(pair)) throw new Error(`swap repeats pair ${pair}`);
+      pairs.add(pair);
+      const mk = p.domain + "|" + p.metric.id;
+      const fk = p.domain + "|" + p.frame.id;
+      if (metricDays.has(mk) && day.day - metricDays.get(mk) < METRIC_GAP) throw new Error(`swap reuses ${mk} too soon (day ${metricDays.get(mk)} -> ${day.day})`);
+      if (frameDays.has(fk) && day.day - frameDays.get(fk) < FRAME_GAP) throw new Error(`swap reuses ${fk} too soon (day ${frameDays.get(fk)} -> ${day.day})`);
+      metricDays.set(mk, day.day);
+      frameDays.set(fk, day.day);
+      if (!p.frameless) {
+        const sig = p.domain + "|" + p.metric.id + "|" + p.answers.slice(0, 3).map(a => a[1] + "|" + normalizeText(a[0])).join(",");
+        if (topSeen.has(sig)) throw new Error(`swap repeats top 3 for ${p.metric.id} (${topSeen.get(sig)} and ${day.date})`);
+        topSeen.set(sig, day.date);
+      }
+    }
+  }
+}
+
+function applySwaps(days, countryResult, cityResult) {
+  const swaps = (swapsCfg.swaps || []);
+  if (!swaps.length) return;
+  const byMetricFrame = new Map();
+  for (const c of [...countryResult.candidates, ...cityResult.candidates]) {
+    const key = c.metricId + "|" + c.frameId;
+    if (!byMetricFrame.has(key)) byMetricFrame.set(key, c);
+  }
+  const framesFor = metricId => [...new Set([...countryResult.candidates, ...cityResult.candidates].filter(c => c.metricId === metricId).map(c => c.frameId))];
+  const byDate = new Map(days.map(d => [d.date, d]));
+  for (const s of swaps) {
+    const day = byDate.get(s.date);
+    if (!day) throw new Error(`schedule-swaps: unknown date ${s.date}`);
+    const idx = day.prompts.findIndex(p => p.metric.id === s.out.metric && (!s.out.frame || p.frame.id === s.out.frame));
+    if (idx < 0) throw new Error(`schedule-swaps: ${s.date} has no ${s.out.metric}${s.out.frame ? "|" + s.out.frame : ""}`);
+    const cand = byMetricFrame.get(s.in.metric + "|" + s.in.frame);
+    if (!cand) throw new Error(`schedule-swaps: no candidate ${s.in.metric}|${s.in.frame}; available: ${framesFor(s.in.metric).join(", ")}`);
+    if (cand.domain !== day.prompts[idx].domain) throw new Error(`schedule-swaps: ${s.in.metric} is ${cand.domain}, cannot replace ${day.prompts[idx].domain}`);
+    day.prompts[idx] = makePrompt(day.date, idx, cand);
+    console.log(`swap ${s.date}: ${s.out.metric}${s.out.frame ? "|" + s.out.frame : ""} -> ${s.in.metric}|${s.in.frame}`);
+  }
+  validateSwappedSchedule(days);
+}
+
+// ---------------------------------------------------------------------------
 // Build days
 // ---------------------------------------------------------------------------
 function buildAll() {
@@ -1033,43 +1141,7 @@ function buildAll() {
       const k = Math.floor(rng() * (j + 1));
       [picked[j], picked[k]] = [picked[k], picked[j]];
     }
-    const prompts = picked.map((c, idx) => ({
-      id: `${date}-${idx + 1}`,
-      domain: c.domain,
-      title: c.title,
-      topic: c.topic,
-      question: c.question,
-      frameless: !!c.frame.frameless,
-      frame: {
-        id: c.frame.id,
-        label: c.frame.label,
-        articleNoun: c.frame.articleNoun,
-        rule: c.frame.rule,
-        ruleShort: c.frame.ruleShort,
-        frameless: !!c.frame.frameless,
-        tooltip: c.frame.tooltip || "",
-        term: c.frame.term || "",
-        source: c.frame.source,
-        sourceUrl: c.frame.sourceUrl,
-      },
-      metric: {
-        id: c.metric.id,
-        title: c.metric.title,
-        stat: c.metric.stat,
-        unit: c.metric.unit,
-        year: c.metric.year,
-        source: c.metric.source,
-        sourceUrl: c.metric.sourceUrl,
-        caveat: c.metric.caveat,
-        decimals: c.metric.decimals,
-        direction: c.metric.direction,
-        deep: c.metric.deep,
-        category: c.metric.category,
-        sensitive: !!c.metric.sensitive,
-      },
-      eligible: c.eligible,
-      answers: c.answers,
-    }));
+    const prompts = picked.map((c, idx) => makePrompt(date, idx, c));
     days.push({
       day: dayNo,
       date,
@@ -1078,6 +1150,7 @@ function buildAll() {
       prompts,
     });
   }
+  applySwaps(days, countryResult, cityResult);
 
   const schedule = {
     startDate: START_DATE,

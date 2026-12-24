@@ -373,3 +373,17 @@ test("city homicide merges Wikipedia worldwide with UNODC 2023 city rates; the m
     }
   }
 });
+
+test("curated schedule swaps put the new metrics into the current days", () => {
+  const swaps = readJson("content/schedule-swaps.json").swaps;
+  assert.ok(swaps.length >= 1);
+  for (const s of swaps) {
+    const day = days.find(d => d.date === s.date);
+    assert.ok(day, s.date);
+    assert.ok(day.prompts.some(p => p.metric.id === s.in.metric && p.frame.id === s.in.frame), `${s.date} should include ${s.in.metric}|${s.in.frame}`);
+    assert.equal(day.prompts.some(p => p.metric.id === s.out.metric && (!s.out.frame || p.frame.id === s.out.frame)), false, `${s.date} should drop ${s.out.metric}`);
+  }
+  const today = days.find(d => d.date === "2026-12-24");
+  assert.ok(today.prompts.some(p => p.metric.id === "sex-workers"));
+  assert.ok(today.prompts.some(p => p.metric.id === "bar-density"));
+});

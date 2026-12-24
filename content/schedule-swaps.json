@@ -1,0 +1,14 @@
+{
+  "note": "Curated per-day swaps applied after the deterministic schedule is built. Each swap replaces one generated prompt with another valid candidate (same domain) on that date; the result is checked against the normal cooldown, pair, sensitive-count and top-3 rules.",
+  "swaps": [
+    { "date": "2026-12-24", "out": { "metric": "equaldex-legal", "frame": "landlocked" }, "in": { "metric": "sex-workers", "frame": "europe" } },
+    { "date": "2026-12-24", "out": { "metric": "city-days-above-35", "frame": "in-very-rich" }, "in": { "metric": "bar-density", "frame": "in-very-rich" } },
+    { "date": "2026-12-25", "out": { "metric": "wb-aged-65", "frame": "mid-size-countries" }, "in": { "metric": "europe-box-office-2024", "frame": "former-communist" } },
+    { "date": "2026-12-25", "out": { "metric": "city-sunshine-hours", "frame": "cities" }, "in": { "metric": "city-price-to-income", "frame": "in-english-speaking" } },
+    { "date": "2026-12-26", "out": { "metric": "who-abortion-rate", "frame": "all-countries" }, "in": { "metric": "homeless-rate", "frame": "all-countries" } },
+    { "date": "2026-12-26", "out": { "metric": "cia-coastline", "frame": "small-countries" }, "in": { "metric": "unodc-homicide", "frame": "big-countries" } },
+    { "date": "2026-12-26", "out": { "metric": "city-elevation", "frame": "in-eu" }, "in": { "metric": "city-liveability", "frame": "big-metros" } },
+    { "date": "2026-12-29", "out": { "metric": "city-price-to-income", "frame": "in-english-speaking" }, "in": { "metric": "city-tallest-building", "frame": "megacity-asia" } },
+    { "date": "2027-01-19", "out": { "metric": "bar-density", "frame": "in-very-rich" }, "in": { "metric": "city-sunshine-hours", "frame": "in-africa" } }
+  ]
+}
