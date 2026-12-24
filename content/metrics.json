@@ -638,7 +638,8 @@
       "direction": "high",
       "deep": "a higher rate of women murdered goes deeper",
       "sensitive": true,
-      "scopeFrame": "northern-hemisphere"
+      "scopeFrame": "northern-hemisphere",
+      "weight": 4
     },
     {
       "id": "wb-alcohol",

@@ -1,8 +1,8 @@
 {
   "snapshot": {
     "repo": "MichaelYao88/rankd",
-    "commit": "44fe9c2d4743e0889d8d5f86eb0e28b9d9b75615",
-    "syncedAt": "2026-12-24T09:40:07.368Z"
+    "commit": "cf4d7c29242399c1a4c19a7135f48e4e9144b631",
+    "syncedAt": "2026-12-24T10:40:40.222Z"
   },
   "frames": [
     {
@@ -2439,7 +2439,7 @@
       "year": "2020-2026",
       "source": "OECD Affordable Housing Database (HC3.1), one-night count; via Our World in Data (2026)",
       "sourceUrl": "https://ourworldindata.org/grapher/homelessness-rate-point-in-time-count",
-      "caveat": "One-night counts for each country's latest year (2020-2026). Countries count different forms of homelessness and some include only shelters, so small gaps are not meaningful.",
+      "caveat": "One-night counts for each country's latest year (2020-2026). Countries count different forms of homelessness and some include only shelters; the UK figure covers England only and counts households in temporary accommodation. Small gaps are not meaningful.",
       "rankdTitle": "Homelessness Rate",
       "sensitive": false
     },
@@ -2452,9 +2452,9 @@
       "stat": "Gross box office revenue, 2024, in US dollars",
       "unit": "US$m",
       "year": "2024",
-      "source": "International Union of Cinemas (UNIC), European box office 2024, via UK Cinema Association; converted at ECB 2024 annual average rates",
+      "source": "International Union of Cinemas (UNIC), European box office 2024, via UK Cinema Association; converted to US dollars at World Bank 2023 average official exchange rates",
       "sourceUrl": "https://cinemauk.org.uk/the-industry/facts-and-figures/international-comparison/box-office",
-      "caveat": "UNIC's 2024 box office for 32 European countries, converted to US dollars at 2024 average ECB rates. Seven countries whose currencies the ECB does not publish are left out; euro countries use the euro directly.",
+      "caveat": "UNIC's 2024 box office for 39 European countries, converted to US dollars at World Bank 2023 average official exchange rates (the latest full year available), so dollar values are approximate. Covers cinema ticket sales only, not streaming or TV.",
       "rankdTitle": "European Box Office",
       "sensitive": false
     },
@@ -2466,10 +2466,10 @@
       "direction": "high",
       "stat": "Estimated sex workers per 100,000 residents",
       "unit": "per 100k",
-      "year": "2012-2019",
-      "source": "UNAIDS, Sex Workers: Size Estimates, compiled in Wikipedia's Prostitution statistics by country (rows consistent with the published count and population)",
+      "year": "2005-2018",
+      "source": "UNAIDS, Sex Workers: Size Estimates (2016-2018), and older national estimates, compiled in Wikipedia's Prostitution statistics by country",
       "sourceUrl": "https://en.wikipedia.org/wiki/Prostitution_statistics_by_country",
-      "caveat": "UNAIDS country estimates from mostly 2016-2018. Countries use different methods and definitions, some count only female sex workers, and a few rows with inconsistent published figures were dropped.",
+      "caveat": "UNAIDS estimates from mostly 2016-2018 plus older national estimates (2005-2018); countries use different methods and definitions, some count only female sex workers, and a few inconsistent published rows were dropped.",
       "rankdTitle": "Sex Worker Estimates",
       "sensitive": true
     },
@@ -2781,10 +2781,10 @@
       "direction": "high",
       "stat": "Bars per 100,000 residents",
       "unit": "per 100k",
-      "year": "2018-2025",
-      "source": "World Cities Culture Forum, CREATIVE Data Explorer 2025 (city bar counts and resident population, 2018-2025)",
+      "year": "2012-2025",
+      "source": "World Cities Culture Forum, CREATIVE Data Explorer 2025 and 2022 editions (bars per 100,000 residents by city)",
       "sourceUrl": "https://worldcitiescultureforum.com/data-explorer-cities/",
-      "caveat": "Each city's own registry supplies bar counts, from licensing lists to business directories, and city borders vary (Melbourne counts its inner city only). Counts are not strictly comparable; years run 2018-2025.",
+      "caveat": "Each city's own registry or business directory supplies counts, definitions and borders differ, and years run 2012-2025; 23 cities come from the 2025 edition and 10 from the 2022 edition. Not strictly comparable.",
       "rankdTitle": "Bar Density",
       "sensitive": false
     }
