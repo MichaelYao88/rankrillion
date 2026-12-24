@@ -1,8 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
-  tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, bestCategory, nextDivePrompt, utcDateString,
+  tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, bestCategory, bestTopic, topicName, nextDivePrompt, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
   eligibleSuggestions,
@@ -157,15 +160,15 @@ test("formatShare, scoreResults and tierOfResult describe a finished day", () =>
   assert.equal(tierOfResult(results[6], { tiers }), null);
 });
 
-test("bestCategory picks the best-scoring category and appears in the share text", () => {
+test("bestCategory picks the best-scoring category and formatShare uses its best topic", () => {
   const prompts = [
-    { metric: { category: "Food" } },
-    { metric: { category: "Geography" } },
-    { metric: { category: "Geography" } },
-    { metric: { category: "Crime" } },
-    { metric: { category: "Weather" } },
-    { metric: { category: "Cities" } },
-    { metric: { category: "Economy" } },
+    { metric: { category: "Food", title: "Obesity" } },
+    { metric: { category: "Geography", title: "Highest point" } },
+    { metric: { category: "Geography", title: "Coastline length" } },
+    { metric: { category: "Crime", title: "Murder rate" } },
+    { metric: { category: "Weather", title: "Annual rainfall" } },
+    { metric: { category: "Cities", title: "Global liveability" } },
+    { metric: { category: "Economy", title: "GDP per capita" } },
   ];
   const results = [
     { status: "scored", tier: "deepcut", tierIdx: 1, points: 85 },
@@ -178,6 +181,9 @@ test("bestCategory picks the best-scoring category and appears in the share text
   ];
   // Crime has the best single score (100); Geography's two prompts are averaged.
   assert.equal(bestCategory(prompts, results), "Crime");
+  assert.deepEqual(bestTopic(prompts, results), {
+    topic: "murder rates", category: "Crime", index: 3, points: 100,
+  });
   const geoResults = [
     { status: "scored", tier: "deepcut", tierIdx: 1, points: 85 },
     { status: "scored", tier: "rankrillion", tierIdx: 0, points: 100 },
@@ -189,15 +195,187 @@ test("bestCategory picks the best-scoring category and appears in the share text
   ];
   // Geography averages (100 + 80) / 2 = 90, beating Food's 85.
   assert.equal(bestCategory(prompts, geoResults), "Geography");
+  assert.deepEqual(bestTopic(prompts, geoResults), {
+    topic: "highest point", category: "Geography", index: 1, points: 100,
+  });
   const share = formatShare({ day: 6, prompts }, results);
   assert.match(share, /^Rankrillion #6 .*\n/);
-  assert.ok(share.endsWith("\nYou know your Crime!"), share);
+  assert.ok(share.endsWith("\nYou know your murder rates!"), share);
   const withUrl = formatShare({ day: 6, prompts }, results, "https://example.test/");
-  assert.ok(withUrl.endsWith("You know your Crime!\nhttps://example.test/"), withUrl);
+  assert.ok(withUrl.endsWith("You know your murder rates!\nhttps://example.test/"), withUrl);
+  const geoShare = formatShare({ day: 6, prompts }, geoResults);
+  assert.ok(geoShare.endsWith("\nYou know your highest point!"), geoShare);
   // All misses => no category line.
   const allMissed = Array(7).fill({ status: "missed", points: 0 });
   assert.equal(bestCategory(prompts, allMissed), null);
+  assert.equal(bestTopic(prompts, allMissed), null);
   assert.doesNotMatch(formatShare({ day: 6, prompts }, allMissed), /You know your/);
+});
+
+test("topicName formats metric titles into descriptive topics", () => {
+  const expected = [
+    ["Estimated autism rate", "autism rates"],
+    ["City murder rate", "city murder rates"],
+    ["Murder rate", "murder rates"],
+    ["Fertility rate", "fertility rates"],
+    ["Birth rate", "birth rates"],
+    ["Abortion rate", "abortion rates"],
+    ["Suicide rate", "suicide rates"],
+    ["Obesity", "obesity"],
+    ["One-person households", "one-person households"],
+    ["McDonald's density", "McDonald's density"],
+    ["McDonald's restaurants", "McDonald's restaurants"],
+    ["KFC density", "KFC density"],
+    ["English proficiency", "English proficiency"],
+    ["English speakers", "English speakers"],
+    ["LGBT legal rights", "LGBT legal rights"],
+    ["GDP per capita", "GDP per capita"],
+    ["Post-COVID GDP growth", "post-COVID GDP growth"],
+    ["CO₂ emissions per person", "CO₂ emissions per person"],
+    ["PM2.5 air pollution", "PM2.5 air pollution"],
+    ["Human Development Index", "Human Development Index"],
+    ["Gini index", "Gini index"],
+    ["Jewish population decline", "Jewish population decline"],
+    ["iPhone share", "iPhone share"],
+    ["Share aged 65+", "share aged 65+"],
+    ["Days above 35°C", "days above 35°C"],
+    ["Women in STEM", "women in STEM"],
+    ["Unfavorable view of Israel", "unfavorable view of Israel"],
+    ["Price-to-income", "price-to-income"],
+    ["Potato Consumption In Very Rich Countries", "potato Consumption In Very Rich Countries"],
+  ];
+  for (const [title, topic] of expected) {
+    assert.equal(topicName({ title, category: "Ignored" }), topic, title);
+  }
+});
+
+test("topicName handles punctuation, estimated, rate, fallback, and missing data", () => {
+  assert.equal(topicName({ title: "  Estimated   autism   rate!  ", category: "Health" }), "autism rates");
+  assert.equal(topicName({ title: "Estimated English proficiency?" }), "English proficiency");
+  assert.equal(topicName({ title: "Suicide rate." }), "suicide rates");
+  assert.equal(topicName({ title: "Birth RATE" }), "birth rates");
+  assert.equal(topicName({ title: "Days above 35°C!" }), "days above 35°C");
+  assert.equal(topicName({ title: "Share aged 65+" }), "share aged 65+");
+  assert.equal(topicName({ title: "Obesity!!!" }), "obesity");
+  // Title wins when present; formatting-empty titles fall back to category.
+  assert.equal(topicName({ title: "Obesity", category: "Health" }), "obesity");
+  assert.equal(topicName({ title: "   ", category: "Geography" }), "geography");
+  assert.equal(topicName({ title: "!!!", category: "Cities" }), "cities");
+  assert.equal(topicName({ category: "Geography" }), "geography");
+  assert.equal(topicName({ category: "Cities" }), "cities");
+  // Missing metric data yields "data".
+  assert.equal(topicName({}), "data");
+  assert.equal(topicName(null), "data");
+  assert.equal(topicName(undefined), "data");
+  assert.equal(topicName({ title: "", category: "" }), "data");
+  assert.equal(topicName({ title: "?!." }), "data");
+  // No HTML escaping is applied here.
+  assert.equal(topicName({ title: "Share aged 65+" }), "share aged 65+");
+});
+
+test("every metrics.json title has a clean descriptive topic", () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const metrics = JSON.parse(fs.readFileSync(path.join(root, "content", "metrics.json"), "utf8"));
+  const all = Object.values(metrics).flat();
+  assert.equal(all.length, 113);
+  for (const metric of all) {
+    const topic = topicName(metric);
+    assert.ok(topic.length > 0, metric.title);
+    assert.equal(topic, topic.trim(), metric.title);
+    assert.doesNotMatch(topic, /[.!?]$/, metric.title);
+    if (metric.title) {
+      assert.notEqual(topic, metric.category, metric.title);
+      assert.notEqual(topic, topicName({ category: metric.category }), metric.title);
+    }
+  }
+});
+
+test("bestTopic ranks categories by average, picks their best prompt, and handles edge cases", () => {
+  // Health wins on average (100 + 60) / 2 = 80 over Crime's 70.
+  const prompts = [
+    { metric: { title: "Estimated autism rate", category: "Health" } },
+    { metric: { title: "Suicide rate", category: "Health" } },
+    { metric: { title: "Murder rate", category: "Crime" } },
+  ];
+  const results = [
+    { status: "scored", points: 100 },
+    { status: "scored", points: 60 },
+    { status: "scored", points: 70 },
+  ];
+  assert.deepEqual(bestTopic(prompts, results), {
+    topic: "autism rates", category: "Health", index: 0, points: 100,
+  });
+  // Highest-scoring prompt inside the winning category wins (ties: earliest).
+  const tieResults = [
+    { status: "scored", points: 60 },
+    { status: "scored", points: 100 },
+    { status: "scored", points: 70 },
+  ];
+  assert.deepEqual(bestTopic(prompts, tieResults), {
+    topic: "suicide rates", category: "Health", index: 1, points: 100,
+  });
+  // Equal averages break by best single score, then first appearance.
+  const tiePrompts = [
+    { metric: { title: "Obesity", category: "A" } },
+    { metric: { title: "Obesity", category: "A" } },
+    { metric: { title: "Murder rate", category: "B" } },
+    { metric: { title: "Coastline length", category: "B" } },
+  ];
+  const bestSingleResults = [
+    { status: "scored", points: 60 },
+    { status: "scored", points: 60 },
+    { status: "scored", points: 85 },
+    { status: "scored", points: 35 },
+  ];
+  assert.deepEqual(bestTopic(tiePrompts, bestSingleResults), {
+    topic: "murder rates", category: "B", index: 2, points: 85,
+  });
+  const firstAppearancePrompts = [
+    { metric: { title: "Obesity", category: "A" } },
+    { metric: { title: "Obesity", category: "A" } },
+    { metric: { title: "Murder rate", category: "B" } },
+    { metric: { title: "Coastline length", category: "B" } },
+  ];
+  const firstAppearanceResults = [
+    { status: "scored", points: 60 },
+    { status: "scored", points: 60 },
+    { status: "scored", points: 60 },
+    { status: "scored", points: 60 },
+  ];
+  assert.deepEqual(bestTopic(firstAppearancePrompts, firstAppearanceResults), {
+    topic: "obesity", category: "A", index: 0, points: 60,
+  });
+  // Title-only prompts group by their formatted topic.
+  const titleOnlyPrompts = [
+    { metric: { title: "Fertility rate" } },
+    { metric: { title: "Fertility rate" } },
+    { metric: { title: "Obesity" } },
+  ];
+  const titleOnlyResults = [
+    { status: "scored", points: 100 },
+    { status: "scored", points: 60 },
+    { status: "scored", points: 75 },
+  ];
+  assert.deepEqual(bestTopic(titleOnlyPrompts, titleOnlyResults), {
+    topic: "fertility rates", category: "fertility rates", index: 0, points: 100,
+  });
+  // Category-only fallback still returns a formatted topic.
+  assert.deepEqual(
+    bestTopic([{ metric: { category: "Geography" } }], [{ status: "scored", points: 85 }]),
+    { topic: "geography", category: "Geography", index: 0, points: 85 },
+  );
+  // Misses count as 0 and all-misses / empty input returns null.
+  const withMiss = [
+    { status: "missed", points: 0 },
+    { status: "scored", points: 60 },
+    { status: "missed", points: 0 },
+  ];
+  assert.deepEqual(bestTopic(prompts, withMiss), {
+    topic: "suicide rates", category: "Health", index: 1, points: 60,
+  });
+  assert.equal(bestTopic(prompts, Array(3).fill({ status: "missed", points: 0 })), null);
+  assert.equal(bestTopic([], []), null);
+  assert.equal(bestTopic(prompts, null), null);
 });
 
 test("nextDivePrompt offers yesterday's puzzle then unlock unlimited", () => {

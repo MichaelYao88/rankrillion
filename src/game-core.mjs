@@ -417,26 +417,81 @@ export function tierOfResult(result, prompt) {
   return TIER_BY_ID.get(id) || TIERS[tierIdx] || TIERS[TIERS.length - 1];
 }
 
-// Pick the category the player performed best in for the day: highest average
-// points per prompt in that category (misses count as 0), tie-broken by best
-// single result and then first appearance. Returns null if nothing scored.
-export function bestCategory(prompts, results) {
+const PROTECTED_TOPIC_WORDS = new Set(["English", "Jewish", "Gini"]);
+const PROTECTED_TOPIC_PHRASES = ["Human Development Index"];
+
+function firstWordIsProtected(token, whole) {
+  if (!token) return true;
+  if (PROTECTED_TOPIC_WORDS.has(token)) return true;
+  for (const word of PROTECTED_TOPIC_WORDS) {
+    if (token.startsWith(word + "-")) return true;
+  }
+  if (PROTECTED_TOPIC_PHRASES.some(phrase => whole === phrase || whole.startsWith(phrase + " "))) return true;
+  // All-uppercase acronyms (LGBT, GDP, KFC, CO₂) and tokens with digits (PM2.5).
+  if (/[A-Z]/.test(token) && !/[a-z]/.test(token)) return true;
+  if (/\d/.test(token)) return true;
+  // lowercase-starting brands (iPhone) or lowercase→uppercase boundaries (McDonald's).
+  if (/^[a-z]/.test(token)) return true;
+  if (/[a-z][A-Z]/.test(token)) return true;
+  return false;
+}
+
+function formatTopicSource(value) {
+  if (value == null) return "";
+  let text = String(value);
+  text = text.trim().replace(/\s+/g, " ");
+  if (!text) return "";
+  text = text.replace(/^estimated\s+/i, "").trim().replace(/\s+/g, " ");
+  text = text.replace(/[.!?]+$/, "").trim();
+  if (!text) return "";
+  text = text.replace(/\brate$/i, "rates");
+  const match = text.match(/^(\S+)([\s\S]*)$/);
+  if (!match) return "";
+  const [token, rest] = [match[1], match[2] || ""];
+  const first = firstWordIsProtected(token, text)
+    ? token
+    : token.charAt(0).toLowerCase() + token.slice(1);
+  return (first + rest).trim();
+}
+
+// Human-readable topic for a metric: title if present, else category, else "data".
+// Preserves acronyms, proper nouns, brands, and disambiguating words while
+// lowercasing only the first character of an ordinary first word.
+export function topicName(metric) {
+  const sources = [metric && metric.title, metric && metric.category, "data"];
+  for (const source of sources) {
+    if (source == null) continue;
+    const raw = String(source).trim();
+    if (!raw) continue;
+    const formatted = formatTopicSource(raw);
+    if (formatted) return formatted;
+  }
+  return "data";
+}
+
+// Shared ranking helper: highest average points per category (misses count as
+// 0), tie-broken by best single score and then first appearance.
+function rankCategories(prompts, results, categoryForPrompt) {
   if (!Array.isArray(prompts) || !prompts.length || !Array.isArray(results)) return null;
   const stats = new Map();
   prompts.forEach((p, i) => {
-    const category = p && p.metric && p.metric.category ? String(p.metric.category) : "";
+    const category = categoryForPrompt(p, i);
     if (!category) return;
     const r = results[i];
     const scored = !!(r && r.status === "scored");
     const points = scored ? Number(r.points) || 0 : 0;
     let entry = stats.get(category);
     if (!entry) {
-      entry = { category, total: 0, count: 0, scored: 0, best: 0, first: i };
+      entry = { category, total: 0, count: 0, scored: 0, best: 0, first: i, items: [] };
       stats.set(category, entry);
     }
     entry.total += points;
     entry.count += 1;
-    if (scored) { entry.scored += 1; entry.best = Math.max(entry.best, points); }
+    if (scored) {
+      entry.scored += 1;
+      entry.best = Math.max(entry.best, points);
+      entry.items.push({ index: i, points, topic: topicName(p && p.metric) });
+    }
   });
   let winner = null;
   for (const entry of stats.values()) {
@@ -448,7 +503,33 @@ export function bestCategory(prompts, results) {
       winner = { ...entry, avg };
     }
   }
+  return winner;
+}
+
+// Pick the category the player performed best in for the day. Returns the raw
+// category name, or null if nothing scored.
+export function bestCategory(prompts, results) {
+  const winner = rankCategories(prompts, results, p => {
+    const metric = p && p.metric;
+    return metric && metric.category ? String(metric.category) : "";
+  });
   return winner ? winner.category : null;
+}
+
+// Best topic = best-scoring specific subject inside the winning category.
+// Category key falls back to the formatted topic so title-only data still works.
+export function bestTopic(prompts, results) {
+  const winner = rankCategories(prompts, results, p => {
+    const metric = p && p.metric;
+    const raw = metric && metric.category ? String(metric.category) : "";
+    return raw || topicName(metric);
+  });
+  if (!winner || !winner.items.length) return null;
+  let best = winner.items[0];
+  for (const item of winner.items) {
+    if (item.points > best.points) best = item;
+  }
+  return { topic: best.topic, category: winner.category, index: best.index, points: best.points };
 }
 
 export function formatShare(day, results, url = "") {
@@ -462,9 +543,10 @@ export function formatShare(day, results, url = "") {
   while (glyphs.length < 7) glyphs.push(MISS_GLYPH);
   const km = distanceKm(score).toLocaleString("en-US");
   const maxKm = MAX_DISTANCE_KM.toLocaleString("en-US");
-  const lines = [`Rankrillion #${day.day} — ${km} / ${maxKm} km`, glyphs.slice(0, 7).join("")];
-  const best = bestCategory(day && day.prompts, results);
-  if (best) lines.push(`You know your ${best}!`);
+  const dayNumber = day && day.day !== undefined && day.day !== null ? day.day : "";
+  const lines = [`Rankrillion #${dayNumber} — ${km} / ${maxKm} km`, glyphs.slice(0, 7).join("")];
+  const best = bestTopic(day && day.prompts, results);
+  if (best) lines.push(`You know your ${best.topic}!`);
   if (url) lines.push(url);
   return lines.join("\n");
 }
