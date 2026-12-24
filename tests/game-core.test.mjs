@@ -6,6 +6,7 @@ import {
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
   eligibleSuggestions,
+  popularAnswers, seededAnswerPct,
 } from "../src/game-core.mjs";
 import { PROMPT_LIMIT_MS, CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm } from "../src/game-core.mjs";
 
@@ -502,4 +503,60 @@ test("cumulativeKm sums only scored prompts strictly before upToExclusive", () =
   assert.equal(cumulativeKm(results, 2), 10_000);
   assert.equal(cumulativeKm(results, 3), 16_000);
   assert.equal(cumulativeKm(results), 24_500);
+});
+
+test("popularAnswers returns 3 deterministic, realistic, strictly descending picks", () => {
+  const prompt = {
+    id: "2026-12-24-1",
+    domain: "country",
+    title: "Name a South American country with higher English proficiency.",
+    metric: { id: "ef-epi" },
+    answers: [
+      ["Suriname", "SUR", "🇸🇷", 560, 1, 100, 0, []],
+      ["Argentina", "ARG", "🇦🇷", 555, 2, 85, 1, []],
+      ["Paraguay", "PRY", "🇵🇾", 520, 3, 60, 2, []],
+      ["Uruguay", "URY", "🇺🇾", 515, 4, 60, 2, []],
+      ["Chile", "CHL", "🇨🇱", 510, 5, 30, 3, []],
+      ["Brazil", "BRA", "🇧🇷", 495, 6, 30, 3, []],
+      ["Colombia", "COL", "🇨🇴", 480, 7, 15, 4, []],
+      ["Peru", "PER", "🇵🇪", 475, 8, 15, 4, []],
+      ["Ecuador", "ECU", "🇪🇨", 460, 9, 10, 5, []],
+    ],
+  };
+  const first = popularAnswers(prompt, 3);
+  const second = popularAnswers(prompt, 3);
+  assert.equal(first.length, 3);
+  assert.deepEqual(first, second);
+  assert.ok(first[0].pct > first[1].pct && first[1].pct > first[2].pct);
+  const sum = first.reduce((s, r) => s + r.pct, 0);
+  assert.ok(sum >= 40 && sum <= 85, `expected realistic top-3 sum, got ${sum}`);
+  for (const item of first) {
+    assert.equal(prompt.answers[item.answerIndex], item.answer);
+    assert.equal(item.pctLabel, `${item.pct}%`);
+  }
+  // Outside-top-3 answer gets a valid seeded share <= 3rd popular answer
+  const topSet = new Set(first.map(x => x.answerIndex));
+  const outsideIdx = prompt.answers.findIndex((_, i) => !topSet.has(i));
+  const outside = seededAnswerPct(prompt, outsideIdx);
+  assert.ok(outside.pct < first[2].pct);
+  assert.match(outside.pctLabel, /^(\d+%|<1%)$/);
+});
+
+test("popularAnswers handles small answer pools cleanly", () => {
+  const one = popularAnswers({ id: "p1", domain: "country", metric: { id: "m1" }, answers: [["Japan", "JPN", "🇯🇵", 1, 1, 100, 0, []]] }, 3);
+  assert.equal(one.length, 1);
+  assert.equal(one[0].pct, 100);
+
+  const two = popularAnswers({
+    id: "p2", domain: "country", metric: { id: "m2" },
+    answers: [
+      ["France", "FRA", "🇫🇷", 10, 1, 100, 0, []],
+      ["Spain", "ESP", "🇪🇸", 9, 2, 85, 1, []],
+    ],
+  }, 3);
+  assert.equal(two.length, 2);
+  assert.equal(two[0].pct + two[1].pct, 100);
+  assert.ok(two[0].pct > two[1].pct);
+
+  assert.deepEqual(popularAnswers({ id: "p0", answers: [] }, 3), []);
 });

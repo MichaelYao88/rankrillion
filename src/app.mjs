@@ -4,6 +4,7 @@ import {
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
+  popularAnswers, seededAnswerPct,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -51,9 +52,9 @@ const JOURNEY_SOUNDS = [
 const LANDING_BEAT_MS = 500;
 const FANFARE_DELAY_MS = 350;
 
-// Seamless 11-panel horizontal mega-panorama (6 major scenes + 5 transition panels).
+// Seamless 6-panel horizon-locked horizontal panorama.
 const PANORAMA_SRC = "./assets/art/world-panorama.jpg";
-const PANORAMA_ASPECT = 7344 / 486;
+const PANORAMA_ASPECT = 5818 / 540;
 
 // Mostly linear travel with soft ease-in/out so the scenery starts moving right away.
 function easeTravel(x) {
@@ -169,38 +170,28 @@ function renderMasthead() {
   const score = scoreResults(state.results);
   const finished = state.results.filter(Boolean).length;
   return `
-    <div class="day-bar">
-      <div class="day-headline">
-        ${mascotImg(44, 44, "pix day-mascot")}
-        <div class="day-id">
-          <span class="day-kicker">${isToday ? "Today's dive" : "Archive dive"}</span>
-          <strong>Daily #${day.day}</strong>
-          <span class="day-date">${esc(fmtDate(day.date))}</span>
-        </div>
+    <div class="dive-strip">
+      <div class="dive-meter" aria-label="${finished} of 7 prompts answered">
+        ${day.prompts.map((p, i) => {
+          const r = state.results[i];
+          let cls = "meter-slot";
+          if (i === state.current && state.phase !== "done") cls += " current";
+          if (r) cls += r.status === "scored" ? ` done tier-${r.tierIdx}` : " done missed";
+          if (r && r.status === "scored") {
+            const tier = TIERS[r.tierIdx] || TIERS[TIERS.length - 1];
+            return `<span class="${cls}" title="${esc(tier.name)}">${tierArt(r.tierIdx, 26, 26)}</span>`;
+          }
+          if (r) return `<span class="${cls}" title="Round ${i + 1}">×</span>`;
+          return `<span class="${cls}" title="Round ${i + 1}"><span class="meter-num">${i + 1}</span></span>`;
+        }).join("")}
       </div>
-      <div class="day-score" aria-label="Distance traveled ${fmtKmNum(score)} of ${fmtKmNum(MAX_SCORE)} km">
-        <span class="score-kicker">Distance</span>
-        <span class="score-line"><span class="score-points">${fmtKmNum(score)}</span><span class="score-max">/${fmtKmNum(MAX_SCORE)} km</span></span>
+      <div class="distance-pill" aria-label="Distance traveled ${fmtKmNum(score)} of ${fmtKmNum(MAX_SCORE)} km">
+        <span class="dist-val">${fmtKmNum(score)}</span><span class="dist-max-full">/${fmtKmNum(MAX_SCORE)} km</span><span class="dist-max-short">/70k km</span>
       </div>
     </div>
     ${banner ? `<div class="banner">${esc(banner)}</div>` : ""}
-    <div class="dive-meter" aria-label="${finished} of 7 prompts answered">
-      ${day.prompts.map((p, i) => {
-        const r = state.results[i];
-        let cls = "meter-slot";
-        if (i === state.current && state.phase !== "done") cls += " current";
-        if (r) cls += r.status === "scored" ? ` done tier-${r.tierIdx}` : " done missed";
-        if (r && r.status === "scored") {
-          const tier = TIERS[r.tierIdx] || TIERS[TIERS.length - 1];
-          return `<span class="${cls}" title="${esc(tier.name)}">${tierArt(r.tierIdx, 26, 26)}</span>`;
-        }
-        if (r) return `<span class="${cls}" title="Prompt ${i + 1}">×</span>`;
-        return `<span class="${cls}" title="Prompt ${i + 1}"><span class="meter-num">${i + 1}</span></span>`;
-      }).join("")}
-    </div>
   `;
 }
-
 function hasFrame(prompt) {
   return !!(prompt && prompt.frame && !prompt.frameless && !prompt.frame.frameless);
 }
@@ -229,13 +220,7 @@ function frameLabelHtml(frame) {
 
 function definitionHtml(prompt) {
   return `
-    <div class="definition-grid${hasFrame(prompt) ? "" : " single"}">
-      ${hasFrame(prompt) ? `
-      <div class="def">
-        <span class="def-label">Frame</span>
-        <strong>${frameLabelHtml(prompt.frame)}</strong>
-        <span>${esc(prompt.frame.rule)}</span>
-      </div>` : ""}
+    <div class="definition-grid single">
       <div class="def">
         <span class="def-label">Metric</span>
         <strong>${esc(prompt.metric.title)}</strong>
@@ -247,16 +232,13 @@ function definitionHtml(prompt) {
 
 function sourceHtml(prompt) {
   const m = prompt.metric;
-  const f = prompt.frame;
   return `
     <div class="source-box">
-      ${hasFrame(prompt) ? `<p><span class="source-tag">Frame</span> ${esc(f.rule)} — <a href="${esc(f.sourceUrl)}" target="_blank" rel="noopener">${esc(f.source)} ↗</a></p>` : ""}
       <p><span class="source-tag">Metric</span> ${esc(m.stat)} (${esc(String(m.year))}) — <a href="${esc(m.sourceUrl)}" target="_blank" rel="noopener">${esc(m.source)} ↗</a></p>
       ${m.caveat ? `<details class="caveat"><summary>Data note</summary><p>${esc(m.caveat)}</p></details>` : ""}
     </div>
   `;
 }
-
 function renderPrompt() {
   document.body.classList.add("is-prompt-view");
   document.body.classList.remove("is-results-view");
@@ -266,13 +248,6 @@ function renderPrompt() {
   app.innerHTML = `
     ${renderMasthead()}
     <section class="prompt-card" aria-labelledby="promptTitle">
-      <div class="prompt-top">
-        <span class="chip chip-domain">${domainArt(prompt.domain)} ${domainName(prompt.domain)}</span>
-        <span class="chip">${esc(prompt.metric.category || "Data")}</span>
-        ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
-        ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
-        <span class="prompt-count">Prompt ${state.current + 1} of 7</span>
-      </div>
       <h1 id="promptTitle" class="prompt-title">${titleHtml(prompt)}</h1>
       <p class="prompt-question">${esc(prompt.question)}</p>
       ${definitionHtml(prompt)}
@@ -826,14 +801,15 @@ function resetJourneyBackdrop() {
   setTravelerReset(el);
 }
 
-function answerRow(a, idx, prompt, userIdx) {
+function popularAnswerRow(item, prompt, userIdx) {
+  const a = item.answer;
   const tierIdx = a[6];
   const tier = TIERS[tierIdx];
-  const isUser = userIdx === idx;
+  const isUser = userIdx === item.answerIndex;
   return `<li class="rank-row ${isUser ? "is-user" : ""}">
-    <span class="rank-no">#${a[4]}</span>
+    <span class="rank-pop" title="Share of players who picked this">${esc(item.pctLabel)}</span>
     <span class="rank-flag">${esc(a[2])}</span>
-    <span class="rank-name">${esc(a[0])}${isUser ? ' <span class="you-tag">you</span>' : ""}</span>
+    <span class="rank-name">${esc(a[0])}<span class="rank-sub">#${a[4]}</span>${isUser ? ' <span class="you-tag">you</span>' : ""}</span>
     <span class="rank-value">${esc(formatUnit(a[3], prompt))}</span>
     <span class="rank-tier tier-${tierIdx}" title="${esc(tier.name)}">${tier.glyph} <span class="rank-pts">+${formatDistance(a[5], { compact: isNarrow() })}</span></span>
   </li>`;
@@ -847,13 +823,14 @@ function renderReveal(fresh = false) {
   const tier = result.status === "scored" ? TIERS[result.tierIdx] : null;
   const isScored = result.status === "scored";
   const animateJourney = isScored && fresh && !prefersReducedMotion();
-  const top = prompt.answers.slice(0, 5);
-  const userInTop = result.status === "scored" && top.some((_, i) => i === result.answerIndex);
-  const userRow = result.status === "scored" && !userInTop && prompt.answers[result.answerIndex]
+  const popular = popularAnswers(prompt, 3);
+  const userInPopular = result.status === "scored" && popular.some(item => item.answerIndex === result.answerIndex);
+  const userShare = result.status === "scored" ? seededAnswerPct(prompt, result.answerIndex) : null;
+  const userRow = result.status === "scored" && !userInPopular && prompt.answers[result.answerIndex]
     ? `<li class="rank-row is-user user-outside">
-        <span class="rank-no">#${prompt.answers[result.answerIndex][4]}</span>
+        <span class="rank-pop" title="Share of players who picked this">${esc(userShare.pctLabel)}</span>
         <span class="rank-flag">${esc(prompt.answers[result.answerIndex][2])}</span>
-        <span class="rank-name">${esc(prompt.answers[result.answerIndex][0])} <span class="you-tag">you</span></span>
+        <span class="rank-name">${esc(prompt.answers[result.answerIndex][0])}<span class="rank-sub">#${prompt.answers[result.answerIndex][4]}</span> <span class="you-tag">you</span></span>
         <span class="rank-value">${esc(formatUnit(prompt.answers[result.answerIndex][3], prompt))}</span>
         <span class="rank-tier tier-${result.tierIdx}">${TIERS[result.tierIdx].glyph} <span class="rank-pts">+${formatDistance(result.points, { compact: isNarrow() })}</span></span>
       </li>`
@@ -885,13 +862,6 @@ function renderReveal(fresh = false) {
   app.innerHTML = `
     ${renderMasthead()}
     <section class="reveal-card ${verdictClass}${animateJourney ? " journey-wait" : ""}" aria-live="polite">
-      <div class="prompt-top">
-        <span class="chip chip-domain">${domainArt(prompt.domain)} ${domainName(prompt.domain)}</span>
-        <span class="chip">${esc(prompt.metric.category || "Data")}</span>
-        ${prompt.metric.sensitive ? `<span class="chip chip-sensitive">Sensitive topic</span>` : ""}
-        ${prompt.excludedTop ? `<span class="chip chip-excluded">Top ${prompt.excludedTop} excluded</span>` : ""}
-        <span class="prompt-count">Prompt ${idx + 1} of 7</span>
-      </div>
       <h1 class="prompt-title small">${titleHtml(prompt)}</h1>
       <div class="verdict">
         ${result.status === "scored"
@@ -903,9 +873,9 @@ function renderReveal(fresh = false) {
         </div>
       </div>
       <div class="top-list">
-        <div class="list-head"><span>Top 5 answer${top.length === 1 ? "" : "s"}</span><span>Value</span></div>
+        <div class="list-head"><span>Most popular answer${popular.length === 1 ? "" : "s"}</span><span>Value</span></div>
         <ol class="rank-list">
-          ${top.map((a, i) => answerRow(a, i, prompt, result.status === "scored" ? result.answerIndex : -1)).join("")}
+          ${popular.map(item => popularAnswerRow(item, prompt, result.status === "scored" ? result.answerIndex : -1)).join("")}
           ${userRow}
         </ol>
       </div>
