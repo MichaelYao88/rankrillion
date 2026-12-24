@@ -396,8 +396,8 @@ test("shortlist metrics are synced with their source values", () => {
   assert.equal(val("bar-density", "São Paulo"), 295.2);
   assert.equal(val("bar-density", "Taipei"), 2);
   assert.equal(catalog["europe-box-office-2024"].rows.length, 39);
-  assert.equal(val("europe-box-office-2024", "FRA"), 1457.3);
-  assert.equal(val("europe-box-office-2024", "POL"), 268.2);
+  assert.equal(val("europe-box-office-2024", "FRA"), 1458.8);
+  assert.equal(val("europe-box-office-2024", "POL"), 283.4);
   assert.equal(val("europe-box-office-2024", "RUS"), 442.8);
   assert.equal(catalog["sex-workers"].rows.length, 132);
   assert.equal(val("sex-workers", "SLE"), 3244.9);

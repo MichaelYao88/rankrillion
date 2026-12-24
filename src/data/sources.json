@@ -1,8 +1,8 @@
 {
   "snapshot": {
     "repo": "MichaelYao88/rankd",
-    "commit": "cf4d7c29242399c1a4c19a7135f48e4e9144b631",
-    "syncedAt": "2026-12-24T10:40:40.222Z"
+    "commit": "855c83dc9763506dcdb71d4e689586365169b23d",
+    "syncedAt": "2026-12-24T11:19:31.131Z"
   },
   "frames": [
     {
@@ -2452,9 +2452,9 @@
       "stat": "Gross box office revenue, 2024, in US dollars",
       "unit": "US$m",
       "year": "2024",
-      "source": "International Union of Cinemas (UNIC), European box office 2024, via UK Cinema Association; converted to US dollars at World Bank 2023 average official exchange rates",
+      "source": "International Union of Cinemas (UNIC), European box office 2024, via UK Cinema Association; converted to US dollars at 2024 ECB average rates (World Bank 2023 rates for the seven currencies the ECB does not publish)",
       "sourceUrl": "https://cinemauk.org.uk/the-industry/facts-and-figures/international-comparison/box-office",
-      "caveat": "UNIC's 2024 box office for 39 European countries, converted to US dollars at World Bank 2023 average official exchange rates (the latest full year available), so dollar values are approximate. Covers cinema ticket sales only, not streaming or TV.",
+      "caveat": "UNIC's 2024 box office for 39 European countries, converted to US dollars at 2024 ECB average rates (World Bank 2023 rates for the seven currencies the ECB does not publish: Albania, Bosnia, Georgia, North Macedonia, Russia, Serbia, Ukraine). Covers cinema ticket sales only, not streaming or TV.",
       "rankdTitle": "European Box Office",
       "sensitive": false
     },
