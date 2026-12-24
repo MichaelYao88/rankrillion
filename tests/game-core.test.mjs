@@ -9,7 +9,7 @@ import {
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
   eligibleSuggestions,
-  popularAnswers, seededAnswerPct,
+  popularAnswers, popularAnswerView, seededAnswerPct,
 } from "../src/game-core.mjs";
 import { PROMPT_LIMIT_MS, CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, roundVehicleTimeline, vehicleAtTime, cumulativeKm } from "../src/game-core.mjs";
 
@@ -785,6 +785,37 @@ test("popularAnswers returns 3 deterministic, realistic, strictly descending pic
   const outside = seededAnswerPct(prompt, outsideIdx);
   assert.ok(outside.pct < first[2].pct);
   assert.match(outside.pctLabel, /^(\d+%|<1%)$/);
+});
+
+test("popularAnswerView keeps the reveal list to 3 rows total", () => {
+  const prompt = {
+    id: "2026-12-24-1",
+    domain: "country",
+    title: "Name a South American country with higher English proficiency.",
+    metric: { id: "ef-epi" },
+    answers: [
+      ["Suriname", "SUR", "🇸🇷", 560, 1, 100, 0, []],
+      ["Argentina", "ARG", "🇦🇷", 555, 2, 85, 1, []],
+      ["Paraguay", "PRY", "🇵🇾", 520, 3, 60, 2, []],
+      ["Uruguay", "URY", "🇺🇾", 515, 4, 60, 2, []],
+      ["Chile", "CHL", "🇨🇱", 510, 5, 30, 3, []],
+      ["Brazil", "BRA", "🇧🇷", 495, 6, 30, 3, []],
+    ],
+  };
+  const top3 = popularAnswers(prompt, 3);
+  const inside = popularAnswerView(prompt, { status: "scored", answerIndex: top3[0].answerIndex });
+  assert.equal(inside.popular.length, 3);
+  assert.equal(inside.userInPopular, true);
+  assert.equal(inside.userOutside, false);
+  const outsideIdx = prompt.answers.findIndex((_, i) => !top3.some(x => x.answerIndex === i));
+  const outside = popularAnswerView(prompt, { status: "scored", answerIndex: outsideIdx });
+  assert.equal(outside.popular.length, 2);
+  assert.equal(outside.userInPopular, false);
+  assert.equal(outside.userOutside, true);
+  assert.deepEqual(outside.popular.map(x => x.answerIndex), top3.slice(0, 2).map(x => x.answerIndex));
+  const missed = popularAnswerView(prompt, { status: "timeout", points: 0 });
+  assert.equal(missed.popular.length, 3);
+  assert.equal(missed.userOutside, false);
 });
 
 test("popularAnswers handles small answer pools cleanly", () => {

@@ -5,7 +5,7 @@ import {
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
-  popularAnswers, seededAnswerPct,
+  popularAnswerView, seededAnswerPct,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -604,7 +604,7 @@ function hasFrame(prompt) {
 }
 
 function termTipHtml(term, tip) {
-  return `<span class="term-tip" tabindex="0" data-tooltip="${esc(tip)}" title="${esc(tip)}">${esc(term)}</span>`;
+  return `<span class="term-tip" tabindex="0" data-tooltip="${esc(tip)}">${esc(term)}</span>`;
 }
 
 // Wrap the first occurrence of the frame's size term (e.g. “large” or
@@ -1312,10 +1312,11 @@ function renderReveal(fresh = false) {
   const tier = result.status === "scored" ? TIERS[result.tierIdx] : null;
   const isScored = result.status === "scored";
   const animateJourney = isScored && fresh && !prefersReducedMotion();
-  const popular = popularAnswers(prompt, 3);
-  const userInPopular = result.status === "scored" && popular.some(item => item.answerIndex === result.answerIndex);
+  const popularView = popularAnswerView(prompt, result);
+  const popular = popularView.popular;
+  const userInPopular = popularView.userInPopular;
   const userShare = result.status === "scored" ? seededAnswerPct(prompt, result.answerIndex) : null;
-  const userRow = result.status === "scored" && !userInPopular && prompt.answers[result.answerIndex]
+  const userRow = popularView.userOutside && prompt.answers[result.answerIndex]
     ? `<li class="rank-row is-user user-outside">
         <span class="rank-pop" title="Share of players who picked this">${esc(userShare.pctLabel)}</span>
         <span class="rank-flag">${esc(prompt.answers[result.answerIndex][2])}</span>

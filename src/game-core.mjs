@@ -740,6 +740,19 @@ export function popularAnswers(prompt, limit = 3) {
   return table.slice(0, k);
 }
 
+// Reveal-page top guesses: 3 rows total. If the player picked one of the top 3
+// commonly guessed answers, all 3 popular answers show (the player's is tagged
+// "you"). If they picked something else, show only 2 popular examples so the
+// player's own row stays the third and final row.
+export function popularAnswerView(prompt, result) {
+  const top = popularAnswers(prompt, 3);
+  const scoredIdx = result && result.status === "scored" && Number.isInteger(result.answerIndex)
+    ? result.answerIndex : -1;
+  const userInPopular = scoredIdx >= 0 && top.some(item => item.answerIndex === scoredIdx);
+  const userOutside = scoredIdx >= 0 && !userInPopular;
+  return { popular: userOutside ? top.slice(0, 2) : top, userInPopular, userOutside };
+}
+
 export function seededAnswerPct(prompt, answerIndex) {
   const table = computePopularityTable(prompt);
   const hit = table.find(entry => entry.answerIndex === answerIndex);

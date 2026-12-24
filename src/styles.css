@@ -289,13 +289,14 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
 .term-tip::after {
   content: attr(data-tooltip);
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 10px);
-  transform: translateX(-50%);
+  left: 0;
+  top: calc(100% + 10px);
+  transform: none;
   width: max-content;
-  max-width: min(300px, 78vw);
+  max-width: min(280px, calc(100vw - 36px));
   padding: 9px 11px;
   border-radius: 10px;
+  border: 2px solid #172033;
   background: #f5f1e6;
   color: #172033;
   font-family: var(--font-body);
@@ -306,7 +307,10 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
   letter-spacing: 0;
   text-align: left;
   text-transform: none;
+  text-decoration: none;
+  text-shadow: none;
   white-space: normal;
+  overflow-wrap: break-word;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
   opacity: 0;
   visibility: hidden;
