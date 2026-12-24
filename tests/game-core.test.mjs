@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
-  tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, bestCategory, utcDateString,
+  tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, bestCategory, nextDivePrompt, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
   eligibleSuggestions,
@@ -198,6 +198,30 @@ test("bestCategory picks the best-scoring category and appears in the share text
   const allMissed = Array(7).fill({ status: "missed", points: 0 });
   assert.equal(bestCategory(prompts, allMissed), null);
   assert.doesNotMatch(formatShare({ day: 6, prompts }, allMissed), /You know your/);
+});
+
+test("nextDivePrompt offers yesterday's puzzle then unlock unlimited", () => {
+  const dates = ["2026-12-22", "2026-12-23", "2026-12-24"];
+  assert.deepEqual(
+    nextDivePrompt("2026-12-24", "2026-12-24", dates, []),
+    { kind: "yesterday", date: "2026-12-23" }
+  );
+  assert.deepEqual(
+    nextDivePrompt("2026-12-24", "2026-12-24", dates, ["2026-12-23"]),
+    { kind: "unlock", date: null }
+  );
+  assert.deepEqual(
+    nextDivePrompt("2026-12-24", "2026-12-23", dates, ["2026-12-23"]),
+    { kind: "unlock", date: null }
+  );
+  assert.deepEqual(
+    nextDivePrompt("2026-12-24", "2026-12-22", dates, []),
+    { kind: "unlock", date: null }
+  );
+  // Day 1 of the schedule has no yesterday to offer.
+  assert.equal(nextDivePrompt("2026-12-22", "2026-12-22", dates, []), null);
+  // Before the first live day there is no next step.
+  assert.equal(nextDivePrompt("2026-12-21", "2026-12-22", dates, []), null);
 });
 
 test("distance framing converts points to km (1 point = 100 km)", () => {

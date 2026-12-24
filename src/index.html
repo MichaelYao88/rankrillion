@@ -28,7 +28,6 @@
       <nav class="site-nav" aria-label="Main">
         <a href="./index.html" aria-current="page">Play</a>
         <a href="./how-to-play.html">How to play</a>
-        <a href="./archive.html">Archive</a>
         <a href="./about.html">About</a>
       </nav>
       <button type="button" class="sound-toggle" id="soundToggle"
@@ -36,8 +35,18 @@
         <img class="pix" src="./assets/art/icon-sound-on.png" width="32" height="32" alt="" decoding="async" draggable="false" />
         <span class="sound-label">Sound on</span>
       </button>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="siteMenu">
+        <span class="menu-bar"></span><span class="menu-bar"></span><span class="menu-bar"></span>
+      </button>
     </div>
   </header>
+  <div class="menu-scrim" id="menuScrim" hidden></div>
+  <nav id="siteMenu" class="menu-panel" aria-label="Menu" hidden>
+    <p class="menu-panel-title">Menu</p>
+    <a href="./archive.html">Archive &amp; history</a>
+    <a href="./how-to-play.html">How to play</a>
+    <a href="./about.html">About</a>
+  </nav>
 
   <main id="app" class="shell" tabindex="-1">
     <section class="loading-card">
@@ -53,6 +62,7 @@
     <p><a href="./how-to-play.html">How to play</a> · <a href="./about.html#sources">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
   </footer>
   <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./menu.mjs"></script>
   <script type="module" src="./clear-stats.mjs"></script>
 </body>
 </html>

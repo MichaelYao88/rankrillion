@@ -148,6 +148,57 @@ button, input { font: inherit; }
 .sound-toggle[aria-pressed="true"] { border-color: var(--coral); color: #ffb3a7; }
 .sound-label { font-family: var(--font-pixel); font-size: 0.56rem; letter-spacing: 0.04em; }
 
+/* Right-side hamburger menu */
+.menu-toggle {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  width: 38px; height: 38px; padding: 0; border-radius: 4px; cursor: pointer;
+  background: rgba(100, 240, 255, 0.08); border: 2px solid var(--line); color: var(--text);
+  transition: transform 80ms ease, background 120ms ease, border-color 120ms ease;
+}
+.menu-toggle:hover { background: rgba(100, 240, 255, 0.14); border-color: var(--teal); }
+.menu-toggle:active { transform: translateY(2px); }
+.menu-bar { display: block; width: 18px; height: 2px; background: currentColor; border-radius: 1px; transition: transform 120ms ease, opacity 120ms ease; }
+.menu-toggle.is-open .menu-bar:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.menu-toggle.is-open .menu-bar:nth-child(2) { opacity: 0; }
+.menu-toggle.is-open .menu-bar:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.menu-scrim { position: fixed; inset: 0; z-index: 120; background: rgba(3, 8, 16, 0.62); }
+.menu-panel {
+  position: fixed; top: 58px; right: max(12px, calc((100vw - 980px) / 2)); z-index: 130;
+  min-width: 230px; padding: 12px; display: grid; gap: 6px;
+  background: rgba(12, 24, 45, 0.98); border: 2px solid var(--line); border-radius: 6px;
+  box-shadow: var(--step-shadow), 0 16px 42px rgba(0, 0, 0, 0.45);
+}
+.menu-panel[hidden], .menu-scrim[hidden] { display: none; }
+.menu-panel-title { margin: 2px 8px 6px; font-family: var(--font-pixel); font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); }
+.menu-panel a {
+  display: block; padding: 10px 12px; border-radius: 4px; text-decoration: none;
+  color: var(--text); font-weight: 700; font-size: 0.9rem;
+  background: rgba(5, 14, 26, 0.5); border: 2px solid var(--line-soft);
+}
+.menu-panel a:hover { border-color: var(--gold); background: rgba(246, 196, 83, 0.08); color: var(--ice); }
+.menu-panel a[aria-current="page"] { border-color: var(--gold); color: #1b1407; background: var(--gold); }
+body.menu-open { overflow: hidden; }
+
+/* Unlock unlimited dialog */
+.unlock-overlay {
+  position: fixed; inset: 0; z-index: 160; display: grid; place-items: center; padding: 18px;
+  background: rgba(3, 8, 16, 0.74);
+}
+.unlock-card {
+  position: relative; width: min(100%, 420px); padding: 26px 22px 22px; text-align: center;
+  background: rgba(12, 24, 45, 0.98); border: 2px solid var(--line); border-radius: 6px;
+  box-shadow: var(--step-shadow), 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+.unlock-card h2 { font-family: var(--font-pixel); font-size: 1rem; color: var(--gold-soft); margin: 8px 0 12px; }
+.unlock-card p { color: #d7dfec; font-size: 0.92rem; line-height: 1.55; margin: 0 0 18px; }
+.unlock-mascot { margin: 0 auto 4px; display: block; }
+.unlock-close {
+  position: absolute; top: 8px; right: 10px; width: 32px; height: 32px; border-radius: 4px;
+  border: 2px solid var(--line-soft); background: rgba(5, 14, 26, 0.5); color: var(--text);
+  font-size: 1.2rem; line-height: 1; cursor: pointer;
+}
+.unlock-close:hover { border-color: var(--teal); }
+
 .site-footer {
   position: relative;
   z-index: 2;
@@ -1139,6 +1190,8 @@ body.is-results-view .journey-traveler-wrap {
     width: 16px;
     height: 16px;
   }
+  body.is-prompt-view .menu-toggle { width: 30px; height: 30px; }
+  body.is-prompt-view .menu-bar { width: 14px; }
   body.is-prompt-view .shell {
     width: calc(100% - 16px);
     padding: 2px 0 4px;
@@ -1359,6 +1412,8 @@ body.is-results-view .journey-traveler-wrap {
   body.is-intro-view .site-nav a { font-size: 0.7rem; padding: 4px 5px; white-space: nowrap; }
   body.is-intro-view .sound-toggle { padding: 3px 5px; }
   body.is-intro-view .sound-toggle img { width: 16px; height: 16px; }
+  body.is-intro-view .menu-toggle { width: 30px; height: 30px; }
+  body.is-intro-view .menu-bar { width: 14px; }
   body.is-intro-view .shell { width: calc(100% - 16px); padding: 2px 0 4px; }
   body.is-intro-view .dive-strip { margin: 0 0 10px; }
   body.is-intro-view .intro-card { margin-top: 3vh; padding: 22px 16px 18px; }

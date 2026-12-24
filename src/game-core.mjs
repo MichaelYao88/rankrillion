@@ -469,6 +469,24 @@ export function formatShare(day, results, url = "") {
   return lines.join("\n");
 }
 
+// What to offer after a finished day: yesterday's puzzle if it has not been
+// played yet, otherwise unlock unlimited. Past-day results always lead to
+// unlock unlimited. Returns null when there is no next step (e.g. day 1).
+export function nextDivePrompt(today, entryDate, scheduleDates = [], playedDates = []) {
+  if (!today || !entryDate) return null;
+  const d = new Date(today + "T00:00:00Z");
+  if (Number.isNaN(d.getTime())) return null;
+  d.setUTCDate(d.getUTCDate() - 1);
+  const yesterday = d.toISOString().slice(0, 10);
+  if (entryDate === today) {
+    if (!Array.isArray(scheduleDates) || !scheduleDates.includes(yesterday)) return null;
+    const played = new Set(Array.isArray(playedDates) ? playedDates : []);
+    return played.has(yesterday) ? { kind: "unlock", date: null } : { kind: "yesterday", date: yesterday };
+  }
+  if (entryDate < today) return { kind: "unlock", date: null };
+  return null;
+}
+
 export function utcDateString(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }

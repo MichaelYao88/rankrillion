@@ -1,7 +1,7 @@
 import {
   TIERS, TIER_BY_ID, MISS_GLYPH, PROMPT_LIMIT_MS, MAX_SCORE,
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
-  formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
+  formatShare, bestCategory, nextDivePrompt, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
@@ -146,6 +146,53 @@ function saveState() {
   try { localStorage.setItem(LS_PREFIX + state.date, JSON.stringify(state)); } catch { /* ignore */ }
 }
 
+function hasPlayedDate(date) {
+  try {
+    const raw = localStorage.getItem(LS_PREFIX + date);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    return !!(s && s.date === date && s.phase === "done" && Array.isArray(s.results));
+  } catch { return false; }
+}
+
+function nextDiveAction() {
+  if (!schedule || !day) return null;
+  const today = utcDateString();
+  const scheduleDates = schedule.days.map(d => d.date);
+  const playedDates = scheduleDates.filter(date => date < today && hasPlayedDate(date));
+  return nextDivePrompt(today, day.date, scheduleDates, playedDates);
+}
+
+function openUnlockDialog() {
+  closeUnlockDialog();
+  const overlay = document.createElement("div");
+  overlay.className = "unlock-overlay";
+  overlay.id = "unlockModal";
+  overlay.innerHTML = `
+    <section class="unlock-card" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+      <button type="button" class="unlock-close" aria-label="Close">×</button>
+      ${mascotImg(64, 64, "pix unlock-mascot")}
+      <p class="eyebrow">Rankrillion Unlimited</p>
+      <h2 id="unlockTitle">Unlock unlimited</h2>
+      <p>You've played today's and yesterday's dives. Unlimited is coming soon: it will open every past puzzle, any time.</p>
+      <button type="button" class="btn btn-primary" id="unlockCloseBtn">Keep exploring</button>
+    </section>`;
+  const onKey = e => { if (e.key === "Escape") closeUnlockDialog(); };
+  overlay.addEventListener("click", e => { if (e.target === overlay) closeUnlockDialog(); });
+  document.body.append(overlay);
+  overlay.querySelectorAll(".unlock-close, #unlockCloseBtn").forEach(b => b.addEventListener("click", closeUnlockDialog));
+  document.addEventListener("keydown", onKey);
+  overlay._onKey = onKey;
+  overlay.querySelector("#unlockCloseBtn")?.focus();
+}
+
+function closeUnlockDialog() {
+  const overlay = document.getElementById("unlockModal");
+  if (!overlay) return;
+  if (overlay._onKey) document.removeEventListener("keydown", overlay._onKey);
+  overlay.remove();
+}
+
 function clearJourneyTimers() {
   for (const id of journeyTimers) clearTimeout(id);
   journeyTimers = [];
@@ -273,6 +320,37 @@ function beginJourney() {
   state.promptStartedAt = Date.now();
   saveState();
   renderPrompt();
+}
+
+// Home page when today's dive is already complete: prompt for yesterday's
+// puzzle, or unlock unlimited once yesterday has been played too.
+function renderHomeNext() {
+  clearTimers();
+  document.body.classList.remove("is-prompt-view", "is-results-view", "journey-active");
+  document.body.classList.add("is-intro-view");
+  const score = scoreResults(state.results);
+  positionAmbientPanorama(cumulativeKm(state.results));
+  const next = nextDiveAction();
+  if (!next) { renderResults(); return; }
+  const unlock = next.kind === "unlock";
+  app.innerHTML = `
+    ${renderMasthead()}
+    <section class="intro-card" aria-labelledby="introTitle">
+      ${mascotImg(96, 96, "pix intro-mascot")}
+      <p class="eyebrow">Today's dive complete</p>
+      <h1 id="introTitle" class="intro-title">${unlock ? "Unlock unlimited" : "Yesterday's puzzle is waiting"}</h1>
+      <p class="intro-text">${unlock
+        ? "You've played today's and yesterday's dives. Unlock unlimited to keep going through every past puzzle."
+        : `You traveled ${fmtKmNum(score)} / ${fmtKmNum(MAX_SCORE)} km today. Play yesterday's puzzle next.`}</p>
+      ${unlock
+        ? `<button type="button" class="btn btn-primary intro-begin" id="unlockBtn">Unlock unlimited →</button>`
+        : `<a class="btn btn-primary intro-begin" id="yesterdayBtn" href="./?d=${esc(next.date)}">Play yesterday's puzzle →</a>`}
+      <p class="micro intro-note"><a href="./?d=${esc(day.date)}">See today's result</a></p>
+    </section>
+  `;
+  const unlockBtn = $("#unlockBtn");
+  if (unlockBtn) unlockBtn.addEventListener("click", () => { playSfx("click"); openUnlockDialog(); });
+  setTimeout(() => ($("#unlockBtn") || $("#yesterdayBtn"))?.focus({ preventScroll: true }), 20);
 }
 
 function renderPrompt() {
@@ -982,6 +1060,10 @@ function renderResults() {
   const perfect = score >= MAX_SCORE;
   const url = shareUrl;
   const shareText = formatShare(day, state.results, url);
+  const next = nextDiveAction();
+  const nextHtml = !next ? "" : next.kind === "yesterday"
+    ? `<a class="btn btn-primary btn-next" id="nextDiveBtn" href="./?d=${esc(next.date)}">Play yesterday's puzzle →</a>`
+    : `<button type="button" class="btn btn-primary btn-next" id="unlockBtn">Unlock unlimited →</button>`;
   const rows = day.prompts.map((prompt, i) => {
     const r = state.results[i];
     const tier = r && r.status === "scored" ? TIERS[r.tierIdx] : null;
@@ -1025,9 +1107,9 @@ function renderResults() {
       <h2 class="section-title">The seven prompts</h2>
       <ol class="results-list">${rows}</ol>
       <div class="results-actions">
-        <a class="btn btn-ghost" href="./archive.html">Archive</a>
+        ${nextHtml}
+        ${!isToday ? `<a class="btn btn-ghost" href="./">Today's dive</a>` : ""}
         <a class="btn btn-ghost" href="./how-to-play.html">How to play</a>
-        ${!isToday ? `<a class="btn btn-primary" href="./">Today's dive</a>` : ""}
       </div>
       <p class="next-countdown" id="nextCountdown"></p>
     </section>
@@ -1035,6 +1117,8 @@ function renderResults() {
 
   const copyBtn = $("#copyBtn");
   const status = $("#copyStatus");
+  const unlockBtn = $("#unlockBtn");
+  if (unlockBtn) unlockBtn.addEventListener("click", () => { playSfx("click"); openUnlockDialog(); });
   copyBtn.addEventListener("click", async () => {
     playSfx("click");
     try {
@@ -1143,7 +1227,10 @@ async function boot() {
         saveState();
       }
     }
-    if (state.phase === "done") renderResults();
+    if (state.phase === "done") {
+      if (isToday && !wanted && nextDiveAction()) renderHomeNext();
+      else renderResults();
+    }
     else if (state.phase === "reveal") renderReveal();
     else if (state.phase === "intro" && !state.results.some(Boolean)) renderIntro();
     else renderPrompt();

@@ -221,6 +221,8 @@ Key decisions:
 |---|---|
 | 2026-12-24 | Sources moved into About; top nav is Play · How to play · Archive · About. |
 | 2026-12-24 | Prompt timer raised from 30s to 45s. Minimum eligible answers raised from 5 to 18; all 30 days regenerated. City homicide table merges Wikipedia worldwide with UNODC 2023 city-level rates. |
+| 2026-12-24 | Results "next" CTA offers yesterday's puzzle, then Unlock unlimited once yesterday is played; completed home page shows the same prompt on reload. Archive moved into a right-side hamburger menu. |
+| 2026-12-24 | Copied result includes a "You know your <best category>!" line based on average points per metric category. |
 | 2026-12-22 | Name: Rankrillion. |
 | 2026-12-22 | Seven prompts/day, 4 country + 3 city, any eligible answer scores by rank. |
 | 2026-12-22 | Tier ladder: Rankrillion 100; Deep Cut 85; IshowSpeed 60; Immigrant 30; Tourist 15; NPC 10. Max 700. |

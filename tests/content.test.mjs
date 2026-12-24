@@ -352,7 +352,7 @@ test("static pages reference existing local assets and scripts parse", () => {
       assert.ok(fs.existsSync(path.join(root, "src", ref)), `${page} -> missing ${ref}`);
     }
   }
-  for (const js of ["app.mjs", "game-core.mjs", "archive.mjs", "sources.mjs"]) {
+  for (const js of ["app.mjs", "game-core.mjs", "archive.mjs", "sources.mjs", "menu.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(root, "src", js)], { stdio: "pipe" });
   }
   const css = fs.readFileSync(path.join(root, "src", "styles.css"), "utf8");
@@ -360,6 +360,10 @@ test("static pages reference existing local assets and scripts parse", () => {
   const app = fs.readFileSync(path.join(root, "src", "app.mjs"), "utf8");
   assert.match(app, /function titleHtml/);
   assert.match(app, /data-tooltip=/);
+  assert.match(app, /id="nextDiveBtn"/);
+  assert.match(app, /Unlock unlimited/);
+  assert.match(css, /\.menu-panel/);
+  assert.match(css, /\.unlock-overlay/);
   assert.match(fs.readFileSync(path.join(root, "src", "how-to-play.html"), "utf8"), /hover|tooltip/i);
   for (const js of ["sync-rankd.mjs", "build-days.mjs", "lib/csv.mjs"]) {
     execFileSync(process.execPath, ["--check", path.join(root, "tools", js)], { stdio: "pipe" });
