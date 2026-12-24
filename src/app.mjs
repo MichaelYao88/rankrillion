@@ -3,6 +3,7 @@ import {
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
   formatShare, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
+  CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -40,44 +41,24 @@ const JOURNEY_ART = {
   heli: "./assets/art/travel-heli.png",
   rocket: "./assets/art/travel-rocket.png",
 };
-const JOURNEY_STAGES = [
-  { tierId: "npc", transport: "walk", mode: "Walking", img: JOURNEY_ART.walk },
-  { tierId: "tourist", transport: "bike", mode: "Cycling", img: JOURNEY_ART.bike },
-  { tierId: "immigrant", transport: "train", mode: "Train", img: JOURNEY_ART.train },
-  { tierId: "ishowspeed", transport: "plane", mode: "Plane", img: JOURNEY_ART.plane },
-  { tierId: "deepcut", transport: "heli", mode: "Helicopter", img: JOURNEY_ART.heli },
-  { tierId: "rankrillion", transport: "rocket", mode: "Rocket", img: JOURNEY_ART.rocket },
-];
+const JOURNEY_STAGES = CUMULATIVE_ZONES.map(z => ({
+  ...z,
+  img: JOURNEY_ART[z.transport],
+}));
 const JOURNEY_SOUNDS = [
   "leg-1", "leg-2", "leg-3", "leg-4", "leg-5", "leg-6", "journey-land",
 ];
-// One continuous journey: LEG_MS per earned stage (2.2s), eased and smooth.
-// (NPC ~2.2s up to One in a Rankrillion ~13.2s, plus the 0.5s landing beat.)
-const LEG_MS = 2200;
 const LANDING_BEAT_MS = 500;
 const FANFARE_DELAY_MS = 350;
 
-// Seamless horizontal panorama (6 destination scenes, exoticism order).
+// Seamless 11-panel horizontal mega-panorama (6 major scenes + 5 transition panels).
 const PANORAMA_SRC = "./assets/art/world-panorama.jpg";
-const PANORAMA_ASPECT = 4560 / 540;
-// Camera center (fraction of panorama width) for each scene, stage s = scene s-1.
-const PANORAMA_SCENES = [0.1053, 0.2632, 0.4211, 0.5789, 0.7368, 0.8947];
-// Camera keyframes for a journey ending at stage K: start centered on the
-// Airport Parking Lot and glide through each destination center up to scene K-1.
-// NPC (K = 1) starts at the panorama's left edge and settles on scene 0's center,
-// unless the viewport is so wide that the left part of scene 0 is already in view.
-function cameraKeyframes(K, vw, sw) {
-  if (K <= 1) {
-    const half = Math.min(0.5, vw / (2 * sw));
-    return [Math.min(PANORAMA_SCENES[0], half), PANORAMA_SCENES[0]];
-  }
-  return PANORAMA_SCENES.slice(0, K);
-}
+const PANORAMA_ASPECT = 7344 / 486;
+
 // Mostly linear travel with soft ease-in/out so the scenery starts moving right away.
 function easeTravel(x) {
   return 0.7 * x + 0.3 * easeInOutSine(x);
 }
-const KM_KEYFRAMES = [0, ...JOURNEY_STAGES.map(s => distanceKm((TIER_BY_ID.get(s.tierId) || TIERS[TIERS.length - 1]).points))];
 
 // Transport-specific floating/bobbing: top fraction of viewport height, bob
 // amplitude (fraction) and frequency (Hz), plus a resting tilt in degrees.
@@ -277,7 +258,9 @@ function sourceHtml(prompt) {
 }
 
 function renderPrompt() {
-  resetJourneyBackdrop();
+  document.body.classList.add("is-prompt-view");
+  document.body.classList.remove("is-results-view");
+  positionAmbientPanorama(cumulativeKm(state.results, state.current));
   const prompt = day.prompts[state.current];
   const isCity = prompt.domain === "city";
   app.innerHTML = `
@@ -297,7 +280,7 @@ function renderPrompt() {
       <div class="timer-row">
         <img class="timer-icon pix" src="./assets/art/icon-timer.png" alt="Timer" width="32" height="32" decoding="async" draggable="false" />
         <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
-        <span class="timer-num" id="timerNum" role="timer" aria-label="Time remaining">25s</span>
+        <span class="timer-num" id="timerNum" role="timer" aria-label="Time remaining">30s</span>
       </div>
       <form id="guessForm" class="guess-form" autocomplete="off">
         <label for="guessInput" class="sr-only">Your ${isCity ? "city" : "country"}</label>
@@ -479,6 +462,7 @@ function ensureJourneyBackdrop() {
   el.dataset.leg = "1";
   el.dataset.transport = "walk";
   el.dataset.dest = "npc";
+  el.dataset.km = "0";
   el.innerHTML = `
     <div class="journey-pano">
       <img class="journey-pano-img pix" src="${PANORAMA_SRC}" alt="" decoding="async" draggable="false" />
@@ -495,6 +479,7 @@ function ensureJourneyBackdrop() {
       <div class="journey-odo">
         <span class="journey-odo-label">Distance traveled</span>
         <span class="journey-odo-value">0 km</span>
+        <span class="journey-odo-delta" hidden></span>
       </div>
       <div class="journey-meta">
         <span class="journey-mode">Walking</span>
@@ -530,19 +515,19 @@ function preloadJourneyArt() {
 
 function applyStage(stage, { pop = true } = {}) {
   const el = ensureJourneyBackdrop();
-  const s = { ...JOURNEY_STAGES[stage - 1], stage };
+  const s = JOURNEY_STAGES[Math.max(0, Math.min(JOURNEY_STAGES.length - 1, stage - 1))];
   const tier = tierForStage(s);
-  el.dataset.leg = String(stage);
+  el.dataset.leg = String(s.stage);
   el.dataset.transport = s.transport;
   el.dataset.dest = tier.id;
   const modeEl = el.querySelector(".journey-mode");
   if (modeEl) modeEl.textContent = s.mode;
   const destEl = el.querySelector(".journey-dest-name");
-  if (destEl) destEl.textContent = tier.destName || tier.name;
+  if (destEl) destEl.textContent = s.destName || tier.destName || tier.name;
   el.querySelectorAll(".journey-stop").forEach((stop, i) => {
     const n = i + 1;
-    stop.classList.toggle("passed", n < stage);
-    stop.classList.toggle("current", n === stage);
+    stop.classList.toggle("passed", n < s.stage);
+    stop.classList.toggle("current", n === s.stage);
   });
   const traveler = el.querySelector(".journey-traveler");
   if (traveler && s.img && traveler.getAttribute("src") !== s.img) {
@@ -560,18 +545,29 @@ function panoramaGeometry() {
   const vw = window.innerWidth || document.documentElement.clientWidth || 800;
   const vh = window.innerHeight || document.documentElement.clientHeight || 600;
   const sw = Math.max(vw, vh * PANORAMA_ASPECT);
-  return { vw, vh, sw, maxX: sw - vw };
+  return { vw, vh, sw, maxX: Math.max(0, sw - vw) };
 }
 
 function applyPanorama(el, frac) {
-  const { vw, sw, maxX } = panoramaGeometry();
-  const x = Math.max(0, Math.min(maxX, frac * sw - vw / 2));
+  const { maxX } = panoramaGeometry();
+  const clamped = Math.max(0, Math.min(1, Number(frac) || 0));
+  const x = clamped * maxX;
   el.style.setProperty("--pano-x", `${(-x).toFixed(2)}px`);
 }
 
-function applyOdometer(el, km) {
+function applyOdometer(el, km, deltaKm = 0) {
   const val = el.querySelector(".journey-odo-value");
   if (val) val.textContent = `${Math.round(km).toLocaleString("en-US")} km`;
+  const deltaEl = el.querySelector(".journey-odo-delta");
+  if (deltaEl) {
+    if (deltaKm > 0) {
+      deltaEl.textContent = `+${Math.round(deltaKm).toLocaleString("en-US")} km`;
+      deltaEl.hidden = false;
+    } else {
+      deltaEl.textContent = "";
+      deltaEl.hidden = true;
+    }
+  }
 }
 
 function applyTraveler(el, t, T) {
@@ -580,10 +576,8 @@ function applyTraveler(el, t, T) {
   const rot = el.querySelector(".journey-traveler-rot");
   const profile = TRAVELER_PROFILES[el.dataset.transport] || TRAVELER_PROFILES.walk;
   const { vw, vh } = panoramaGeometry();
-  const e = easeTravel(Math.min(1, t / T));
+  const e = easeTravel(Math.min(1, T > 0 ? t / T : 1));
   // Start fully on screen and drift steadily right; never off-screen.
-  // Narrower span (0.24 -> 0.44 of viewport width) so the traveler feels
-  // steadier while the panorama glides past behind him.
   const xFrac = 0.24 + 0.20 * e;
   const bob = profile.bob * Math.sin(2 * Math.PI * profile.freq * (t / 1000));
   const yFrac = profile.top + bob;
@@ -595,19 +589,17 @@ function applyTraveler(el, t, T) {
 function setTravelerLanded(el) {
   const wrap = el.querySelector(".journey-traveler-wrap");
   if (!wrap) return;
+  const rot = el.querySelector(".journey-traveler-rot");
   const profile = TRAVELER_PROFILES[el.dataset.transport] || TRAVELER_PROFILES.walk;
   const { vw, vh } = panoramaGeometry();
   wrap.style.transform = `translate3d(${(0.44 * vw).toFixed(1)}px, ${(profile.top * vh).toFixed(1)}px, 0)`;
   wrap.style.opacity = "1";
+  if (rot) rot.style.transform = `translate(-50%, -50%) rotate(${profile.rot}deg)`;
 }
 
 function setTravelerReset(el) {
   const wrap = el.querySelector(".journey-traveler-wrap");
   if (wrap) { wrap.style.opacity = "0"; wrap.style.transform = "translate3d(0, 0, 0)"; }
-}
-
-function kmFinal(stage) {
-  return KM_KEYFRAMES[stage] || 0;
 }
 
 function stopJourneySounds() {
@@ -655,30 +647,34 @@ function detachJourneySkip() {
   window.removeEventListener("keydown", onJourneySkipKey, true);
 }
 
-function startJourney(tierIdx) {
+function startJourney(fromKm, toKm, tierIdx) {
   clearJourneyTimers();
   cancelJourneyFrame();
   detachJourneySkip();
   stopJourneySounds();
-  const finalStage = stageForTierIdx(tierIdx);
-  const K = finalStage.stage;
+  const deltaKm = Math.max(0, toKm - fromKm);
+  const startZone = zoneForCumulativeKm(fromKm);
+  const endZone = zoneForCumulativeKm(toKm);
+  const durationMs = journeyDurationMs(deltaKm);
   const token = ++journeyToken;
   activeJourney = {
-    token, K, finalStage, currentStage: 1, running: true,
+    token, fromKm, toKm, deltaKm, tierIdx, startZone, endZone,
+    currentStage: startZone.stage,
+    durationMs,
+    running: true,
     startTime: performance.now(),
-    camKeyframes: (() => { const g = panoramaGeometry(); return cameraKeyframes(K, g.vw, g.sw); })(),
-    kmKeyframes: KM_KEYFRAMES.slice(0, K + 1),
   };
   const el = ensureJourneyBackdrop();
   el.classList.remove("is-landed");
   el.classList.add("is-visible");
   document.body.classList.add("journey-active");
   document.body.classList.remove("journey-landed");
-  applyStage(1, { pop: false });
-  applyPanorama(el, activeJourney.camKeyframes[0]);
-  applyOdometer(el, 0);
+  applyStage(startZone.stage, { pop: false });
+  applyPanorama(el, panoramaFractionForKm(fromKm));
+  applyOdometer(el, fromKm, deltaKm);
+  el.dataset.km = String(Math.round(fromKm));
   setTravelerReset(el);
-  playSfx("leg-1");
+  playSfx("leg-" + startZone.stage);
   attachJourneySkip();
   journeyRaf = requestAnimationFrame(tickJourney);
 }
@@ -689,14 +685,15 @@ function tickJourney(now) {
   const el = ensureJourneyBackdrop();
   // rAF timestamps can precede the performance.now() captured at start; clamp to 0.
   const t = Math.max(0, now - j.startTime);
-  const T = j.K * LEG_MS;
+  const T = j.durationMs;
 
-  const gp = easeTravel(Math.min(1, t / T));
-  const stageNow = Math.min(j.K, Math.floor(gp * j.K) + 1);
-  if (stageNow !== j.currentStage) {
-    j.currentStage = stageNow;
-    applyStage(stageNow, { pop: true });
-    playSfx("leg-" + stageNow);
+  const gp = easeTravel(Math.min(1, T > 0 ? t / T : 1));
+  const kmNow = j.fromKm + (j.toKm - j.fromKm) * gp;
+  const zoneNow = zoneForCumulativeKm(kmNow);
+  if (zoneNow.stage !== j.currentStage) {
+    j.currentStage = zoneNow.stage;
+    applyStage(zoneNow.stage, { pop: true });
+    playSfx("leg-" + zoneNow.stage);
   }
 
   if (t >= T) {
@@ -704,36 +701,28 @@ function tickJourney(now) {
     return;
   }
 
-  // One global ease across the whole journey (gentle takeoff and landing) with
-  // linear interpolation between milestones, so the camera never stalls at a stop.
-  const segs = j.camKeyframes.length - 1;
-  const uc = Math.min(segs, gp * segs);
-  const ic = Math.min(segs - 1, Math.floor(uc));
-  const camFrac = j.camKeyframes[ic] + (j.camKeyframes[ic + 1] - j.camKeyframes[ic]) * (uc - ic);
-  const u = Math.min(j.K, gp * j.K);
-  const idx = Math.min(j.K - 1, Math.floor(u));
-  const km = j.kmKeyframes[idx] + (j.kmKeyframes[idx + 1] - j.kmKeyframes[idx]) * (u - idx);
-
-  applyPanorama(el, camFrac);
+  applyPanorama(el, panoramaFractionForKm(kmNow));
   applyTraveler(el, t, T);
-  applyOdometer(el, km);
+  applyOdometer(el, kmNow, j.deltaKm);
+  el.dataset.km = String(Math.round(kmNow));
 
   journeyRaf = requestAnimationFrame(tickJourney);
 }
 
 function arriveJourney(token) {
   if (!activeJourney || activeJourney.token !== token) return;
-  const { finalStage, K } = activeJourney;
+  const { endZone, toKm, deltaKm, tierIdx } = activeJourney;
   activeJourney.running = false;
   cancelJourneyFrame();
   const el = ensureJourneyBackdrop();
-  applyStage(K, { pop: false });
-  applyPanorama(el, PANORAMA_SCENES[K - 1]);
-  applyOdometer(el, KM_KEYFRAMES[K]);
+  applyStage(endZone.stage, { pop: false });
+  applyPanorama(el, panoramaFractionForKm(toKm));
+  applyOdometer(el, toKm, deltaKm);
+  el.dataset.km = String(Math.round(toKm));
   setTravelerLanded(el);
   el.classList.add("is-landed");
   playSfx("journey-land");
-  const tier = tierForStage(finalStage);
+  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
   journeyLater(() => {
     if (!activeJourney || activeJourney.token !== token) return;
     playTier(tier.id);
@@ -764,36 +753,59 @@ function landJourney(token, skipped) {
 
 function skipJourney() {
   if (!activeJourney) return;
-  const { token, K, finalStage } = activeJourney;
+  const { token, endZone, toKm, deltaKm, tierIdx } = activeJourney;
   cancelJourneyFrame();
   clearJourneyTimers();
   stopJourneySounds();
   const el = ensureJourneyBackdrop();
   el.classList.add("is-visible", "is-landed");
-  applyStage(K, { pop: false });
-  applyPanorama(el, PANORAMA_SCENES[K - 1]);
-  applyOdometer(el, KM_KEYFRAMES[K]);
+  applyStage(endZone.stage, { pop: false });
+  applyPanorama(el, panoramaFractionForKm(toKm));
+  applyOdometer(el, toKm, deltaKm);
+  el.dataset.km = String(Math.round(toKm));
   setTravelerLanded(el);
-  playTier(tierForStage(finalStage).id);
+  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
+  playTier(tier.id);
   landJourney(token, true);
 }
 
-function showLandedReveal(tierIdx, { playFanfare = false } = {}) {
+function showLandedReveal(totalKm, deltaKm, tierIdx, { playFanfare = false } = {}) {
   clearJourneyTimers();
   cancelJourneyFrame();
   detachJourneySkip();
   activeJourney = null;
   stopJourneySounds();
-  const stage = stageForTierIdx(tierIdx);
+  const zone = zoneForCumulativeKm(totalKm);
   const el = ensureJourneyBackdrop();
   el.classList.add("is-visible", "is-landed");
-  applyStage(stage.stage, { pop: false });
-  applyPanorama(el, PANORAMA_SCENES[stage.stage - 1]);
-  applyOdometer(el, KM_KEYFRAMES[stage.stage]);
+  applyStage(zone.stage, { pop: false });
+  applyPanorama(el, panoramaFractionForKm(totalKm));
+  applyOdometer(el, totalKm, deltaKm);
+  el.dataset.km = String(Math.round(totalKm));
   setTravelerLanded(el);
   document.body.classList.remove("journey-active");
   document.body.classList.add("journey-landed");
-  if (playFanfare) playTier(tierForStage(stage).id);
+  const tier = TIERS[tierIdx] || TIERS[TIERS.length - 1];
+  if (playFanfare) playTier(tier.id);
+}
+
+function positionAmbientPanorama(totalKm) {
+  journeyToken += 1;
+  clearJourneyTimers();
+  cancelJourneyFrame();
+  detachJourneySkip();
+  stopJourneySounds();
+  activeJourney = null;
+  const zone = zoneForCumulativeKm(totalKm);
+  const el = ensureJourneyBackdrop();
+  el.classList.add("is-visible", "is-landed");
+  document.body.classList.remove("journey-active");
+  document.body.classList.add("journey-landed");
+  applyStage(zone.stage, { pop: false });
+  applyPanorama(el, panoramaFractionForKm(totalKm));
+  applyOdometer(el, totalKm, 0);
+  el.dataset.km = String(Math.round(totalKm));
+  setTravelerReset(el);
 }
 
 function resetJourneyBackdrop() {
@@ -808,12 +820,10 @@ function resetJourneyBackdrop() {
   if (!el) return;
   el.classList.remove("is-visible", "is-landed");
   applyStage(1, { pop: false });
-  applyPanorama(el, cameraKeyframes(1, panoramaGeometry().vw, panoramaGeometry().sw)[0]);
-  applyOdometer(el, 0);
+  applyPanorama(el, 0);
+  applyOdometer(el, 0, 0);
+  el.dataset.km = "0";
   setTravelerReset(el);
-  el.dataset.leg = "1";
-  el.dataset.transport = "walk";
-  el.dataset.dest = "npc";
 }
 
 function answerRow(a, idx, prompt, userIdx) {
@@ -830,7 +840,7 @@ function answerRow(a, idx, prompt, userIdx) {
 }
 
 function renderReveal(fresh = false) {
-  resetJourneyBackdrop();
+  document.body.classList.remove("is-prompt-view", "is-results-view");
   const idx = state.current;
   const prompt = day.prompts[idx];
   const result = state.results[idx];
@@ -906,18 +916,23 @@ function renderReveal(fresh = false) {
       </div>
     </section>
   `;
+  const prevKm = cumulativeKm(state.results, idx);
+  const deltaKm = isScored ? distanceKm(result.points) : 0;
+  const newKm = prevKm + deltaKm;
   if (isScored) {
     if (animateJourney) {
-      startJourney(result.tierIdx);
+      startJourney(prevKm, newKm, result.tierIdx);
     } else {
-      showLandedReveal(result.tierIdx, { playFanfare: fresh && prefersReducedMotion() });
+      showLandedReveal(newKm, deltaKm, result.tierIdx, { playFanfare: fresh && prefersReducedMotion() });
     }
+  } else {
+    positionAmbientPanorama(prevKm);
   }
   const next = $("#nextBtn");
   if (!animateJourney) next.focus();
   next.addEventListener("click", () => {
     playSfx("click");
-    resetJourneyBackdrop();
+    stopJourneySounds();
     if (state.current >= 6) {
       state.phase = "done";
       state.completedAt = Date.now();
@@ -936,7 +951,9 @@ function renderReveal(fresh = false) {
 
 function renderResults() {
   clearTimers();
-  resetJourneyBackdrop();
+  document.body.classList.remove("is-prompt-view");
+  document.body.classList.add("is-results-view");
+  positionAmbientPanorama(cumulativeKm(state.results));
   const score = scoreResults(state.results);
   const perfect = score >= MAX_SCORE;
   const url = shareUrl;
@@ -1112,3 +1129,13 @@ async function boot() {
 }
 
 boot();
+
+let panoramaResizeBound = false;
+if (!panoramaResizeBound && typeof window !== "undefined") {
+  panoramaResizeBound = true;
+  window.addEventListener("resize", () => {
+    const el = document.getElementById("journeyBackdrop");
+    if (!el || activeJourney) return;
+    applyPanorama(el, panoramaFractionForKm(Number(el.dataset.km) || 0));
+  });
+}
