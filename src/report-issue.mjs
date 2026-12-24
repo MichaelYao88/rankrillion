@@ -498,9 +498,11 @@ export function mountReportIssue(options = {}) {
     });
 
     const onFieldInput = () => {
-      refresh(attempted, false);
-      if (attempted && els.status.dataset.kind === "error") {
-        if (!els.status.textContent) setStatus("", "ok");
+      const payload = refresh(attempted, false);
+      // Once the player fixes the fields, clear a stale validation message.
+      if (attempted && els.status.dataset.kind === "error" && payload.validation.valid
+          && /^Fix the highlighted fields/.test(els.status.textContent)) {
+        setStatus("", "ok");
       }
     };
     els.type.addEventListener("change", onFieldInput);
