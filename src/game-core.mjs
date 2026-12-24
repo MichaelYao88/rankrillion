@@ -51,6 +51,74 @@ export function journeyDurationMs(deltaKm) {
   return Math.round(2200 + t * 3000);
 }
 
+const VEHICLE_STAGE_BY_ID = new Map(CUMULATIVE_ZONES.map(z => [z.transport, z]));
+
+const ROUND_VEHICLE_SPECS = {
+  5: [
+    { startFrac: 0, endFrac: 1, transport: "walk" },
+  ],
+  4: [
+    { startFrac: 0, endFrac: 0.22, transport: "walk" },
+    { startFrac: 0.22, endFrac: 1, transport: "bike" },
+  ],
+  3: [
+    { startFrac: 0, endFrac: 0.14, transport: "walk" },
+    { startFrac: 0.14, endFrac: 0.32, transport: "bike" },
+    { startFrac: 0.32, endFrac: 1, transport: "train" },
+  ],
+  2: [
+    { startFrac: 0, endFrac: 0.11, transport: "walk" },
+    { startFrac: 0.11, endFrac: 0.28, transport: "train" },
+    { startFrac: 0.28, endFrac: 1, transport: "plane" },
+  ],
+  1: [
+    { startFrac: 0, endFrac: 0.09, transport: "walk" },
+    { startFrac: 0.09, endFrac: 0.30, transport: "plane" },
+    { startFrac: 0.30, endFrac: 1, transport: "heli" },
+  ],
+  0: [
+    { startFrac: 0, endFrac: 0.08, transport: "walk" },
+    { startFrac: 0.08, endFrac: 0.28, transport: "plane" },
+    { startFrac: 0.28, endFrac: 1, transport: "rocket" },
+  ],
+};
+
+// Per-round vehicle escalation timeline driven by the earned tier (tierIdx 0..5).
+// Better rounds launch with a split-second walk before upgrading into faster vehicles.
+export function roundVehicleTimeline(tierIdx, totalDurationMs) {
+  const idx = Number.isInteger(tierIdx) ? Math.max(0, Math.min(5, tierIdx)) : 5;
+  const fallbackMs = journeyDurationMs(distanceKm(TIERS[idx].points));
+  const duration = Number.isFinite(Number(totalDurationMs)) && Number(totalDurationMs) > 0
+    ? Number(totalDurationMs)
+    : fallbackMs;
+  const spec = ROUND_VEHICLE_SPECS[idx] || ROUND_VEHICLE_SPECS[5];
+  return spec.map(seg => {
+    const z = VEHICLE_STAGE_BY_ID.get(seg.transport) || CUMULATIVE_ZONES[0];
+    return {
+      stage: z.stage,
+      transport: z.transport,
+      mode: z.mode,
+      sfx: "leg-" + z.stage,
+      startFrac: seg.startFrac,
+      endFrac: seg.endFrac,
+      startMs: Math.round(seg.startFrac * duration),
+      endMs: Math.round(seg.endFrac * duration),
+    };
+  });
+}
+
+export function vehicleAtTime(timeline, tMs) {
+  if (!Array.isArray(timeline) || timeline.length === 0) {
+    const z = CUMULATIVE_ZONES[0];
+    return { stage: z.stage, transport: z.transport, mode: z.mode, sfx: "leg-1", startFrac: 0, endFrac: 1, startMs: 0, endMs: 0 };
+  }
+  const t = Math.max(0, Number(tMs) || 0);
+  for (let i = timeline.length - 1; i >= 0; i--) {
+    if (t >= timeline[i].startMs) return timeline[i];
+  }
+  return timeline[0];
+}
+
 // Sum cumulative distance (in km) for scored results strictly before upToExclusive.
 export function cumulativeKm(results, upToExclusive = results?.length ?? 0) {
   if (!Array.isArray(results)) return 0;
