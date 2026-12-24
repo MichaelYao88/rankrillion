@@ -53,13 +53,13 @@ content/
   city-aliases.json      common city aliases
   city-duplicates.json   same-city variants folded into one canonical city (display name + aliases)
 PLAN.md                  founding plan and decisions log
-src/                     static site (index, archive, how-to-play, sources, about)
+src/                     static site (index, archive, how-to-play, about)
   app.mjs                daily game UI
   game-core.mjs          pure rules, matching, scoring, sharing
   data/
     schedule.json        frozen 30-day schedule (2026-12-22 → 2027-01-20)
     days/YYYY-MM-DD.json frozen daily puzzles
-    sources.json         generated sources page data
+    sources.json         generated sources data for the About page
     places.json          autocomplete registry (countries + all cities in city datasets)
 tools/
   sync-rankd.mjs         snapshot rankd into content/

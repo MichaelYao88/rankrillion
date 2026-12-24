@@ -851,6 +851,8 @@ body.journey-landed .journey-hud { opacity: 0; }
 .archive-note { margin-top: 14px; }
 
 /* Sources */
+#sources { scroll-margin-top: 18px; }
+.page-card + .page-card { margin-top: 22px; }
 .snapshot-box { padding: 14px 16px; border-radius: 4px; background: rgba(5, 14, 26, 0.55); border: 2px solid var(--line-soft); margin: 14px 0 6px; font-size: 0.88rem; }
 .snapshot-box p { margin: 3px 0; }
 .source-section { margin-top: 26px; }

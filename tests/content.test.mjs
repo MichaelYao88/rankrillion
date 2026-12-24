@@ -337,7 +337,7 @@ test("generated day files are current (dry-run check matches)", () => {
 });
 
 test("static pages reference existing local assets and scripts parse", () => {
-  const pages = ["index.html", "how-to-play.html", "archive.html", "sources.html", "about.html"];
+  const pages = ["index.html", "how-to-play.html", "archive.html", "about.html"];
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, "src", page), "utf8");
     assert.match(html, /<title>[^<]+<\/title>/);
@@ -345,7 +345,8 @@ test("static pages reference existing local assets and scripts parse", () => {
     assert.match(html, /aria-current="page"/, page);
     assert.ok(html.includes("./how-to-play.html"));
     assert.ok(html.includes("./archive.html"));
-    assert.ok(html.includes("./sources.html"));
+    assert.ok(html.includes("./about.html#sources"));
+    assert.doesNotMatch(html, /sources\.html/);
     const refs = [...html.matchAll(/(?:href|src)="\.\/([^"#?]+)"/g)].map(m => m[1]);
     for (const ref of refs) {
       assert.ok(fs.existsSync(path.join(root, "src", ref)), `${page} -> missing ${ref}`);
