@@ -52,9 +52,9 @@ const JOURNEY_SOUNDS = [
 const LANDING_BEAT_MS = 500;
 const FANFARE_DELAY_MS = 350;
 
-// Seamless 6-panel horizon-locked horizontal panorama.
+// Seamless 6-destination panorama (the pre-stitched strip from PR #7).
 const PANORAMA_SRC = "./assets/art/world-panorama.jpg";
-const PANORAMA_ASPECT = 5818 / 540;
+const PANORAMA_ASPECT = 4560 / 540;
 
 // Mostly linear travel with soft ease-in/out so the scenery starts moving right away.
 function easeTravel(x) {
@@ -122,7 +122,10 @@ function loadState(date) {
       const s = JSON.parse(raw);
       if (s && s.date === date && Array.isArray(s.results) && s.results.length === 7 &&
           Number.isInteger(s.current) && s.current >= 0 && s.current < 7 &&
-          ["prompt", "reveal", "done"].includes(s.phase)) {
+          ["intro", "prompt", "reveal", "done"].includes(s.phase)) {
+        // An intro save is only valid while nothing has been answered yet.
+        if (s.phase === "intro" && s.results.some(Boolean)) s.phase = "prompt";
+        if (s.phase === "intro") s.promptStartedAt = null;
         return s;
       }
     }
@@ -131,9 +134,9 @@ function loadState(date) {
     date,
     day: day.day,
     current: 0,
-    phase: "prompt",
+    phase: "intro",
     results: Array(7).fill(null),
-    promptStartedAt: Date.now(),
+    promptStartedAt: null,
     completedAt: null,
   };
 }
@@ -239,7 +242,40 @@ function sourceHtml(prompt) {
     </div>
   `;
 }
+// Krillion-style start screen: an unstarted day waits here, and the 30s clock
+// only starts once the player presses "Begin journey".
+function renderIntro() {
+  clearTimers();
+  document.body.classList.remove("is-prompt-view", "is-results-view", "journey-active", "journey-landed");
+  document.body.classList.add("is-intro-view");
+  positionAmbientPanorama(0);
+  app.innerHTML = `
+    ${renderMasthead()}
+    <section class="intro-card" aria-labelledby="introTitle">
+      ${mascotImg(96, 96, "pix intro-mascot")}
+      <h1 id="introTitle" class="intro-title">Ready to travel?</h1>
+      <p class="intro-text">Seven prompts a day. Name any country or city that fits — the closer to #1, the further you travel.</p>
+      <button type="button" class="btn btn-primary intro-begin" id="beginBtn">Begin journey →</button>
+      <p class="micro intro-note">30 seconds per prompt · the clock starts when you begin</p>
+    </section>
+  `;
+  const btn = $("#beginBtn");
+  btn.addEventListener("click", beginJourney);
+  setTimeout(() => { if (state.phase === "intro") btn.focus({ preventScroll: true }); }, 20);
+}
+
+function beginJourney() {
+  if (!state || state.phase !== "intro") return;
+  playSfx("click");
+  state.phase = "prompt";
+  state.current = 0;
+  state.promptStartedAt = Date.now();
+  saveState();
+  renderPrompt();
+}
+
 function renderPrompt() {
+  document.body.classList.remove("is-intro-view");
   document.body.classList.add("is-prompt-view");
   document.body.classList.remove("is-results-view");
   positionAmbientPanorama(cumulativeKm(state.results, state.current));
@@ -816,7 +852,7 @@ function popularAnswerRow(item, prompt, userIdx) {
 }
 
 function renderReveal(fresh = false) {
-  document.body.classList.remove("is-prompt-view", "is-results-view");
+  document.body.classList.remove("is-prompt-view", "is-results-view", "is-intro-view");
   const idx = state.current;
   const prompt = day.prompts[idx];
   const result = state.results[idx];
@@ -879,7 +915,6 @@ function renderReveal(fresh = false) {
           ${userRow}
         </ol>
       </div>
-      ${definitionHtml(prompt)}
       ${sourceHtml(prompt)}
       <div class="reveal-actions">
         <button type="button" class="btn btn-primary btn-next" id="nextBtn">${idx === 6 ? "See results" : "Next prompt"} →</button>
@@ -921,7 +956,7 @@ function renderReveal(fresh = false) {
 
 function renderResults() {
   clearTimers();
-  document.body.classList.remove("is-prompt-view");
+  document.body.classList.remove("is-prompt-view", "is-intro-view");
   document.body.classList.add("is-results-view");
   positionAmbientPanorama(cumulativeKm(state.results));
   const score = scoreResults(state.results);
@@ -1091,7 +1126,17 @@ async function boot() {
     }
     if (state.phase === "done") renderResults();
     else if (state.phase === "reveal") renderReveal();
+    else if (state.phase === "intro" && !state.results.some(Boolean)) renderIntro();
     else renderPrompt();
+
+    // Enter on the start screen begins the journey (the focused button handles
+    // its own Enter/Space activation, so skip it there to avoid a double start).
+    window.addEventListener("keydown", e => {
+      if (!state || state.phase !== "intro" || e.key !== "Enter" || e.repeat) return;
+      if (e.target && e.target.closest && e.target.closest("button, a, input, textarea, select")) return;
+      e.preventDefault();
+      beginJourney();
+    });
   } catch (err) {
     console.error(err);
     renderLoadError(err);

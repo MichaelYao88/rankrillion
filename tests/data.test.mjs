@@ -300,3 +300,26 @@ test("female homicide metric is pinned to the Northern Hemisphere frame", () => 
     }
   }
 });
+
+test("city homicide uses one unified worldwide Wikipedia table; the mixed-source table is retired", () => {
+  const catalog = readJson("content/catalog.json");
+  const metrics = readJson("content/metrics.json");
+  assert.equal(catalog.datasets["city-homicide-mixed"], undefined, "city-homicide-mixed should be retired");
+  assert.equal(metrics.city.some(m => m.id === "city-homicide-mixed"), false);
+  const ds = catalog.datasets["city-homicide-world"];
+  assert.ok(ds, "city-homicide-world exists");
+  assert.equal(ds.url, "https://en.wikipedia.org/wiki/List_of_cities_by_homicide_rate");
+  assert.match(ds.src, /Wikipedia/);
+  const isos = new Set(ds.rows.map(r => r[1]));
+  assert.ok(ds.rows.length >= 150, `expected a broad worldwide table, got ${ds.rows.length}`);
+  assert.ok(isos.size >= 15, `expected many countries, got ${isos.size}`);
+  for (const iso of ["MEX", "USA", "BRA", "ZAF", "FRA", "NLD", "TUR", "CAN", "HKG"]) {
+    assert.ok(isos.has(iso), `worldwide city homicide table should include ${iso}`);
+  }
+  for (const day of days) {
+    for (const p of day.prompts) {
+      assert.notEqual(p.metric.id, "city-homicide-mixed", `${day.date} still uses the mixed homicide table`);
+      assert.doesNotMatch(JSON.stringify(p.metric), /mixed sources/i, `${day.date} mentions mixed sources`);
+    }
+  }
+});

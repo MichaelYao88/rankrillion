@@ -30,9 +30,9 @@ const DOT_MAX_EXTENT = 9;     // countries whose largest shape is smaller than t
 const DOT_MAX_AREA = 22;
 
 const countries = JSON.parse(fs.readFileSync(path.join(root, "content/countries.json"), "utf8")).countries;
-// Territories that appear as the country of city answers (Hong Kong, Taiwan,
+// Territories that appear as the country of city answers (Hong Kong, Macau, Taiwan,
 // New Caledonia, Puerto Rico) are drawn too so city prompts highlight them.
-const TERRITORIES = ["HKG", "TWN", "NCL", "PRI"];
+const TERRITORIES = ["HKG", "MAC", "TWN", "NCL", "PRI"];
 const canonical = new Set([...countries.map(c => c.iso3), ...TERRITORIES]);
 const byIso = new Map(countries.map(c => [c.iso3, c]));
 

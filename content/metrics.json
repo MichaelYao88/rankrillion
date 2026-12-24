@@ -831,14 +831,6 @@
       "direction": "high",
       "deep": "a higher homicide rate goes deeper",
       "sensitive": true
-    },
-    {
-      "id": "city-homicide-mixed",
-      "title": "City homicide rate (mixed sources)",
-      "category": "Crime",
-      "direction": "high",
-      "deep": "a higher homicide rate goes deeper",
-      "sensitive": true
     }
   ]
 }
