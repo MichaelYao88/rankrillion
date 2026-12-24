@@ -38,6 +38,7 @@
     <a href="./archive.html">Archive &amp; history</a>
     <a href="./how-to-play.html">How to play</a>
     <a href="./about.html">About</a>
+    <button type="button" class="menu-report" data-report-issue>Report an issue</button>
   </nav>
 
   <main id="main" class="shell page-shell">
@@ -98,7 +99,7 @@
 
   <footer class="site-footer">
     <p>Rankrillion is a daily data game built from the rankd country and city tables. No accounts. No trackers.</p>
-    <p><a href="./how-to-play.html">How to play</a> · <a href="./about.html#sources">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a></p>
+    <p><a href="./how-to-play.html">How to play</a> · <a href="./about.html#sources">Sources</a> · <a href="./archive.html">Archive</a> · <a href="./about.html">About</a> · <button type="button" class="footer-link" data-report-issue>Report an issue</button></p>
   </footer>
   <script type="module">
     import { TIERS, MAX_SCORE, formatDistance } from "./game-core.mjs";
@@ -115,5 +116,6 @@
   </script>
   <script type="module" src="./menu.mjs"></script>
   <script type="module" src="./clear-stats.mjs"></script>
+  <script type="module" src="./report-issue.mjs"></script>
 </body>
 </html>

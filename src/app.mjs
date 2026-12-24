@@ -16,6 +16,7 @@ import {
   buildShareCardModel, renderShareCard, shareFileName, xShareUrl,
   canNativeShare, canShareFiles, canCopyPngImage,
 } from "./share-card.mjs";
+import { mountReportIssue, APP_VERSION } from "./report-issue.mjs";
 
 const LS_PREFIX = "rankrillion:v7:";
 let worldMap = null;
@@ -152,6 +153,36 @@ let journeyToken = 0;
 let activeJourney = null;
 let journeyRaf = null;
 let shareDialogState = null;
+let bootError = "";
+
+function reportContext() {
+  const context = { page: isToday ? "play" : "archive-play" };
+  if (day) {
+    context.dayNumber = day.day;
+    context.date = day.date;
+  }
+  if (state) {
+    context.phase = state.phase;
+    if (state.phase === "prompt" || state.phase === "reveal") {
+      const prompt = day && day.prompts ? day.prompts[state.current] : null;
+      context.roundIndex = state.current + 1;
+      context.roundCount = 7;
+      if (prompt) {
+        context.prompt = {
+          question: prompt.question,
+          title: prompt.title,
+          metricTitle: prompt.metric && prompt.metric.title,
+          metricStat: prompt.metric && prompt.metric.stat,
+        };
+      }
+    }
+  }
+  if (bootError) {
+    context.phase = "load-error";
+    context.errorMessage = bootError;
+  }
+  return context;
+}
 
 function dataUrl(rel) {
   return new URL(rel, import.meta.url).href;
@@ -1485,6 +1516,9 @@ function renderResults() {
         <p class="share-cta-help">1080×1350 card + spoiler-free caption</p>
         <span id="resultsShareStatus" class="copy-status" role="status" aria-live="polite"></span>
       </div>
+      <p class="share-report-line">
+        <button type="button" class="text-link-btn" data-report-issue>Something wrong? Report an issue</button>
+      </p>
       <div class="pixel-divider" aria-hidden="true">${pixelDividerSvg()}</div>
       <h2 class="section-title">The seven prompts</h2>
       <ol class="results-list">${rows}</ol>
@@ -1534,7 +1568,10 @@ function renderLoadError(err) {
     <section class="prompt-card error-card">
       <h1 class="prompt-title">Couldn’t load the dive</h1>
       <p>${esc(err && err.message ? err.message : String(err))}</p>
-      <p><a class="btn btn-primary" href="./">Try again</a></p>
+      <p class="error-actions">
+        <a class="btn btn-primary" href="./">Try again</a>
+        <button type="button" class="btn btn-ghost" data-report-issue>Report an issue</button>
+      </p>
     </section>
   `;
 }
@@ -1548,6 +1585,8 @@ function armAudio() {
 }
 
 async function boot() {
+  bootError = "";
+  mountReportIssue({ getContext: reportContext, appVersion: APP_VERSION });
   ensureJourneyBackdrop();
   preloadJourneyArt();
   mountSoundToggle(".header-actions");
@@ -1617,6 +1656,7 @@ async function boot() {
     });
   } catch (err) {
     console.error(err);
+    bootError = err && err.message ? err.message : String(err);
     renderLoadError(err);
   }
 }
