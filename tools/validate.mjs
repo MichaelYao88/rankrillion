@@ -33,7 +33,7 @@ for (const f of frames.country) {
   if (f.type === "club" && !groups[f.club]) fail(`frame ${f.id} has unknown group ${f.club}`);
 }
 
-for (const rel of ["src/data/schedule.json", "src/data/sources.json", "src/data/places.json", "src/index.html", "src/app.mjs", "src/game-core.mjs", "src/styles.css"]) {
+for (const rel of ["src/data/schedule.json", "src/data/sources.json", "src/data/places.json", "src/data/world-map.json", "src/frame-map.mjs", "src/index.html", "src/app.mjs", "src/game-core.mjs", "src/styles.css"]) {
   if (!fs.existsSync(path.join(root, rel))) fail(`missing ${rel}`);
 }
 const schedule = readJson("src/data/schedule.json");
