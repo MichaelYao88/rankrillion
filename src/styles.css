@@ -162,6 +162,15 @@ button, input { font: inherit; }
 }
 .site-footer p { margin: 6px 0; }
 .site-footer a { color: var(--muted); }
+.clear-stats {
+  margin: 0; padding: 0;
+  background: none; border: 0;
+  color: var(--muted); font: inherit; cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.clear-stats:hover { color: var(--ice); }
+.clear-stats:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; border-radius: 2px; }
 
 .shell {
   position: relative;
@@ -546,12 +555,57 @@ body.journey-landed .journey-scrim {
   top: 0;
   transform: translate(-50%, -50%);
   will-change: transform;
+  /* Contain the ::before halo: its z-index: -1 must sit behind the sprite but
+     stay above the panorama/scrim (which live in the backdrop, below the
+     z-index-3 traveler wrap). Isolation guarantees a stacking context even if
+     the transform were ever cleared, so the halo can't fall behind the scene. */
+  isolation: isolate;
 }
 .journey-traveler {
   display: block;
-  width: clamp(84px, 12vw, 136px);
+  position: relative;
+  width: clamp(116px, 16vw, 180px);
   height: auto;
-  filter: drop-shadow(3px 4px 0 rgba(4, 10, 20, 0.6)) drop-shadow(0 0 8px rgba(100, 240, 255, 0.25));
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  /* Crisp bright outline on pixel art: tight white + cream strokes read as an
+     edge (not a blur), warmed by a gold halo and grounded by a soft drop shadow. */
+  filter:
+    drop-shadow(0 0 2px #fff)
+    drop-shadow(0 0 4px rgba(255, 248, 220, 0.95))
+    drop-shadow(0 0 14px rgba(246, 196, 83, 0.75))
+    drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65));
+}
+/* Bright warm spotlight halo behind the traveler: a golden-white glow with a
+   subtle dark contrast ring so he reads against bright or dark scenery. Sits
+   behind the sprite, centered on it, and scales with the sprite size. */
+.journey-traveler-rot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 175%;
+  height: 175%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle closest-side,
+      rgba(255, 244, 200, 0.92) 0%,
+      rgba(255, 216, 110, 0.62) 30%,
+      rgba(246, 184, 66, 0.34) 52%,
+      rgba(246, 176, 60, 0) 68%),
+    radial-gradient(circle closest-side,
+      transparent 52%,
+      rgba(6, 10, 20, 0.26) 62%,
+      rgba(6, 10, 20, 0.5) 70%,
+      rgba(6, 10, 20, 0) 78%);
+  animation: journeyHaloPulse 2.4s ease-in-out infinite;
+}
+@keyframes journeyHaloPulse {
+  0%, 100% { opacity: 0.82; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
 }
 .journey-traveler.pop { animation: journeySpritePop 0.34s steps(3, end) both; }
 @keyframes journeySpritePop {
@@ -566,7 +620,7 @@ body.journey-landed .journey-scrim {
   transform: translateY(-50%);
   width: 46vw;
   height: 6px;
-  margin-right: 26px;
+  margin-right: clamp(56px, 8vw, 88px);
   background-image: radial-gradient(circle, rgba(255, 246, 219, 0.95) 1.4px, transparent 1.7px);
   background-size: 18px 6px;
   background-repeat: repeat-x;

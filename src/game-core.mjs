@@ -201,6 +201,98 @@ export function matchAnswer(prompt, rawInput, places) {
   return { status: "ambiguous", matches: uniq };
 }
 
+// Determine an honest rejection message for a typed place that did not match the
+// prompt's eligible answers. Returns a specific message string, or null when the
+// input is not a known place (the caller then keeps the generic message).
+//
+//   * Known place that IS in the metric's base table but outside the frame:
+//     "<Name> isn't <frame article noun>."  (e.g. "Tokyo isn't a European city.")
+//   * Known place missing from the metric's base table entirely:
+//     "<Name> isn't in this prompt's dataset — try another."
+//
+// `places` is the autocomplete registry ({ countries, cities } with alias
+// arrays). `baseTables` is the optional per-metric base-table registry
+// ({ city: { metricId: ["ISO3|name", ...] }, country: { metricId: ["ISO3", ...] } });
+// when it is absent we never blame the frame and always use the dataset wording.
+export function rejectionMessage(prompt, rawInput, places, baseTables) {
+  const q = normalizeText(rawInput).replace(/^the\s+/, "");
+  if (!q || !places || !prompt) return null;
+  const domain = prompt.domain;
+  const list = domain === "city" ? (places.cities || []) : (places.countries || []);
+  // Collect every known entry that matches (name or alias). A display name can
+  // exist in more than one country (e.g. "Hong Kong" under CHN and HKG), so we
+  // must check base-table membership across all of them, not just the first.
+  const matches = [];
+  for (const entry of list) {
+    if (!Array.isArray(entry) || !entry[0]) continue;
+    const keys = new Set();
+    const add = value => {
+      const k = normalizeText(value);
+      if (k) keys.add(k);
+      const b = normalizeText(baseCityName(value));
+      if (b) keys.add(b);
+    };
+    add(entry[0]);
+    for (const a of entry[3] || []) add(a);
+    if (keys.has(q)) matches.push({ name: entry[0], iso3: entry[1] });
+  }
+  if (!matches.length) return null;
+
+  const name = matches[0].name;
+  // Places removed by a "top N excluded" rule are in the metric's table (and
+  // usually inside the frame), so say that instead of blaming the frame.
+  const excluded = Array.isArray(prompt.excludedPlaces) ? prompt.excludedPlaces : [];
+  const isExcluded = excluded.some(([exName, exIso]) => matches.some(m =>
+    (m.iso3 === exIso && normalizeText(m.name) === normalizeText(exName))
+    || (domain === "country" && normalizeText(m.name) === normalizeText(exName))));
+  if (isExcluded) {
+    const n = Number(prompt.excludedTop) || excluded.length;
+    return `${name} is one of the top ${n} excluded from this prompt — try another.`;
+  }
+  const base = baseTables && baseTables[domain] && baseTables[domain][prompt.metric && prompt.metric.id];
+  const inBase = base && matches.some(m => base.includes(domain === "city" ? `${m.iso3}|${m.name}` : m.iso3));
+  if (inBase) {
+    const frameless = prompt.frameless || (prompt.frame && prompt.frame.frameless);
+    const articleNoun = prompt.frame && prompt.frame.articleNoun;
+    // Only blame the frame when the prompt actually has a restrictive frame.
+    if (!frameless && articleNoun) return `${name} isn't ${articleNoun}.`;
+    return `${name} isn't eligible for this prompt — try another.`;
+  }
+  return `${name} isn't in this prompt's dataset — try another.`;
+}
+
+// Autocomplete suggestions for a prompt: only places that are actually eligible
+// answers for THIS prompt (never the full registry). Matches the canonical
+// display name and every alias by prefix (and by substring for 4+ chars),
+// deduplicates, and returns the hits sorted alphabetically by display name so
+// the metric ranking is never spoiled. `raw` is the typed text.
+export function eligibleSuggestions(prompt, raw, limit = 6) {
+  const q = normalizeText(raw);
+  if (q.length < 2 || !prompt || !Array.isArray(prompt.answers)) return [];
+  const seen = new Set();
+  const hits = [];
+  for (const a of prompt.answers) {
+    if (!Array.isArray(a) || !a[0]) continue;
+    const [name, iso3, emoji, , , , , aliases] = a;
+    const keys = [name, baseCityName(name)];
+    for (const alias of aliases || []) { keys.push(alias, baseCityName(alias)); }
+    let matched = false;
+    for (const key of keys) {
+      const n = normalizeText(key);
+      if (!n) continue;
+      if (n.startsWith(q)) { matched = true; break; }
+      if (q.length >= 4 && n.includes(q)) { matched = true; break; }
+    }
+    if (!matched) continue;
+    const key = normalizeText(name) + "|" + iso3;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    hits.push({ name, iso3, emoji });
+  }
+  hits.sort((a, b) => a.name.localeCompare(b.name) || a.iso3.localeCompare(b.iso3));
+  return hits.slice(0, limit);
+}
+
 export function scoreResults(results) {
   return (results || []).reduce((sum, r) => sum + (Number(r && r.points) || 0), 0);
 }

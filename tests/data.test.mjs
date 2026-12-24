@@ -218,3 +218,85 @@ test("all 30 days are framed as one country + one city blend and use valid sourc
     }
   }
 });
+
+// ---------------------------------------------------------------------------
+// FIX 4: sparse datasets / mismatched frames
+// ---------------------------------------------------------------------------
+function cityFrameGroupings(frameId, cityById, countryById, stack = new Set()) {
+  const f = cityById.get(frameId);
+  if (!f || stack.has(frameId)) return [];
+  stack.add(frameId);
+  if (f.type === "cityCountry") {
+    const cf = countryById.get(f.countryFrame);
+    return cf && !cf.contextOnly ? [f.countryFrame] : [];
+  }
+  if (f.type === "cityAllOf") {
+    const out = [];
+    for (const c of f.allOf) out.push(...cityFrameGroupings(c, cityById, countryById, stack));
+    return out;
+  }
+  return [];
+}
+
+test("no city prompt slices a geographic/language/club frame into 1-2 countries", () => {
+  const frames = readJson("content/frames.json");
+  const clubs = readJson("content/clubs.json");
+  const regions = readJson("content/regions.json");
+  const groups = { ...clubs, ...regions };
+  const countryById = new Map(frames.country.map(f => [f.id, f]));
+  const cityById = new Map(frames.city.map(f => [f.id, f]));
+  for (const day of days) {
+    for (const p of day.prompts) {
+      if (p.domain !== "city") continue;
+      const groupings = cityFrameGroupings(p.frame.id, cityById, countryById);
+      if (!groupings.length) continue;
+      const countries = new Set(p.answers.map(a => a[1]));
+      const n = countries.size;
+      if (n >= 3) continue;
+      let ok = false;
+      for (const cfId of groupings) {
+        const cf = countryById.get(cfId);
+        if (cf && cf.type === "club") {
+          const members = (groups[cf.club] || {}).members?.length || 0;
+          if (members > 0 && members <= 10 && n * 2 >= members) ok = true;
+        }
+      }
+      assert.ok(ok, `${p.id} frame ${p.frame.id} has only ${n} countries (${[...countries].join(", ")})`);
+    }
+  }
+});
+
+test("sparse regional dataset price-to-income is pinned to the honest English-speaking frame", () => {
+  const all = days.flatMap(day => day.prompts);
+  const pti = all.filter(p => p.metric.id === "city-price-to-income");
+  assert.ok(pti.length >= 1, "city-price-to-income should appear in the schedule");
+  for (const p of pti) {
+    assert.equal(p.frame.id, "in-english-speaking", `price-to-income must be pinned, got ${p.frame.id}`);
+    const countries = new Set(p.answers.map(a => a[1]));
+    assert.ok(countries.size >= 3, `pinned prompt should be multi-country, got ${countries.size}`);
+    assert.ok(p.eligible >= 5, `pinned prompt must stay valid, got ${p.eligible}`);
+    assert.ok(!p.answers.some(a => a[1] === "CAN" && countries.size === 1), "must not collapse to a single country");
+  }
+  // No misleading sparse frame may ever be applied to price-to-income again.
+  for (const p of all) {
+    if (p.metric.id === "city-price-to-income") {
+      assert.ok(["in-english-speaking"].includes(p.frame.id), `misleading frame ${p.frame.id} on price-to-income`);
+    }
+  }
+});
+
+test("female homicide metric is pinned to the Northern Hemisphere frame", () => {
+  const all = days.flatMap(day => day.prompts);
+  const fh = all.filter(p => p.metric.id === "unodc-homicide-female");
+  assert.ok(fh.length >= 1, "unodc-homicide-female should appear in the schedule");
+  const countries = readJson("content/countries.json");
+  const latByIso = new Map(countries.countries.map(c => [c.iso3, c.capitalLat]));
+  for (const p of fh) {
+    assert.equal(p.frame.id, "northern-hemisphere", `female homicide must be pinned to northern-hemisphere, got ${p.frame.id}`);
+    assert.ok(p.eligible >= 5 && p.eligible <= 1500, `northern-hemisphere female homicide must stay valid, got ${p.eligible}`);
+    for (const a of p.answers) {
+      const lat = latByIso.get(a[1]);
+      assert.ok(lat !== null && lat !== undefined && Number(lat) > 0, `${a[0]} should have a capital north of the Equator, got ${lat}`);
+    }
+  }
+});

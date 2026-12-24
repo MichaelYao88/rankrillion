@@ -100,8 +100,9 @@
           <span class="ladder-name">${t.name}${t.subtitle ? ` <small>${t.subtitle}</small>` : ""}</span>
           <span class="ladder-blurb">${t.blurb}</span>
           <span class="ladder-pts">${formatDistance(t.points)}</span>
-        </li>`).join("");
+        </li>      `).join("");
     }
   </script>
+  <script type="module" src="./clear-stats.mjs"></script>
 </body>
 </html>

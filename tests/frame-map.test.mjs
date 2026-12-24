@@ -72,8 +72,11 @@ test("map shows on every framed prompt and on frameless prompts with a partial s
 });
 
 test("rendered map highlights exactly the eligible countries and has no names", () => {
-  const southAsia = days.find(d => d.date === "2026-12-23").prompts[1];
-  assert.equal(southAsia.frame.id, "south-asia");
+  // Locate fixture prompts by frame rather than by fixed day/slot, since the
+  // schedule can reshuffle when the candidate pool changes.
+  const byFrame = id => prompts.map(x => x.p).find(p => p.domain === "country" && p.frame.id === id);
+  const southAsia = byFrame("south-asia");
+  assert.ok(southAsia, "a south-asia country prompt exists");
   const html = frameMapHtml(map, southAsia);
   const elig = eligibleCountrySet(southAsia);
   for (const iso of ["AFG", "IRN", "IND"]) assert.ok(elig.has(iso), "south asia prompt should include " + iso);
@@ -85,21 +88,27 @@ test("rendered map highlights exactly the eligible countries and has no names", 
   assert.doesNotMatch(svg, /<title|<text/);
   for (const c of countries) assert.ok(!svg.includes(">" + c.name + "<"), "country name leaked: " + c.name);
   assert.doesNotMatch(svg, /<path[^>]*(title|aria-label|data-tooltip)/);
-  assert.equal(frameMapHtml(map, days.find(d => d.date === "2026-12-29").prompts[0]), "", "frameless near-world prompt should not show map");
+  const nearWorld = prompts.map(x => x.p).find(p => (!!p.frameless || !!p.frame.frameless) && eligibleCountrySet(p).size >= FRAMELESS_MAP_MAX_COUNTRIES);
+  assert.ok(nearWorld, "a frameless near-world prompt exists");
+  assert.equal(frameMapHtml(map, nearWorld), "", "frameless near-world prompt should not show map");
   assert.equal(frameMapHtml(null, southAsia), "");
 });
 
 test("regional prompts zoom in, global sets show the world, dateline sets wrap", () => {
-  const find = (date, idx) => days.find(d => d.date === date).prompts[idx];
-  const sa = frameMapViewBox(map, eligibleCountrySet(find("2026-12-23", 1)));
+  const byFrame = id => prompts.map(x => x.p).find(p => p.domain === "country" && p.frame.id === id);
+  const sa = frameMapViewBox(map, eligibleCountrySet(byFrame("south-asia")));
   assert.equal(sa.world, false);
   assert.ok(sa.w < map.viewBox[2] * 0.5, "south asia should zoom in, got width " + sa.w);
-  const fr = frameMapViewBox(map, eligibleCountrySet(find("2026-12-26", 0)));
+  const frPrompt = byFrame("french-speaking");
+  assert.ok(frPrompt, "a french-speaking country prompt exists");
+  const fr = frameMapViewBox(map, eligibleCountrySet(frPrompt));
   assert.equal(fr.world, true);
-  const oc = frameMapViewBox(map, eligibleCountrySet(find("2027-01-17", 5)));
+  const ocPrompt = byFrame("oceania");
+  assert.ok(ocPrompt, "an oceania country prompt exists");
+  const oc = frameMapViewBox(map, eligibleCountrySet(ocPrompt));
   assert.equal(oc.world, false);
   assert.equal(oc.wrap, true, "Oceania spans the antimeridian");
-  const ocHtml = frameMapHtml(map, find("2027-01-17", 5));
+  const ocHtml = frameMapHtml(map, ocPrompt);
   assert.equal((ocHtml.match(/<g class="fm-land">/g) || []).length, 3);
   for (const { p } of prompts) {
     if (!shouldShowFrameMap(p)) continue;
