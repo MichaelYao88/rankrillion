@@ -107,12 +107,12 @@ All metrics come from rankd at `4b8a89f` (allowlist in `content/metrics.json`).
 - **Health/people:** life expectancy, fertility, teen births, obesity, birth rate, median age, 65+, life expectancy gap, road deaths, tobacco, height of 19-year-old boys
 - **Economy/society:** GDP per capita, post-COVID GDP growth, HDI, Gini, work hours, youth unemployment, military spending, internet use, urban population, women in parliament/work/university/STEM, education spending, billionaires, wealth shares, democracy index, life satisfaction, safety at night, loneliness, one-person households, marriage age gap, passport power, English speakers/proficiency, iPhone share, prisoners, first citizen in space
 - **Environment/geography:** CO₂ per person, renewables, forest cover, coastline length, mean elevation, oil reserves, volcanoes, elephants, nuclear share, time zones, population density, highest point
-- **Sensitive (24):** autism rate, LGBT legal rights, positive opinion of LGBT people, gambling losses, Jewish population decline, drug-use deaths, bisexual identification, trans/non-binary identification, no religious affiliation, aesthetic procedures, maternal mortality, unfavorable view of Israel, serial killers per capita, measured stretched penis length (mature), cannabis use, cocaine use, homicide rate, women murdered, alcohol consumption, infant mortality, abortion rate, suicide rate, partner violence against women, stabbing deaths
+- **Sensitive (24):** autism rate, LGBT legal rights, positive opinion of LGBT people, gambling losses, Jewish population decline, drug-use deaths, bisexual identification, trans/non-binary identification, no religious affiliation, aesthetic procedures, maternal mortality, unfavorable view of Israel, serial killers per capita, measured stretched penis length (mature), cannabis use, cocaine use, murder rate, women murdered, alcohol consumption, infant mortality, abortion rate, suicide rate, partner violence against women, stabbing deaths
 
 ### City metrics (21)
 
 - **General:** traffic congestion, metro network length, tallest building, airport passengers, median home price (US metros), price-to-income, EIU liveability, PM2.5, life expectancy (US cities), adult obesity (US cities), metro population, population density, elevation, record low, record high, annual rainfall, sunshine hours, snow days, days above 35°C
-- **Sensitive (1):** city homicide rate (Wikipedia worldwide list merged with UNODC 2023 official city rates; the old 50-city and 5-city mixed tables are retired)
+- **Sensitive (1):** city murder rate (Wikipedia worldwide list merged with UNODC 2023 official city rates; the old 50-city and 5-city mixed tables are retired)
 
 Rules:
 

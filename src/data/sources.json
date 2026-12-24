@@ -2311,7 +2311,7 @@
     {
       "id": "unodc-homicide",
       "domain": "country",
-      "title": "Homicide rate",
+      "title": "Murder rate",
       "category": "Crime",
       "direction": "high",
       "stat": "Intentional homicides per 100,000 people (UNODC via World Bank)",
@@ -2716,7 +2716,7 @@
     {
       "id": "city-homicide-world",
       "domain": "city",
-      "title": "City homicide rate",
+      "title": "City murder rate",
       "category": "Crime",
       "direction": "high",
       "stat": "Intentional homicides per 100,000 residents",

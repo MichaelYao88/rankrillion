@@ -625,10 +625,10 @@
     },
     {
       "id": "unodc-homicide",
-      "title": "Homicide rate",
+      "title": "Murder rate",
       "category": "Crime",
       "direction": "high",
-      "deep": "more homicides go deeper",
+      "deep": "more murders go deeper",
       "sensitive": true
     },
     {
@@ -826,10 +826,10 @@
     },
     {
       "id": "city-homicide-world",
-      "title": "City homicide rate",
+      "title": "City murder rate",
       "category": "Crime",
       "direction": "high",
-      "deep": "a higher homicide rate goes deeper",
+      "deep": "a higher murder rate goes deeper",
       "sensitive": true
     }
   ]
