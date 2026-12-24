@@ -163,7 +163,7 @@ Key decisions:
 - Frameless prompts hide the Frame definition box and frame source line; the Title is always the “Name a …” sentence.
 - Top-3-excluded prompts show a “Top 3 excluded” chip on prompt and reveal.
 - Size terms in titles and frame labels are dotted `.term-tip` spans with hover/focus tooltips showing the World Bank population threshold (e.g. “Large = population over 50 million (World Bank, 2024).”).
-- Results list uses compact topics; share text uses emoji ladder and score /700.
+- Results list uses compact topics; share text uses emoji ladder, score /700, and a "You know your <best category>!" line based on average points in each category.
 - Autocomplete from cleaned places registry, never only the valid set.
 - Reload resumes current prompt/reveal/results; expired timer resolves as timeout.
 - Archive replays frozen days; Sources lists every frame/metric with caveat and sensitive chips.

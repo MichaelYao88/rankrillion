@@ -417,6 +417,40 @@ export function tierOfResult(result, prompt) {
   return TIER_BY_ID.get(id) || TIERS[tierIdx] || TIERS[TIERS.length - 1];
 }
 
+// Pick the category the player performed best in for the day: highest average
+// points per prompt in that category (misses count as 0), tie-broken by best
+// single result and then first appearance. Returns null if nothing scored.
+export function bestCategory(prompts, results) {
+  if (!Array.isArray(prompts) || !prompts.length || !Array.isArray(results)) return null;
+  const stats = new Map();
+  prompts.forEach((p, i) => {
+    const category = p && p.metric && p.metric.category ? String(p.metric.category) : "";
+    if (!category) return;
+    const r = results[i];
+    const scored = !!(r && r.status === "scored");
+    const points = scored ? Number(r.points) || 0 : 0;
+    let entry = stats.get(category);
+    if (!entry) {
+      entry = { category, total: 0, count: 0, scored: 0, best: 0, first: i };
+      stats.set(category, entry);
+    }
+    entry.total += points;
+    entry.count += 1;
+    if (scored) { entry.scored += 1; entry.best = Math.max(entry.best, points); }
+  });
+  let winner = null;
+  for (const entry of stats.values()) {
+    if (!entry.scored) continue;
+    const avg = entry.total / entry.count;
+    if (!winner || avg > winner.avg ||
+      (avg === winner.avg && (entry.best > winner.best ||
+        (entry.best === winner.best && entry.first < winner.first)))) {
+      winner = { ...entry, avg };
+    }
+  }
+  return winner ? winner.category : null;
+}
+
 export function formatShare(day, results, url = "") {
   const score = scoreResults(results);
   const glyphs = (results || []).map(r => {
@@ -429,6 +463,8 @@ export function formatShare(day, results, url = "") {
   const km = distanceKm(score).toLocaleString("en-US");
   const maxKm = MAX_DISTANCE_KM.toLocaleString("en-US");
   const lines = [`Rankrillion #${day.day} — ${km} / ${maxKm} km`, glyphs.slice(0, 7).join("")];
+  const best = bestCategory(day && day.prompts, results);
+  if (best) lines.push(`You know your ${best}!`);
   if (url) lines.push(url);
   return lines.join("\n");
 }

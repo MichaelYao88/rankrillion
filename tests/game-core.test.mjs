@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
-  tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, utcDateString,
+  tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, bestCategory, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
   eligibleSuggestions,
@@ -155,6 +155,49 @@ test("formatShare, scoreResults and tierOfResult describe a finished day", () =>
   assert.equal(tierOfResult(results[0], { tiers }).name, "One in a Rankrillion");
   assert.equal(tierOfResult(results[1], { tiers }).name, "Deep Cut");
   assert.equal(tierOfResult(results[6], { tiers }), null);
+});
+
+test("bestCategory picks the best-scoring category and appears in the share text", () => {
+  const prompts = [
+    { metric: { category: "Food" } },
+    { metric: { category: "Geography" } },
+    { metric: { category: "Geography" } },
+    { metric: { category: "Crime" } },
+    { metric: { category: "Weather" } },
+    { metric: { category: "Cities" } },
+    { metric: { category: "Economy" } },
+  ];
+  const results = [
+    { status: "scored", tier: "deepcut", tierIdx: 1, points: 85 },
+    { status: "scored", tier: "tourist", tierIdx: 4, points: 15 },
+    { status: "scored", tier: "immigrant", tierIdx: 3, points: 30 },
+    { status: "scored", tier: "rankrillion", tierIdx: 0, points: 100 },
+    { status: "scored", tier: "npc", tierIdx: 5, points: 10 },
+    { status: "scored", tier: "tourist", tierIdx: 4, points: 15 },
+    { status: "missed", tierIdx: null, points: 0 },
+  ];
+  // Crime has the best single score (100); Geography's two prompts are averaged.
+  assert.equal(bestCategory(prompts, results), "Crime");
+  const geoResults = [
+    { status: "scored", tier: "deepcut", tierIdx: 1, points: 85 },
+    { status: "scored", tier: "rankrillion", tierIdx: 0, points: 100 },
+    { status: "scored", tier: "deepcut", tierIdx: 1, points: 80 },
+    { status: "scored", tier: "ishowspeed", tierIdx: 2, points: 70 },
+    { status: "scored", tier: "npc", tierIdx: 5, points: 10 },
+    { status: "scored", tier: "tourist", tierIdx: 4, points: 15 },
+    { status: "missed", tierIdx: null, points: 0 },
+  ];
+  // Geography averages (100 + 80) / 2 = 90, beating Food's 85.
+  assert.equal(bestCategory(prompts, geoResults), "Geography");
+  const share = formatShare({ day: 6, prompts }, results);
+  assert.match(share, /^Rankrillion #6 .*\n/);
+  assert.ok(share.endsWith("\nYou know your Crime!"), share);
+  const withUrl = formatShare({ day: 6, prompts }, results, "https://example.test/");
+  assert.ok(withUrl.endsWith("You know your Crime!\nhttps://example.test/"), withUrl);
+  // All misses => no category line.
+  const allMissed = Array(7).fill({ status: "missed", points: 0 });
+  assert.equal(bestCategory(prompts, allMissed), null);
+  assert.doesNotMatch(formatShare({ day: 6, prompts }, allMissed), /You know your/);
 });
 
 test("distance framing converts points to km (1 point = 100 km)", () => {
