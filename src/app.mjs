@@ -1,7 +1,7 @@
 import {
   TIERS, TIER_BY_ID, MISS_GLYPH, PROMPT_LIMIT_MS, MAX_SCORE,
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
-  formatShare, bestCategory, nextDivePrompt, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
+  bestTopic, nextDivePrompt, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
@@ -12,6 +12,10 @@ import {
   preload as preloadSfx, mountSoundToggle,
 } from "./sfx.mjs";
 import { frameMapHtml } from "./frame-map.mjs";
+import {
+  buildShareCardModel, renderShareCard, shareFileName, xShareUrl,
+  canNativeShare, canShareFiles, canCopyPngImage,
+} from "./share-card.mjs";
 
 const LS_PREFIX = "rankrillion:v7:";
 let worldMap = null;
@@ -90,6 +94,48 @@ function tierArt(tierIdx, w = 48, h = 48, cls = "pix tier-art") {
 function mascotImg(w = 44, h = 44, cls = "pix") {
   return `<img class="${cls}" src="${MASCOT}" alt="Rankrillion explorer emblem" width="${w}" height="${h}" decoding="async" draggable="false" />`;
 }
+function pixelStarSvg(size = 12, cls = "pixel-icon") {
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <rect x="5" y="1" width="2" height="10" fill="#f6c453"/>
+    <rect x="1" y="5" width="10" height="2" fill="#f6c453"/>
+    <rect x="4" y="4" width="4" height="4" fill="#ffe4a3"/>
+    <rect x="5" y="5" width="2" height="2" fill="#040a14"/>
+  </svg>`;
+}
+function pixelCompassSvg(size = 16, cls = "pixel-icon") {
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <rect x="5" y="1" width="6" height="2" fill="#f6c453"/>
+    <rect x="3" y="3" width="2" height="2" fill="#f6c453"/>
+    <rect x="11" y="3" width="2" height="2" fill="#f6c453"/>
+    <rect x="1" y="5" width="2" height="6" fill="#f6c453"/>
+    <rect x="13" y="5" width="2" height="6" fill="#f6c453"/>
+    <rect x="3" y="11" width="2" height="2" fill="#f6c453"/>
+    <rect x="11" y="11" width="2" height="2" fill="#f6c453"/>
+    <rect x="5" y="13" width="6" height="2" fill="#f6c453"/>
+    <rect x="7" y="4" width="2" height="8" fill="#64f0ff"/>
+    <rect x="4" y="7" width="8" height="2" fill="#64f0ff"/>
+    <rect x="7" y="7" width="2" height="2" fill="#040a14"/>
+  </svg>`;
+}
+function pixelTrophySvg(size = 18, cls = "pixel-icon") {
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+    <rect x="4" y="1" width="8" height="2" fill="#f6c453"/>
+    <rect x="3" y="3" width="10" height="6" fill="#ffe4a3"/>
+    <rect x="1" y="4" width="2" height="4" fill="#f6c453"/>
+    <rect x="13" y="4" width="2" height="4" fill="#f6c453"/>
+    <rect x="6" y="9" width="4" height="2" fill="#f6c453"/>
+    <rect x="5" y="11" width="6" height="2" fill="#f6c453"/>
+    <rect x="4" y="13" width="8" height="2" fill="#9a6b14"/>
+    <rect x="7" y="4" width="2" height="3" fill="#fff6d8"/>
+  </svg>`;
+}
+function pixelDividerSvg(cls = "pixel-divider-svg") {
+  const blocks = Array.from({ length: 15 }, (_, i) => {
+    const colors = ["#f6c453", "#2a4a77", "#48d7c9", "#2a4a77"];
+    return `<rect x="${i * 8}" y="2" width="5" height="4" fill="${colors[i % colors.length]}"/>`;
+  }).join("");
+  return `<svg class="${cls}" width="120" height="8" viewBox="0 0 120 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${blocks}</svg>`;
+}
 
 let schedule = null;
 let day = null;
@@ -105,6 +151,7 @@ let journeyTimers = [];
 let journeyToken = 0;
 let activeJourney = null;
 let journeyRaf = null;
+let shareDialogState = null;
 
 function dataUrl(rel) {
   return new URL(rel, import.meta.url).href;
@@ -191,6 +238,315 @@ function closeUnlockDialog() {
   if (!overlay) return;
   if (overlay._onKey) document.removeEventListener("keydown", overlay._onKey);
   overlay.remove();
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch { /* fall back below */ }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = typeof document.execCommand === "function" ? document.execCommand("copy") : false;
+    ta.remove();
+    return !!ok;
+  } catch { return false; }
+}
+
+function closeShareDialog({ restoreFocus = true } = {}) {
+  const dialog = shareDialogState;
+  if (!dialog) return;
+  shareDialogState = null;
+  dialog.closed = true;
+  dialog.token += 1;
+  if (dialog.onKey) document.removeEventListener("keydown", dialog.onKey, true);
+  if (dialog.overlay && dialog.overlay.parentNode) dialog.overlay.remove();
+  document.body.classList.remove("share-open");
+  if (app) {
+    app.inert = false;
+    app.removeAttribute("inert");
+  }
+  if (dialog.objectUrls) {
+    for (const objectUrl of dialog.objectUrls) {
+      try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
+    }
+    dialog.objectUrls.clear();
+  }
+  if (restoreFocus) {
+    const shareBtn = document.getElementById("shareResultBtn");
+    if (shareBtn) shareBtn.focus({ preventScroll: true });
+  }
+}
+
+function openShareDialog(dayData, results, url) {
+  closeShareDialog({ restoreFocus: false });
+  const model = buildShareCardModel(dayData, results, url);
+  const caption = model.caption;
+  const fileName = model.fileName || shareFileName(model);
+  const nativeSupported = canNativeShare(navigator);
+  const getClipboardItem = () => (typeof ClipboardItem !== "undefined" ? ClipboardItem : undefined);
+  const copyImageSupported = canCopyPngImage(navigator, getClipboardItem());
+
+  const overlay = document.createElement("div");
+  overlay.className = "share-overlay";
+  overlay.id = "shareOverlay";
+  overlay.innerHTML = `
+    <section class="share-sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle" aria-describedby="shareCaption" tabindex="-1">
+      <button type="button" class="share-close" id="shareCloseBtn" aria-label="Close share dialog">×</button>
+      <div class="share-preview" id="sharePreview">
+        <div class="share-preview-frame" id="sharePreviewFrame">
+          <div class="share-preview-loading" id="sharePreviewLoading">Crafting your card…</div>
+        </div>
+      </div>
+      <div class="share-content">
+        <p class="eyebrow share-eyebrow">Rankrillion #${esc(model.dayNumber)}</p>
+        <h2 id="shareTitle" class="share-title">Share your dive</h2>
+        <p class="share-caption" id="shareCaption">${esc(caption)}</p>
+        <div class="share-actions-grid" id="shareActions">
+          <button type="button" class="share-action share-action-primary" id="shareNativeBtn" data-action="native">
+            <span class="action-label">Native Share</span>
+            <span class="action-hint" id="shareNativeHint"></span>
+          </button>
+          <button type="button" class="share-action" id="shareDownloadBtn" data-action="download">
+            <span class="action-label">Download PNG</span>
+            <span class="action-hint" id="shareDownloadHint"></span>
+          </button>
+          <button type="button" class="share-action" id="shareCopyImageBtn" data-action="copy-image">
+            <span class="action-label">Copy Image</span>
+            <span class="action-hint" id="shareCopyImageHint"></span>
+          </button>
+          <button type="button" class="share-action" id="shareCopyTextBtn" data-action="copy-text">
+            <span class="action-label">Copy Text</span>
+            <span class="action-hint">Copies the spoiler-free caption</span>
+          </button>
+          <a class="share-action share-action-x" id="shareXBtn" data-action="x" href="${esc(xShareUrl(caption))}" target="_blank" rel="noopener noreferrer">
+            <span class="action-label">Share to X</span>
+            <span class="action-hint">Opens X with the caption (text only)</span>
+          </a>
+        </div>
+        <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
+      </div>
+    </section>`;
+  document.body.append(overlay);
+  document.body.classList.add("share-open");
+  if (app) {
+    app.inert = true;
+    app.setAttribute("inert", "");
+  }
+
+  const sheet = overlay.querySelector(".share-sheet");
+  const closeBtn = overlay.querySelector("#shareCloseBtn");
+  const previewFrame = overlay.querySelector("#sharePreviewFrame");
+  const loading = overlay.querySelector("#sharePreviewLoading");
+  const statusEl = overlay.querySelector("#shareStatus");
+  const nativeBtn = overlay.querySelector("#shareNativeBtn");
+  const nativeHint = overlay.querySelector("#shareNativeHint");
+  const downloadBtn = overlay.querySelector("#shareDownloadBtn");
+  const downloadHint = overlay.querySelector("#shareDownloadHint");
+  const copyImageBtn = overlay.querySelector("#shareCopyImageBtn");
+  const copyImageHint = overlay.querySelector("#shareCopyImageHint");
+  const copyTextBtn = overlay.querySelector("#shareCopyTextBtn");
+  const xBtn = overlay.querySelector("#shareXBtn");
+
+  const dialog = {
+    overlay,
+    sheet,
+    closed: false,
+    token: 0,
+    blob: null,
+    canvas: null,
+    model,
+    fileName,
+    objectUrls: new Set(),
+    renderFailed: false,
+    onKey: null,
+  };
+  shareDialogState = dialog;
+
+  const setStatus = (message, kind = "ok") => {
+    if (dialog.closed) return;
+    statusEl.textContent = message;
+    statusEl.dataset.kind = kind === "error" ? "error" : "ok";
+  };
+
+  const updateButtons = () => {
+    if (dialog.closed) return;
+    nativeBtn.disabled = !nativeSupported;
+    nativeHint.textContent = nativeSupported
+      ? (dialog.blob ? "Uses your device's share sheet (PNG when supported)" : "Uses your device's share sheet")
+      : "Not supported in this browser.";
+
+    const hasBlob = !!dialog.blob;
+    downloadBtn.disabled = !hasBlob;
+    downloadHint.textContent = hasBlob
+      ? `Saves ${fileName} (1080×1350)`
+      : (dialog.renderFailed ? "Card unavailable — use Copy Text or Share to X." : "Preparing PNG…");
+
+    copyImageBtn.disabled = !copyImageSupported || !hasBlob;
+    copyImageHint.textContent = !copyImageSupported
+      ? "Clipboard image copy isn't supported here — use Download PNG."
+      : hasBlob
+        ? "Copies the PNG to your clipboard"
+        : (dialog.renderFailed ? "Card unavailable — use Download PNG or Copy Text." : "Preparing PNG…");
+  };
+
+  const getFocusable = () => [...overlay.querySelectorAll("button:not([disabled]), a[href]")]
+    .filter(el => !el.hasAttribute("disabled") && el.getAttribute("aria-hidden") !== "true");
+
+  const focusFirstAction = () => {
+    const first = [nativeBtn, downloadBtn, copyImageBtn, copyTextBtn].find(btn => !btn.disabled) || xBtn;
+    if (first && typeof first.focus === "function") first.focus({ preventScroll: true });
+  };
+
+  const onKey = e => {
+    if (dialog.closed) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeShareDialog();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const focusable = getFocusable();
+    if (!focusable.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !overlay.contains(active)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !overlay.contains(active)) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+  dialog.onKey = onKey;
+  document.addEventListener("keydown", onKey, true);
+
+  overlay.addEventListener("click", e => {
+    if (e.target === overlay) closeShareDialog();
+  });
+  closeBtn.addEventListener("click", () => closeShareDialog());
+
+  nativeBtn.addEventListener("click", async () => {
+    if (dialog.closed || !canNativeShare(navigator)) return;
+    playSfx("click");
+    const title = `Rankrillion #${model.dayNumber}`;
+    try {
+      let sharedWithFile = false;
+      if (dialog.blob && typeof File === "function") {
+        const file = new File([dialog.blob], fileName, { type: "image/png" });
+        if (canShareFiles(navigator, file)) {
+          await navigator.share({ files: [file], title, text: caption });
+          sharedWithFile = true;
+        }
+      }
+      if (!sharedWithFile) await navigator.share({ title, text: caption });
+      setStatus(sharedWithFile ? "Shared the PNG + caption." : "Shared the caption.", "ok");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      setStatus("Couldn't open the share sheet — try Download PNG or Copy Text.", "error");
+    }
+  });
+
+  downloadBtn.addEventListener("click", async () => {
+    if (dialog.closed) return;
+    playSfx("click");
+    try {
+      let blob = dialog.blob;
+      if (!blob) {
+        setStatus("Regenerating the PNG…", "ok");
+        const rendered = await renderShareCard(dayData, results, url, { model });
+        if (dialog.closed || shareDialogState !== dialog) return;
+        dialog.canvas = rendered.canvas;
+        dialog.blob = blob = rendered.blob;
+        previewFrame.innerHTML = "";
+        rendered.canvas.className = "share-card-canvas";
+        rendered.canvas.setAttribute("role", "img");
+        rendered.canvas.setAttribute("aria-label", `Rankrillion day ${model.dayNumber} share card`);
+        previewFrame.append(rendered.canvas);
+        updateButtons();
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      dialog.objectUrls.add(objectUrl);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = fileName;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => {
+        try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
+        dialog.objectUrls.delete(objectUrl);
+        if (shareDialogState) shareDialogState.objectUrls.delete(objectUrl);
+      }, 1500);
+      setStatus(`PNG downloaded — ${fileName}`, "ok");
+    } catch {
+      if (!dialog.closed) setStatus("Couldn't download the PNG — try Copy Text or Share to X.", "error");
+    }
+  });
+
+  copyImageBtn.addEventListener("click", async () => {
+    if (dialog.closed) return;
+    playSfx("click");
+    const Ctor = getClipboardItem();
+    if (!dialog.blob || !canCopyPngImage(navigator, Ctor)) return;
+    try {
+      const item = new Ctor({ "image/png": dialog.blob });
+      await navigator.clipboard.write([item]);
+      setStatus("Image copied to clipboard!", "ok");
+    } catch {
+      setStatus("Couldn't copy the image — use Download PNG instead.", "error");
+    }
+  });
+
+  copyTextBtn.addEventListener("click", async () => {
+    if (dialog.closed) return;
+    playSfx("click");
+    const copied = await copyTextToClipboard(caption);
+    if (dialog.closed) return;
+    setStatus(copied ? "Copied caption to clipboard!" : "Copy failed — select the caption above.", copied ? "ok" : "error");
+  });
+
+  updateButtons();
+  focusFirstAction();
+
+  const token = ++dialog.token;
+  renderShareCard(dayData, results, url, { model }).then(({ canvas, blob }) => {
+    if (dialog.closed || shareDialogState !== dialog || token !== dialog.token) return;
+    dialog.canvas = canvas;
+    dialog.blob = blob;
+    dialog.renderFailed = false;
+    canvas.className = "share-card-canvas";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", `Rankrillion day ${model.dayNumber} share card`);
+    previewFrame.innerHTML = "";
+    previewFrame.append(canvas);
+    previewFrame.classList.add("is-ready");
+    updateButtons();
+  }).catch(err => {
+    if (dialog.closed || shareDialogState !== dialog || token !== dialog.token) return;
+    dialog.renderFailed = true;
+    console.error(err);
+    if (loading) {
+      loading.textContent = "Couldn't render the share card.";
+      loading.classList.add("is-error");
+    }
+    setStatus("Couldn't render the share card — you can still copy the caption or share to X.", "error");
+    updateButtons();
+  });
 }
 
 function clearJourneyTimers() {
@@ -1059,7 +1415,11 @@ function renderResults() {
   const score = scoreResults(state.results);
   const perfect = score >= MAX_SCORE;
   const url = shareUrl;
-  const shareText = formatShare(day, state.results, url);
+  const zone = zoneForCumulativeKm(distanceKm(score));
+  const destTier = TIER_BY_ID.get(zone.tierId) || TIERS[TIERS.length - 1];
+  const destImg = (destTier && destTier.destImg) || "./assets/art/dest-npc.png";
+  const destName = zone.destName || (destTier && destTier.destName) || "Destination";
+  const best = bestTopic(day.prompts, state.results);
   const next = nextDiveAction();
   const nextHtml = !next ? "" : next.kind === "yesterday"
     ? `<a class="btn btn-primary btn-next" id="nextDiveBtn" href="./?d=${esc(next.date)}">Play yesterday's puzzle →</a>`
@@ -1085,25 +1445,46 @@ function renderResults() {
     </li>`;
   }).join("");
 
+  const topicRibbon = best ? `
+      <div class="topic-ribbon">
+        ${pixelStarSvg(12, "pixel-icon topic-star")}
+        <span class="topic-ribbon-text">You know your <strong class="topic-ribbon-topic">${esc(best.topic)}</strong>!</span>
+        ${pixelStarSvg(12, "pixel-icon topic-star")}
+      </div>` : "";
+
   app.innerHTML = `
     ${renderMasthead()}
     <section class="results-card">
       <div class="results-hero ${perfect ? "perfect" : ""}">
-        <span class="results-eyebrow">${isToday ? "Daily dive complete" : "Archive dive complete"}</span>
-        ${mascotImg(80, 80, "pix results-mascot")}
-        <div class="results-score-label">Distance traveled</div>
-        <div class="results-score"><span>${fmtKmNum(score)}</span><small>/ ${fmtKmNum(MAX_SCORE)} km</small></div>
-        ${perfect
-          ? `<div class="perfect-badge">💎 One in a Rankrillion</div><p class="results-sub">Seven for seven. An actually perfect dive.</p>`
-          : `<p class="results-sub">${esc(scoreLine(score))}</p>`}
-      </div>
-      <div class="share-box">
-        <pre id="shareText" class="share-text">${esc(shareText)}</pre>
-        <div class="share-actions">
-          <button type="button" class="btn btn-primary" id="copyBtn">Copy result</button>
-          <span id="copyStatus" class="copy-status" role="status"></span>
+        <figure class="dest-postcard">
+          <div class="dest-frame">
+            <img class="dest-img pix" src="${esc(destImg)}" width="240" height="135"
+              alt="${esc(`Pixel-art ${destName}, your final Rankrillion destination`)}"
+              decoding="async" draggable="false" />
+          </div>
+          <figcaption class="dest-badge">
+            ${pixelCompassSvg(16, "pixel-icon dest-compass")}
+            <span class="dest-badge-label">Final stop</span>
+            <span class="dest-badge-name">${esc(destName)}</span>
+          </figcaption>
+        </figure>
+        <div class="results-summary">
+          ${mascotImg(80, 80, "pix results-mascot")}
+          <span class="results-eyebrow">${isToday ? "Daily dive complete" : "Archive dive complete"}</span>
+          <div class="results-score-label">Distance traveled</div>
+          <div class="results-score"><span>${fmtKmNum(score)}</span><small>/ ${fmtKmNum(MAX_SCORE)} km</small></div>
+          ${perfect
+            ? `<div class="perfect-badge">${pixelTrophySvg(18, "pixel-icon perfect-trophy")}<img class="perfect-rankrillion pix" src="./assets/art/tier-rankrillion.png" width="32" height="32" alt="" decoding="async" draggable="false" /><span>One in a Rankrillion</span></div><p class="results-sub">Seven for seven. An actually perfect dive.</p>`
+            : `<p class="results-sub">${esc(scoreLine(score))}</p>`}
         </div>
       </div>
+      ${topicRibbon}
+      <div class="share-cta">
+        <button type="button" class="btn btn-primary share-result-btn" id="shareResultBtn">Share result</button>
+        <p class="share-cta-help">1080×1350 card + spoiler-free caption</p>
+        <span id="resultsShareStatus" class="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="pixel-divider" aria-hidden="true">${pixelDividerSvg()}</div>
       <h2 class="section-title">The seven prompts</h2>
       <ol class="results-list">${rows}</ol>
       <div class="results-actions">
@@ -1115,25 +1496,15 @@ function renderResults() {
     </section>
   `;
 
-  const copyBtn = $("#copyBtn");
-  const status = $("#copyStatus");
+  const shareResultBtn = $("#shareResultBtn");
   const unlockBtn = $("#unlockBtn");
   if (unlockBtn) unlockBtn.addEventListener("click", () => { playSfx("click"); openUnlockDialog(); });
-  copyBtn.addEventListener("click", async () => {
-    playSfx("click");
-    try {
-      await navigator.clipboard.writeText(shareText);
-      status.textContent = "Copied!";
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = shareText; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); status.textContent = "Copied!"; }
-      catch { status.textContent = "Copy failed — select the text above."; }
-      ta.remove();
-    }
-    setTimeout(() => { if (status) status.textContent = ""; }, 2500);
-  });
+  if (shareResultBtn) {
+    shareResultBtn.addEventListener("click", () => {
+      playSfx("click");
+      openShareDialog(day, state.results, shareUrl);
+    });
+  }
 
   const countdown = $("#nextCountdown");
   const updateCountdown = () => {
