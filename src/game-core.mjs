@@ -11,13 +11,58 @@ export const TIERS = [
 
 export const TIER_BY_ID = new Map(TIERS.map(t => [t.id, t]));
 export const MISS_GLYPH = "⬛";
-export const PROMPT_LIMIT_MS = 25_000;
+export const PROMPT_LIMIT_MS = 30_000;
 export const MAX_SCORE = 700;
 export const BASELINE_FIELD = 196;
 
 // The score is framed as distance traveled: 1 point = 100 km.
 export const KM_PER_POINT = 100;
 export const MAX_DISTANCE_KM = MAX_SCORE * KM_PER_POINT;
+
+// Cumulative 7-round world zones spanning 0 -> 70,000 km across the 11-panel panorama.
+// Zone borders align with the 5 transition panels between the 6 major scenes so
+// players cross biomes as their cumulative score climbs across the 7 rounds.
+export const CUMULATIVE_ZONES = [
+  { stage: 1, tierId: "npc", transport: "walk", mode: "Walking", minKm: 0, maxKm: 10_000, destName: "Airport Parking Lot" },
+  { stage: 2, tierId: "tourist", transport: "bike", mode: "Cycling", minKm: 10_000, maxKm: 22_000, destName: "Crowded Resort Beach" },
+  { stage: 3, tierId: "immigrant", transport: "train", mode: "Train", minKm: 22_000, maxKm: 35_000, destName: "Harbor Metropolis" },
+  { stage: 4, tierId: "ishowspeed", transport: "plane", mode: "Plane", minKm: 35_000, maxKm: 48_000, destName: "Neon World-Tour Festival" },
+  { stage: 5, tierId: "deepcut", transport: "heli", mode: "Helicopter", minKm: 48_000, maxKm: 60_000, destName: "Hidden Canyon Temple" },
+  { stage: 6, tierId: "rankrillion", transport: "rocket", mode: "Rocket", minKm: 60_000, maxKm: MAX_DISTANCE_KM, destName: "Bioluminescent Paradise Lagoon" },
+];
+
+export function zoneForCumulativeKm(km) {
+  const clamped = Math.max(0, Math.min(MAX_DISTANCE_KM, Number(km) || 0));
+  for (let i = CUMULATIVE_ZONES.length - 1; i >= 0; i--) {
+    if (clamped >= CUMULATIVE_ZONES[i].minKm) return CUMULATIVE_ZONES[i];
+  }
+  return CUMULATIVE_ZONES[0];
+}
+
+export function panoramaFractionForKm(km) {
+  const clamped = Math.max(0, Math.min(MAX_DISTANCE_KM, Number(km) || 0));
+  return clamped / MAX_DISTANCE_KM;
+}
+
+// Smooth per-round travel duration in ms: ~2.2s for +1,000 km up to ~5.2s for +10,000 km.
+export function journeyDurationMs(deltaKm) {
+  const d = Math.max(0, Number(deltaKm) || 0);
+  const t = Math.max(0, Math.min(1, (d - 1000) / 9000));
+  return Math.round(2200 + t * 3000);
+}
+
+// Sum cumulative distance (in km) for scored results strictly before upToExclusive.
+export function cumulativeKm(results, upToExclusive = results?.length ?? 0) {
+  if (!Array.isArray(results)) return 0;
+  const end = Math.max(0, Math.min(results.length, upToExclusive));
+  let pts = 0;
+  for (let i = 0; i < end; i++) {
+    const r = results[i];
+    if (r && r.status === "scored") pts += Number(r.points) || 0;
+  }
+  return distanceKm(pts);
+}
+
 
 // Distance in km for a point total. Points are integers, so km is an integer.
 export function distanceKm(points) {

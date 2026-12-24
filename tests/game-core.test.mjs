@@ -7,6 +7,7 @@ import {
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
   eligibleSuggestions,
 } from "../src/game-core.mjs";
+import { PROMPT_LIMIT_MS, CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm } from "../src/game-core.mjs";
 
 const tiers = ["rankrillion", "deepcut", "ishowspeed", "immigrant", "tourist", "npc"];
 const answer = (name, iso3, emoji, value, rank, points, tierIdx, aliases = []) =>
@@ -454,4 +455,51 @@ test("rejectionMessage never says 'isn't a country/city' on frameless prompts", 
   };
   const tables = { country: { "wb-gdp-pcap-2024": ["FRA", "JPN"] }, city: {} };
   assert.equal(rejectionMessage(prompt, "Japan", rejectionPlaces, tables), "Japan isn't eligible for this prompt — try another.");
+});
+
+test("prompt timer is 30 seconds", () => {
+  assert.equal(PROMPT_LIMIT_MS, 30_000);
+});
+
+test("cumulative 7-round journey zones span 0 to 70,000 km", () => {
+  assert.equal(CUMULATIVE_ZONES.length, 6);
+  assert.equal(zoneForCumulativeKm(0).stage, 1);
+  assert.equal(zoneForCumulativeKm(9_999).stage, 1);
+  assert.equal(zoneForCumulativeKm(10_000).stage, 2);
+  assert.equal(zoneForCumulativeKm(21_999).stage, 2);
+  assert.equal(zoneForCumulativeKm(22_000).stage, 3);
+  assert.equal(zoneForCumulativeKm(35_000).stage, 4);
+  assert.equal(zoneForCumulativeKm(48_000).stage, 5);
+  assert.equal(zoneForCumulativeKm(60_000).stage, 6);
+  assert.equal(zoneForCumulativeKm(70_000).stage, 6);
+  assert.equal(zoneForCumulativeKm(99_000).stage, 6);
+});
+
+test("panoramaFractionForKm maps 0..70,000 km linearly into [0, 1]", () => {
+  assert.equal(panoramaFractionForKm(-500), 0);
+  assert.equal(panoramaFractionForKm(0), 0);
+  assert.equal(panoramaFractionForKm(35_000), 0.5);
+  assert.equal(panoramaFractionForKm(70_000), 1);
+  assert.equal(panoramaFractionForKm(90_000), 1);
+});
+
+test("journeyDurationMs scales smoothly from 2.2s (+1,000 km) to 5.2s (+10,000 km)", () => {
+  assert.equal(journeyDurationMs(1000), 2200);
+  assert.equal(journeyDurationMs(10000), 5200);
+  assert.ok(journeyDurationMs(6000) > journeyDurationMs(3000));
+  assert.ok(journeyDurationMs(8500) > journeyDurationMs(6000));
+});
+
+test("cumulativeKm sums only scored prompts strictly before upToExclusive", () => {
+  const results = [
+    { status: "scored", points: 100 },
+    { status: "timeout", points: 0 },
+    { status: "scored", points: 60 },
+    { status: "scored", points: 85 },
+  ];
+  assert.equal(cumulativeKm(results, 0), 0);
+  assert.equal(cumulativeKm(results, 1), 10_000);
+  assert.equal(cumulativeKm(results, 2), 10_000);
+  assert.equal(cumulativeKm(results, 3), 16_000);
+  assert.equal(cumulativeKm(results), 24_500);
 });
