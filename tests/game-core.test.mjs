@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  TIERS, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
+  TIERS, TIER_BY_ID, MAX_SCORE, MISS_GLYPH, normalizeText, baseCityName, tierForRank,
   tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, bestCategory, bestTopic, topicName, nextDivePrompt, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
@@ -874,4 +874,12 @@ test("roundVehicleTimeline escalates vehicles per round tier after a brief walk"
   assert.equal(vehicleAtTime(rank, 99999).transport, "rocket");
 
   assert.deepEqual(roundVehicleTimeline(null, 2200).map(s => s.transport), ["walk"]);
+});
+
+test("tier display names: IshowSpeed tier is shown as Cultural Ambassador; ids stay stable", () => {
+  const t = TIER_BY_ID.get("ishowspeed");
+  assert.ok(t, "internal id 'ishowspeed' is kept for saved state and frozen data");
+  assert.equal(t.name, "Cultural Ambassador");
+  assert.equal(t.subtitle, undefined);
+  assert.deepEqual(TIERS.map(x => x.name), ["One in a Rankrillion", "Deep Cut", "Cultural Ambassador", "Immigrant", "Tourist", "NPC"]);
 });

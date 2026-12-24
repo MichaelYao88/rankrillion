@@ -65,7 +65,7 @@
       <p>Tier is decided by where your answer ranks on the metric among all eligible entries. Ties share a rank. <strong>Cuts are percentage-based</strong> so tiny frames like East Asia and huge city tables like PM2.5 use the same shape as the original 196-country ladder. Your score is <strong>distance traveled</strong> — each point is 100 km, so the ladder reads from 10,000 km down to 1,000 km.</p>
       <ol class="ladder" id="tierLadder"></ol>
       <div class="callout">
-        <strong>How the percentage cuts work.</strong> A 196-answer field still gives the classic ladder: #1 is One in a Rankrillion, #2–3 Deep Cut, #4–9 IshowSpeed, #10–19 Immigrant, #20–98 Tourist, #99+ NPC. Larger fields scale the top cutoffs proportionally, while Tourist always covers the rest of the top 50% (for example, a 1,200-answer field cuts at ranks 19, 56, 117 and 600). A smaller field keeps at least one answer in each tier until it runs out of answers; once the field is large enough, anything worse than the top half (rank ⌈N/2⌉) is NPC. Exact cutoffs for a prompt are applied before results are frozen.
+        <strong>How the percentage cuts work.</strong> A 196-answer field still gives the classic ladder: #1 is One in a Rankrillion, #2–3 Deep Cut, #4–9 Cultural Ambassador, #10–19 Immigrant, #20–98 Tourist, #99+ NPC. Larger fields scale the top cutoffs proportionally, while Tourist always covers the rest of the top 50% (for example, a 1,200-answer field cuts at ranks 19, 56, 117 and 600). A smaller field keeps at least one answer in each tier until it runs out of answers; once the field is large enough, anything worse than the top half (rank ⌈N/2⌉) is NPC. Exact cutoffs for a prompt are applied before results are frozen.
       </div>
       <div class="callout">
         <strong>Tied for #1?</strong> There is no single “One in a Rankrillion” for that prompt. Every entry through the Deep Cut cutoff gets <strong>Deep Cut</strong>.
@@ -73,13 +73,13 @@
       <p>A perfect day is <strong>70,000 km</strong> — seven <strong>One in a Rankrillion</strong> answers. That’s <strong>💎 One in a Rankrillion</strong>.</p>
 
       <h2>Worked example: teen births in rich countries</h2>
-      <p>The prompt reads <strong>“Name a rich country with higher teen births.”</strong> That frame has 55 eligible countries; here the percentage cuts land at ranks 2 (Deep Cut), 3 (IshowSpeed), 6 (Immigrant) and 28 (Tourist).</p>
+      <p>The prompt reads <strong>“Name a rich country with higher teen births.”</strong> That frame has 55 eligible countries; here the percentage cuts land at ranks 2 (Deep Cut), 3 (Cultural Ambassador), 6 (Immigrant) and 28 (Tourist).</p>
       <dl class="example-defs">
         <div><dt>Frame</dt><dd>GDP per capita over $20,000 (World Bank, 2024) — 55 countries with data.</dd></div>
         <div><dt>Metric</dt><dd>Births per 1,000 girls aged 15–19 (World Bank / UN Population Division, 2024).</dd></div>
         <div><dt>Direction</dt><dd>Higher teen births go deeper.</dd></div>
       </dl>
-      <p>Guyana is #1 at 68.5 and gets <strong>💎 One in a Rankrillion</strong>. Barbados (#2) gets <strong>⛏️ Deep Cut</strong>; Saint Kitts &amp; Nevis (#3) gets <strong>🎥 IshowSpeed</strong>. Romania, Antigua &amp; Barbuda and Uruguay (#4–6) get <strong>🛂 Immigrant</strong>; the United States (12.4, #10) gets <strong>🧳 Tourist</strong>. Any other rich country with data still scores: ranks through 28 (the top half of the 55-country field) get <strong>🧳 Tourist</strong>, and <strong>🧍 NPC</strong> starts at rank 29.</p>
+      <p>Guyana is #1 at 68.5 and gets <strong>💎 One in a Rankrillion</strong>. Barbados (#2) gets <strong>⛏️ Deep Cut</strong>; Saint Kitts &amp; Nevis (#3) gets <strong>🎥 Cultural Ambassador</strong>. Romania, Antigua &amp; Barbuda and Uruguay (#4–6) get <strong>🛂 Immigrant</strong>; the United States (12.4, #10) gets <strong>🧳 Tourist</strong>. Any other rich country with data still scores: ranks through 28 (the top half of the 55-country field) get <strong>🧳 Tourist</strong>, and <strong>🧍 NPC</strong> starts at rank 29.</p>
 
       <h2>Frames and metrics</h2>
       <p>Frames come from rankd’s country attributes and datasets: rich countries, landlocked countries, monarchies, young countries, Africa, megacities, capital cities, high-elevation cities, frost-free cities, and more. Some frames are built by joining a city to its country…and then asking about another dataset entirely.</p>

@@ -8,13 +8,13 @@ Live site: **https://michaelyao88.github.io/rankrillion/**
 
 ## How scoring works
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the classic rank column below, while larger city/frame fields scale the Deep Cut / IshowSpeed / Immigrant cutoffs proportionally, Tourist always covers the rest of the top 50%, and small region fields keep at least one answer per tier until they run out. Exact cutoffs are computed per prompt and frozen.
+Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the classic rank column below, while larger city/frame fields scale the Deep Cut / Cultural Ambassador / Immigrant cutoffs proportionally, Tourist always covers the rest of the top 50%, and small region fields keep at least one answer per tier until they run out. Exact cutoffs are computed per prompt and frozen.
 
 | Tier | 196-country reference | General cutoff | Points |
 |---|---|---|---:|
 | 💎 **One in a Rankrillion** | #1 | unique #1 only | 100 |
 | ⛏️ **Deep Cut** | #2–3 | top ~1.53% | 85 |
-| 🎥 **IshowSpeed** (Cultural Ambassador) | #4–9 | top ~4.59% | 60 |
+| 🎥 **Cultural Ambassador** | #4–9 | top ~4.59% | 60 |
 | 🛂 **Immigrant** | #10–19 | top ~9.69% | 30 |
 | 🧳 **Tourist** | #20–98 | top 50% | 15 |
 | 🧍 **NPC** | #99+ | not in the top 50% | 10 |
@@ -136,6 +136,6 @@ A future-days preview archive lives at `src/preview.html`: it lists the schedule
 ## Credits and open items
 
 - Format inspired by [Krillion](https://krillion.io); Rankrillion has its own prompts, data, scoring model and visuals.
-- Tier names are meme labels, not endorsements. Not affiliated with IshowSpeed.
+- Tier names are meme labels, not endorsements.
 - No licence file has been chosen yet. Treat the repo as all-rights-reserved until a licence is added.
 - Taiwan is excluded from the 196-country table for v1 because it is absent from rankd's `country_attributes.csv`; see `PLAN.md`.
