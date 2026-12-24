@@ -17,6 +17,7 @@ import {
   canNativeShare, canShareFiles, canCopyPngImage,
 } from "./share-card.mjs";
 import { mountReportIssue, APP_VERSION } from "./report-issue.mjs";
+import { distributionCardHtml } from "./distribution.mjs";
 
 const LS_PREFIX = "rankrillion:v7:";
 let worldMap = null;
@@ -1483,6 +1484,7 @@ function renderResults() {
         <span class="topic-ribbon-text">You know your <strong class="topic-ribbon-topic">${esc(best.topic)}</strong>!</span>
         ${pixelStarSvg(12, "pixel-icon topic-star")}
       </div>` : "";
+  const distributionHtml = distributionCardHtml(distanceKm(score), day.day);
 
   app.innerHTML = `
     ${renderMasthead()}
@@ -1511,6 +1513,7 @@ function renderResults() {
         </div>
       </div>
       ${topicRibbon}
+      ${distributionHtml}
       <div class="share-cta">
         <button type="button" class="btn btn-primary share-result-btn" id="shareResultBtn">Share result</button>
         <p class="share-cta-help">1080×1350 card + spoiler-free caption</p>
