@@ -1,12 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   SHARE_CARD_WIDTH, SHARE_CARD_HEIGHT, MASCOT_ART, RANKRILLION_ART,
   buildShareCardModel, drawShareCard, shareFileName, fileNameForDay,
   xShareUrl, shareToXUrl, canNativeShare, canShareFiles, canSharePngFile,
   canCopyPngImage, canCopyText,
 } from "../src/share-card.mjs";
+import { buildDistributionModel } from "../src/distribution.mjs";
 import { TIERS, MISS_GLYPH, formatShare } from "../src/game-core.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = rel => fs.readFileSync(path.join(root, rel), "utf8");
 
 const URL = "https://rankrillion.example/";
 
@@ -66,6 +73,27 @@ function createRecordingContext() {
 
 const stubImage = width => ({ width, height: width, complete: true });
 
+const approxSize = call => {
+  const match = String(call.font || "").match(/(\d+)px/);
+  return match ? Number(match[1]) : 16;
+};
+
+const assertTextsWithinBounds = calls => {
+  for (const call of calls.fillText) {
+    const size = approxSize(call);
+    const width = call.text.length * size * 0.6;
+    let left = call.x;
+    if (call.textAlign === "center") left = call.x - width / 2;
+    else if (call.textAlign === "right") left = call.x - width;
+    assert.ok(left >= -1, `${call.text} starts at ${left}`);
+    assert.ok(left + width <= SHARE_CARD_WIDTH + 1, `${call.text} ends at ${left + width}`);
+    assert.ok(call.y >= 0 && call.y <= SHARE_CARD_HEIGHT, `${call.text} y ${call.y}`);
+  }
+};
+
+const findText = (calls, predicate) => calls.fillText.find(c => predicate(c.text));
+const plotBgRect = calls => calls.fillRect.find(c => c.fillStyle === "#071121" && c.w === 864);
+
 test("buildShareCardModel builds mixed-score card model and destination", () => {
   const day = { day: 12, prompts: mixedPrompts };
   const model = buildShareCardModel(day, mixedResults, URL);
@@ -99,6 +127,16 @@ test("buildShareCardModel builds mixed-score card model and destination", () => 
   assert.equal(model.url, URL);
   assert.equal(model.displayUrl, "rankrillion.example/");
   assert.equal(model.fileName, "rankrillion-day-12.png");
+  const expectedDistribution = buildDistributionModel(30_000, 12);
+  assert.equal(model.distribution.dayNumber, "12");
+  assert.equal(model.distribution.percentile, expectedDistribution.percentile);
+  assert.equal(model.distribution.topPercent, 100 - expectedDistribution.percentile);
+  assert.deepEqual(model.distribution.params, expectedDistribution.params);
+  assert.equal(model.distribution.headline, expectedDistribution.headline);
+  assert.equal(model.distribution.topLabel, expectedDistribution.topLabel);
+  assert.equal(model.distribution.kicker, "Distance vs other players");
+  assert.match(model.distribution.ariaLabel, /30,000 of 70,000 km/);
+  assert.match(model.distribution.ariaLabel, /better than \d+ percent of players/);
 });
 
 test("buildShareCardModel handles a perfect day", () => {
@@ -108,6 +146,9 @@ test("buildShareCardModel handles a perfect day", () => {
   assert.equal(model.maxKm, 70_000);
   assert.equal(model.perfect, true);
   assert.match(model.caption, /^Rankrillion #1 — 70,000 \/ 70,000 km/);
+  assert.deepEqual(model.distribution, buildDistributionModel(70_000, 1));
+  assert.equal(model.distribution.percentile, 99);
+  assert.equal(model.distribution.topLabel, "Top 1%");
   assert.equal(model.destination.tierId, "rankrillion");
   assert.equal(model.destination.destName, "Bioluminescent Paradise Lagoon");
   assert.equal(model.destination.destImg, "./assets/art/dest-rankrillion.png");
@@ -244,15 +285,15 @@ test("drawShareCard renders 1080x1350 with crisp sprites, all rounds, and plain 
 
   const destinationDraw = calls.drawImage.find(c => c.img === destination);
   assert.ok(destinationDraw);
-  assert.equal(destinationDraw.w, 480);
-  assert.equal(destinationDraw.h, 270);
+  assert.equal(destinationDraw.w, 464);
+  assert.equal(destinationDraw.h, 252);
   assert.equal(destinationDraw.imageSmoothingEnabled, false);
 
   const tierDraws = calls.drawImage.filter(c => tierImages.includes(c.img));
   assert.equal(tierDraws.length, 7);
   for (const draw of tierDraws) {
-    assert.equal(draw.w, 128);
-    assert.equal(draw.h, 128);
+    assert.equal(draw.w, 120);
+    assert.equal(draw.h, 120);
     assert.equal(draw.imageSmoothingEnabled, false);
   }
   for (const draw of calls.drawImage) {
@@ -270,6 +311,22 @@ test("drawShareCard renders 1080x1350 with crisp sprites, all rounds, and plain 
   assert.ok(texts.some(t => t.includes("murder rates")));
   assert.ok(texts.some(t => t.includes("rankrillion.example/")));
   assert.ok(texts.some(t => t.includes("PERFECT DIVE")));
+  assert.equal(model.distribution.kicker, "Distance vs other players");
+  assert.ok(texts.includes(model.distribution.kicker));
+  assert.ok(texts.includes(model.distribution.headline));
+  assert.ok(texts.includes(model.distribution.topLabel));
+  assert.ok(texts.includes("Avg"));
+  assert.ok(texts.includes("You · 70,000 km"));
+  assert.ok(texts.includes("0 km"));
+  assert.ok(texts.includes("35,000 km"));
+  assert.ok(texts.includes("70,000 km"));
+  const youCall = findText(calls, t => t.startsWith("You ·"));
+  const avgCall = findText(calls, t => t === "Avg");
+  assert.ok(youCall && avgCall);
+  assert.ok(avgCall.y > youCall.y + 40, "Avg label sits clearly below You callout");
+  assert.ok(youCall.x > 108 && youCall.x < 972, "You callout stays inside plot");
+  assert.ok(avgCall.x > 108 && avgCall.x < 972, "Avg label stays inside plot");
+  assert.ok(calls.fillRect.some(c => c.fillStyle === "rgba(246, 196, 83, 0.38)"));
   assert.equal(texts.some(t => t === MISS_GLYPH || [...t].includes(MISS_GLYPH)), false);
   for (const tier of TIERS) {
     assert.equal(texts.some(t => t.includes(tier.glyph)), false, tier.glyph);
@@ -282,6 +339,7 @@ test("drawShareCard renders 1080x1350 with crisp sprites, all rounds, and plain 
     assert.ok(sizeMatch, call.font);
     assert.equal(String(Number(sizeMatch[1])), sizeMatch[1]);
   }
+  assertTextsWithinBounds(calls);
 });
 
 test("drawShareCard handles missed rounds and missing images with pixel placeholders", () => {
@@ -312,5 +370,49 @@ test("drawShareCard handles missed rounds and missing images with pixel placehol
   const { ctx: ctx2, calls: calls2 } = createRecordingContext();
   drawShareCard(ctx2, noTopic, {});
   assert.equal(calls2.fillText.some(t => t.text.includes("You know your")), false);
+  assert.ok(calls2.fillText.some(t => t.text.includes("Better than")));
   assert.ok(calls2.fillText.some(t => t.text.includes("rankrillion.example/")));
+  assert.equal(calls2.fillRect.some(c => c.fillStyle === "rgba(246, 196, 83, 0.38)"), false);
+  assertTextsWithinBounds(calls2);
+});
+
+test("non-perfect card uses the free space to enlarge the bell-curve plot", () => {
+  const { ctx: perfectCtx, calls: perfectCalls } = createRecordingContext();
+  drawShareCard(perfectCtx, buildShareCardModel({ day: 4, prompts: mixedPrompts }, perfectResults, URL), {});
+  const perfectPlot = plotBgRect(perfectCalls);
+  assert.ok(perfectPlot);
+
+  const { ctx: normalCtx, calls: normalCalls } = createRecordingContext();
+  drawShareCard(normalCtx, buildShareCardModel({ day: 4, prompts: mixedPrompts }, mixedResults, URL), {});
+  const normalPlot = plotBgRect(normalCalls);
+  assert.ok(normalPlot);
+  assert.ok(normalPlot.h > perfectPlot.h + 20, `expected larger non-perfect plot: ${normalPlot.h} vs ${perfectPlot.h}`);
+  assert.ok(normalPlot.y < perfectPlot.y);
+});
+
+test("perfect card with a very long topic keeps all text inside its bands", () => {
+  const longTopic = "estimated metropolitan homicide victimization rates across small island nations";
+  const prompts = Array.from({ length: 7 }, () => ({
+    metric: { title: longTopic, category: "Crime" },
+  }));
+  const model = buildShareCardModel({ day: 33, prompts }, perfectResults, URL);
+  assert.match(model.bestTopic || "", /homicide/);
+  const { ctx, calls } = createRecordingContext();
+  drawShareCard(ctx, model, new Map());
+
+  const topicCalls = calls.fillText.filter(c => /estimated|metropolitan|homicide|victimization/i.test(c.text));
+  assert.ok(topicCalls.length > 0);
+  for (const call of topicCalls) {
+    assert.ok(call.y > 560 && call.y < 680, `${call.text} y=${call.y}`);
+  }
+  const panelBg = plotBgRect(calls);
+  assert.ok(panelBg && panelBg.y > 680, "bell panel sits below the fixed topic band");
+  assertTextsWithinBounds(calls);
+});
+
+test("share sheet primary action is labelled Share to IG/FB", () => {
+  const app = read("src/app.mjs");
+  assert.ok(app.includes("Share to IG/FB"));
+  assert.equal(app.includes("Native Share"), false);
+  assert.ok(app.includes("navigator.share"));
 });
