@@ -2,11 +2,11 @@
 
 export const TIERS = [
   { id: "rankrillion", name: "One in a Rankrillion", glyph: "💎", points: 100, blurb: "The unique #1 answer.", icon: "./assets/art/tier-rankrillion.png", destImg: "./assets/art/dest-rankrillion.png", destName: "Bioluminescent Paradise Lagoon" },
-  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~1.5% (ranks 2–3 in a 196-country field).", icon: "./assets/art/tier-deepcut.png", destImg: "./assets/art/dest-deepcut.png", destName: "Hidden Canyon Temple" },
-  { id: "ishowspeed", name: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~5% (ranks 4–9 in a 196-country field).", icon: "./assets/art/tier-ishowspeed.png", destImg: "./assets/art/dest-ishowspeed.png", destName: "Neon World-Tour Festival" },
-  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~10% (ranks 10–19 in a 196-country field).", icon: "./assets/art/tier-immigrant.png", destImg: "./assets/art/dest-immigrant.png", destName: "Harbor Metropolis" },
-  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Top 50%, after Immigrant (ranks 20–98 in a 196-country field).", icon: "./assets/art/tier-tourist.png", destImg: "./assets/art/dest-tourist.png", destName: "Crowded Resort Beach" },
-  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "Not in the top 50% of the eligible field.", icon: "./assets/art/tier-npc.png", destImg: "./assets/art/dest-npc.png", destName: "Airport Parking Lot" },
+  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~2.5% (ranks 2–5 in a 196-country field).", icon: "./assets/art/tier-deepcut.png", destImg: "./assets/art/dest-deepcut.png", destName: "Hidden Canyon Temple" },
+  { id: "ishowspeed", name: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~7.5% (ranks 6–15 in a 196-country field).", icon: "./assets/art/tier-ishowspeed.png", destImg: "./assets/art/dest-ishowspeed.png", destName: "Neon World-Tour Festival" },
+  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~13% (ranks 16–25 in a 196-country field).", icon: "./assets/art/tier-immigrant.png", destImg: "./assets/art/dest-immigrant.png", destName: "Harbor Metropolis" },
+  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Ranks 26–104 in a 196-country field (top ~53%).", icon: "./assets/art/tier-tourist.png", destImg: "./assets/art/dest-tourist.png", destName: "Crowded Resort Beach" },
+  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "Below the Tourist range (rank 105+ in a 196-country field).", icon: "./assets/art/tier-npc.png", destImg: "./assets/art/dest-npc.png", destName: "Airport Parking Lot" },
 ];
 
 export const TIER_BY_ID = new Map(TIERS.map(t => [t.id, t]));
@@ -151,17 +151,20 @@ export function formatDistance(points, { compact = false } = {}) {
 }
 
 // Percentage cuts are anchored to the original 196-country ladder:
-// unique #1 + ranks 2-3 Deep Cut (top 1.53%), ranks 4-9 Cultural Ambassador (top 4.59%),
-// ranks 10-19 Immigrant (top 9.69%). Tourist covers the rest of the top 50%
-// (ranks 20-98 in a 196-country field); anything worse than ceil(n/2) is NPC.
-// Small fields keep at least one answer per tier where possible; large city fields scale up.
+// unique #1 + ranks 2-5 Deep Cut (top 2.55%), ranks 6-15 Cultural Ambassador
+// (top 7.65%), ranks 16-25 Immigrant (top 12.76%). Tourist keeps its old band
+// width shifted lower (ranks 26-104 in a 196-country field), shrinking NPC to
+// ranks 105+. Small fields keep at least one answer per tier where possible.
 export function tierCutoffs(total) {
   const n = Math.max(0, Number(total) || 0);
   const pct = k => Math.ceil((n * k) / BASELINE_FIELD);
-  const deep = Math.max(2, pct(3));
-  const ishow = Math.max(deep + 1, pct(9));
-  const immigrant = Math.max(ishow + 1, pct(19));
-  const tourist = Math.max(immigrant + 1, Math.ceil(n / 2));
+  // Wider Deep Cut (top 5/196), Cultural Ambassador (top 15/196) and Immigrant
+  // (top 25/196). Tourist keeps its old ~79/196 band width but shifts lower,
+  // which shrinks NPC to the bottom ~92/196 of the field.
+  const deep = Math.max(2, pct(5));
+  const ishow = Math.max(deep + 1, pct(15));
+  const immigrant = Math.max(ishow + 1, pct(25));
+  const tourist = Math.max(immigrant + 1, Math.min(n, pct(104)));
   return { deep, ishow, immigrant, tourist };
 }
 

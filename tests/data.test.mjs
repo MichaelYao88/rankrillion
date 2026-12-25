@@ -37,8 +37,9 @@ test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or m
     const cityCount = day.prompts.filter(p => p.domain === "city").length;
     assert.equal(countryCount, 4, `${day.date} country count`);
     assert.equal(cityCount, 3, `${day.date} city count`);
-    const metrics = day.prompts.map(p => p.metric.id);
-    const frames = day.prompts.map(p => p.frame.id);
+    const variantKey = p => p.variant || "standard";
+    const metrics = day.prompts.map(p => p.metric.id + "|" + variantKey(p));
+    const frames = day.prompts.map(p => p.frame.id + "|" + variantKey(p));
     assert.equal(new Set(metrics).size, 7, `${day.date} duplicate metric`);
     assert.equal(new Set(frames).size, 7, `${day.date} duplicate frame`);
     day.prompts.forEach((p, i) => {
@@ -79,6 +80,9 @@ test("answers follow competition ranking, the tier ladder, and tie rules", () =>
       assert.equal(p.eligible, a.length, `${p.id} eligible`);
       assert.ok(a.length >= 18 && a.length <= 1500, `${p.id} eligible size ${a.length}`);
       const dir = p.metric.direction === "low" ? -1 : 1;
+      const isMostAverage = p.variant === "most-average";
+      const mean = isMostAverage ? a.reduce((sum, x) => sum + Number(x[3]), 0) / a.length : 0;
+      const dist = x => Math.abs(Number(x[3]) - mean);
       const values = new Set();
       for (let i = 0; i < a.length; i++) {
         const [name, iso3, emoji, value, rank, points, tierIdx, aliases] = a[i];
@@ -91,9 +95,11 @@ test("answers follow competition ranking, the tier ladder, and tie rules", () =>
         values.add(value);
         if (i > 0) {
           const prev = a[i - 1];
-          assert.ok((value - prev[3]) * dir <= 0, `${p.id} sort order at ${i}`);
+          if (isMostAverage) assert.ok(dist(a[i]) + 1e-9 >= dist(prev), `${p.id} distance sort order at ${i}`);
+          else assert.ok((value - prev[3]) * dir <= 0, `${p.id} sort order at ${i}`);
         }
-        const expectedRank = i > 0 && value === a[i - 1][3] ? a[i - 1][4] : i + 1;
+        const tied = i > 0 && (isMostAverage ? Math.abs(dist(a[i]) - dist(a[i - 1])) < 1e-9 : value === a[i - 1][3]);
+        const expectedRank = tied ? a[i - 1][4] : i + 1;
         assert.equal(rank, expectedRank, `${p.id} ${name} rank`);
         const expectedTierName = expectedTiers[tierIdx];
         assert.ok(expectedTierName, `${p.id} tier idx ${tierIdx}`);
@@ -130,18 +136,19 @@ test("schedule respects pair, metric, and frame cooldowns", () => {
   const pairs = new Set();
   for (const day of days) {
     for (const p of day.prompts) {
-      const pair = `${p.domain}|${p.metric.id}|${p.frame.id}`;
+      const variant = p.variant || "standard";
+      const pair = `${p.domain}|${p.metric.id}|${p.frame.id}|${variant}`;
       assert.equal(pairs.has(pair), false, `repeated pair ${pair}`);
       pairs.add(pair);
       const mk = p.domain + "|" + p.metric.id;
       const fk = p.domain + "|" + p.frame.id;
       if (metricDays.has(mk)) {
         const prev = metricDays.get(mk);
-        assert.ok(day.day - prev >= 4, `metric ${mk} reused too soon (day ${prev} -> ${day.day})`);
+        assert.ok(prev === day.day || day.day - prev >= 4, `metric ${mk} reused too soon (day ${prev} -> ${day.day})`);
       }
       if (frameDays.has(fk)) {
         const prev = frameDays.get(fk);
-        assert.ok(day.day - prev >= 3, `frame ${fk} reused too soon (day ${prev} -> ${day.day})`);
+        assert.ok(prev === day.day || day.day - prev >= 3, `frame ${fk} reused too soon (day ${prev} -> ${day.day})`);
       }
       metricDays.set(mk, day.day);
       frameDays.set(fk, day.day);
@@ -365,6 +372,28 @@ test("sparse regional dataset price-to-income is pinned to the honest English-sp
       assert.ok(["in-english-speaking"].includes(p.frame.id), `misleading frame ${p.frame.id} on price-to-income`);
     }
   }
+});
+
+test("most-average and lowest category variants are in the schedule", () => {
+  const all = days.flatMap(day => day.prompts);
+  const avg = all.filter(p => p.variant === "most-average");
+  assert.ok(avg.length >= 10, `expected a most-average prompt in each category, got ${avg.length}`);
+  assert.ok(avg.every(p => p.metric.category === "Most average"), "most-average prompts use the Most average category");
+  assert.ok(new Set(avg.map(p => p.baseCategory)).size >= 10, "most-average spans many metric categories");
+  for (const p of avg) {
+    assert.match(p.title, /with the most average |and has the most average |that has the most average /);
+    assert.ok(p.answers.length >= 18);
+  }
+  const day = days.find(d => d.date === "2026-12-25");
+  const pti = day.prompts.filter(p => p.metric.id === "city-price-to-income");
+  const highest = pti.find(p => !p.variant);
+  const lowest = pti.find(p => p.variant === "lowest");
+  assert.ok(highest, "highest price-to-income prompt stays on 2026-12-25");
+  assert.ok(lowest, "lowest price-to-income prompt is added on 2026-12-25");
+  assert.match(highest.title, /highest price-to-income/);
+  assert.match(lowest.title, /lowest price-to-income/);
+  assert.equal(lowest.metric.direction, "low");
+  assert.equal(lowest.answers[0][3], Math.min(...lowest.answers.map(a => a[3])));
 });
 
 test("2026-12-25 partner-violence prompt uses the Eurasian frame with Finland as a sample answer", () => {

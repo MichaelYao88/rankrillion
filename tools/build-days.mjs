@@ -1073,11 +1073,12 @@ function validateSwappedSchedule(days) {
   const frameDays = new Map();
   const pairs = new Set();
   const topSeen = new Map();
+  const variantKey = p => p.variant || "standard";
   for (const day of days) {
     const country = day.prompts.filter(p => p.domain === "country").length;
     if (day.prompts.length !== 7 || country !== 4) throw new Error(`swapped day ${day.date} must stay 4 country + 3 city`);
-    const metrics = new Set(day.prompts.map(p => p.metric.id));
-    const frames = new Set(day.prompts.map(p => p.frame.id));
+    const metrics = new Set(day.prompts.map(p => p.metric.id + "|" + variantKey(p)));
+    const frames = new Set(day.prompts.map(p => p.frame.id + "|" + variantKey(p)));
     if (metrics.size !== 7) throw new Error(`swapped day ${day.date} repeats a metric`);
     if (frames.size !== 7) throw new Error(`swapped day ${day.date} repeats a frame`);
     const sensCountry = day.prompts.filter(p => p.metric.sensitive && p.domain === "country").length;
@@ -1085,13 +1086,13 @@ function validateSwappedSchedule(days) {
     if (sensCountry < 2 || sensCountry > 3) throw new Error(`swapped day ${day.date} has ${sensCountry} sensitive country prompts`);
     if (sensAll < 2) throw new Error(`swapped day ${day.date} has fewer than 2 sensitive prompts`);
     for (const p of day.prompts) {
-      const pair = `${p.domain}|${p.metric.id}|${p.frame.id}`;
+      const pair = `${p.domain}|${p.metric.id}|${p.frame.id}|${variantKey(p)}`;
       if (pairs.has(pair)) throw new Error(`swap repeats pair ${pair}`);
       pairs.add(pair);
       const mk = p.domain + "|" + p.metric.id;
       const fk = p.domain + "|" + p.frame.id;
-      if (metricDays.has(mk) && day.day - metricDays.get(mk) < METRIC_GAP) throw new Error(`swap reuses ${mk} too soon (day ${metricDays.get(mk)} -> ${day.day})`);
-      if (frameDays.has(fk) && day.day - frameDays.get(fk) < FRAME_GAP) throw new Error(`swap reuses ${fk} too soon (day ${frameDays.get(fk)} -> ${day.day})`);
+      if (metricDays.has(mk) && metricDays.get(mk) !== day.day && day.day - metricDays.get(mk) < METRIC_GAP) throw new Error(`swap reuses ${mk} too soon (day ${metricDays.get(mk)} -> ${day.day})`);
+      if (frameDays.has(fk) && frameDays.get(fk) !== day.day && day.day - frameDays.get(fk) < FRAME_GAP) throw new Error(`swap reuses ${fk} too soon (day ${frameDays.get(fk)} -> ${day.day})`);
       metricDays.set(mk, day.day);
       frameDays.set(fk, day.day);
       if (!p.frameless) {
@@ -1100,6 +1101,148 @@ function validateSwappedSchedule(days) {
         topSeen.set(sig, day.date);
       }
     }
+  }
+}
+
+function lowerFirstTitle(title) {
+  const s = String(title || "");
+  if (/^[A-Z0-9]{2,}/.test(s)) return s;
+  return s ? s[0].toLowerCase() + s.slice(1) : s;
+}
+
+function rescorePrompt(prompt) {
+  const answers = Array.isArray(prompt.answers) ? prompt.answers : [];
+  const total = answers.length;
+  const uniqueTop = answers.filter(a => a[4] === 1).length === 1;
+  return {
+    ...prompt,
+    answers: answers.map(a => {
+      const t = tierForRank(a[4], uniqueTop, total);
+      return [a[0], a[1], a[2], a[3], a[4], t.points, t.tierIdx, a[7] || []];
+    }),
+  };
+}
+
+// "Most average" category: the answer closest to the mean value of the
+// eligible field wins. Keep the frame and metric, re-rank by distance to mean.
+function mostAveragePrompt(prompt) {
+  const n = prompt.answers.length;
+  const mean = prompt.answers.reduce((sum, a) => sum + Number(a[3]), 0) / n;
+  const entries = prompt.answers.map(a => ({ a, diff: Math.abs(Number(a[3]) - mean) }));
+  entries.sort((x, y) => x.diff - y.diff ||
+    (x.a[1] + "|" + normalizeText(x.a[0])).localeCompare(y.a[1] + "|" + normalizeText(y.a[0])));
+  let prevDiff = null;
+  let prevRank = 0;
+  const ranked = entries.map((e, i) => {
+    let rank;
+    if (i > 0 && e.diff === prevDiff) rank = prevRank;
+    else { rank = i + 1; prevRank = rank; prevDiff = e.diff; }
+    return { a: e.a, rank };
+  });
+  const uniqueTop = ranked.filter(x => x.rank === 1).length === 1;
+  const answers = ranked.map(({ a, rank }) => {
+    const t = tierForRank(rank, uniqueTop, n);
+    return [a[0], a[1], a[2], a[3], rank, t.points, t.tierIdx, a[7] || []];
+  });
+  const deep = "the value closest to the average goes deeper";
+  const noun = prompt.frame.articleNoun;
+  const ask = `the most average ${lowerFirstTitle(prompt.metric.title)}`;
+  const titleBase = /\b(?:that|who)\b/.test(noun)
+    ? `Name ${noun} and has ${ask}`
+    : /\bwithout\b/.test(noun)
+      ? `Name ${noun} that has ${ask}`
+      : `Name ${noun} with ${ask}`;
+  return {
+    ...prompt,
+    variant: "most-average",
+    baseCategory: prompt.metric.category,
+    title: `${titleBase}.`,
+    topic: `${prompt.metric.title} in ${prompt.frame.label} (most average)`,
+    question: "The value closest to the average goes deeper.",
+    eligible: n,
+    answers,
+    metric: { ...prompt.metric, category: "Most average", deep },
+  };
+}
+
+// "Lowest" category: reverse the direction on a normally-high metric so the
+// lowest value leads (used for price-to-income alongside the highest prompt).
+function lowestPrompt(prompt, askText) {
+  const sortable = prompt.answers.map(a => ({ a }));
+  sortable.sort((x, y) => Number(x.a[3]) - Number(y.a[3]) ||
+    (x.a[1] + "|" + normalizeText(x.a[0])).localeCompare(y.a[1] + "|" + normalizeText(y.a[0])));
+  let prevVal = null;
+  let prevRank = 0;
+  const ranked = sortable.map((e, i) => {
+    let rank;
+    if (i > 0 && Number(e.a[3]) === prevVal) rank = prevRank;
+    else { rank = i + 1; prevRank = rank; prevVal = Number(e.a[3]); }
+    return { a: e.a, rank };
+  });
+  const n = ranked.length;
+  const uniqueTop = ranked.filter(x => x.rank === 1).length === 1;
+  const answers = ranked.map(({ a, rank }) => {
+    const t = tierForRank(rank, uniqueTop, n);
+    return [a[0], a[1], a[2], a[3], rank, t.points, t.tierIdx, a[7] || []];
+  });
+  const ask = askText || `the lowest ${lowerFirstTitle(prompt.metric.title)}`;
+  const deep = `${ask} go deeper`;
+  return {
+    ...prompt,
+    variant: "lowest",
+    baseCategory: prompt.metric.category,
+    title: `Name ${prompt.frame.articleNoun} with ${ask}.`,
+    topic: `${prompt.metric.title} in ${prompt.frame.label} (lowest)`,
+    question: `${sentenceCase(deep)}.`,
+    eligible: n,
+    answers,
+    metric: { ...prompt.metric, direction: "low", category: "Lowest", deep },
+  };
+}
+
+// Replace one repeated/boring future prompt in each metric category with a
+// "most average" version, keeping the 4+3 day structure and frame rules.
+function applyMostAverageVariants(days) {
+  const metricCounts = new Map();
+  for (const day of days) for (const p of day.prompts) metricCounts.set(p.metric.id, (metricCounts.get(p.metric.id) || 0) + 1);
+  const topSig = p => p.answers.slice(0, 3).map(a => a[1] + "|" + normalizeText(a[0])).join("|");
+  const seenSigs = new Map();
+  for (const day of days) {
+    for (const p of day.prompts) {
+      const key = p.domain + "|" + p.metric.id;
+      if (!seenSigs.has(key)) seenSigs.set(key, new Set());
+      if (!p.frameless) seenSigs.get(key).add(topSig(p));
+    }
+  }
+  const byCategory = new Map();
+  for (const day of days) {
+    if (day.date <= FROZEN_THROUGH) continue;
+    day.prompts.forEach((p, idx) => {
+      if (p.variant) return;
+      if (featuredPairs.has(p.metric.id + "|" + p.frame.id)) return;
+      const cat = p.metric.category;
+      if (!byCategory.has(cat)) byCategory.set(cat, []);
+      byCategory.get(cat).push({ day, idx, p });
+    });
+  }
+  for (const cat of [...byCategory.keys()].sort()) {
+    const list = byCategory.get(cat).slice().sort((a, b) =>
+      (metricCounts.get(b.p.metric.id) || 0) - (metricCounts.get(a.p.metric.id) || 0) ||
+      Number(!!a.p.metric.sensitive) - Number(!!b.p.metric.sensitive) ||
+      a.day.day - b.day.day || a.idx - b.idx);
+    let done = false;
+    for (const cand of list) {
+      const converted = mostAveragePrompt(cand.p);
+      const key = converted.domain + "|" + converted.metric.id;
+      if (!seenSigs.has(key)) seenSigs.set(key, new Set());
+      if (!converted.frameless && seenSigs.get(key).has(topSig(converted))) continue;
+      if (!converted.frameless) seenSigs.get(key).add(topSig(converted));
+      cand.day.prompts[cand.idx] = converted;
+      console.log(`most average ${cand.day.date} #${cand.idx + 1}: ${converted.metric.title} (${cat})`);
+      done = true;
+      break;
+    }
+    if (!done) throw new Error(`could not pick a most-average prompt for category ${cat}`);
   }
 }
 
@@ -1206,8 +1349,9 @@ function buildAll() {
     if (!fs.existsSync(file)) break;
     frozenDays.push(JSON.parse(fs.readFileSync(file, "utf8")));
   }
-  // Repair legacy frozen prompts before seeding the scheduler, so future days
-  // are scheduled around the repaired prompts and the build stays deterministic.
+  // Published days carry frozen ranks/values; re-score them against the current
+  // tier cutoffs, then repair any legacy prompts before seeding the scheduler.
+  for (const day of frozenDays) day.prompts = day.prompts.map(rescorePrompt);
   repairLegacyPrompts(frozenDays, countryResult, cityResult);
   const pinnedFor = domain => frozenDays.map(d => d.prompts
     .filter(p => p.domain === domain)
@@ -1246,6 +1390,7 @@ function buildAll() {
     });
   }
   applySwaps(days, countryResult, cityResult);
+  applyMostAverageVariants(days);
   validateSwappedSchedule(days);
 
   const schedule = {

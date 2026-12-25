@@ -33,31 +33,33 @@ This file records what we agreed to build, how it works, and what is still open.
 
 Eligible entries are sorted by the metric in the stated direction, then ranked with competition ranking (ties share a rank, the next rank skips accordingly).
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the exact classic ladder; larger fields scale the top cutoffs proportionally, Tourist covers the rest of the top 50%, and small fields keep at least one answer per tier until they run out.
+Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the expanded ladder below; larger fields scale the top cutoffs proportionally. Tourist keeps the same band width (79 ranks at 196) but sits lower, shrinking NPC.
 
 | Tier | 196-answer reference | General cutoff | Points |
 |---|---|---|---:|
 | **One in a Rankrillion** 💎 | #1 | unique #1 only | 100 |
-| **Deep Cut** ⛏️ | #2–3 | top ~1.53% | 85 |
-| **Cultural Ambassador** 🎥 | #4–9 | top ~4.59% | 60 |
-| **Immigrant** 🛂 | #10–19 | top ~9.69% | 30 |
-| **Tourist** 🧳 | #20–98 | top 50% | 15 |
-| **NPC** 🧍 | #99+ | not in the top 50% | 10 |
+| **Deep Cut** ⛏️ | #2–5 | top ~2.55% | 85 |
+| **Cultural Ambassador** 🎥 | #6–15 | top ~7.65% | 60 |
+| **Immigrant** 🛂 | #16–25 | top ~12.76% | 30 |
+| **Tourist** 🧳 | #26–104 | top ~53.06% | 15 |
+| **NPC** 🧍 | #105+ | bottom ~47% | 10 |
 
 Cutoff formula for a field of `N` eligible answers:
 
 ```text
-deep      = max(2, ceil(N * 3 / 196))
-ishow     = max(deep + 1, ceil(N * 9 / 196))
-immigrant = max(ishow + 1, ceil(N * 19 / 196))
-tourist   = max(immigrant + 1, ceil(N / 2))
+deep      = max(2, ceil(N * 5 / 196))
+ishow     = max(deep + 1, ceil(N * 15 / 196))
+immigrant = max(ishow + 1, ceil(N * 25 / 196))
+tourist   = max(immigrant + 1, min(N, ceil(N * 104 / 196)))
 ```
 
-- Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc. Ranks through `tourist` (at least the top half, `ceil(N/2)`) are Tourist; anything worse is NPC.
+- Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc. Ranks through `tourist` are Tourist; anything worse is NPC.
 - **Tied #1** means there is no single Rankrillion. Every entry with rank ≤ `deep` is Deep Cut.
-- Ties stay together. Examples: `N=196` → `{3, 9, 19, 98}`; `N=55` → `{2, 3, 6, 28}`; `N=1200` → `{19, 56, 117, 600}`; `N=5` → `{2, 3, 4, 5}`.
+- Ties stay together. Examples: `N=196` → `{5, 15, 25, 104}`; `N=55` → `{2, 5, 8, 30}`; `N=1200` → `{31, 92, 154, 637}`; `N=5` → `{2, 3, 4, 5}`.
+- **Most average / Lowest categories:** one future prompt per metric category becomes a “most average” prompt ranked by closeness to the mean; “lowest” reverses a normally-high metric (today's puzzle has both highest and lowest price-to-income). Category labels in results become Most average / Lowest for those prompts.
+- The seeded “other players” distribution on results has a lower mean (18,000–23,000 km vs 26,000–31,000 km) to be kinder to players.
 - Per-prompt max 100; daily max **700**. A perfect day is **💎 One in a Rankrillion**.
-- Country prompts need at least 18 eligible answers; city prompts need at least 36. Every prompt needs at least `min(5, eligible)` distinct values. More than 3 tied at the top drops the prompt. Days through 2026-12-25 are frozen and keep their published content.
+- Country prompts need at least 18 eligible answers; city prompts need at least 36. Every prompt needs at least `min(5, eligible)` distinct values. More than 3 tied at the top drops the prompt. Days through 2026-12-25 keep their published prompts (legacy repairs and tier rescores may still update them).
 
 Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 
@@ -193,7 +195,7 @@ Key decisions:
 
 ## 10. Tests
 
-- Tier ladder: percentage cutoffs at 196/55/20/5/1200 answers; 50% NPC boundary (first NPC rank = ceil(N/2)+1); unique #1, tied #1, boundaries.
+- Tier ladder: percentage cutoffs at 196/55/20/5/1200 answers (expanded Deep Cut/Cultural Ambassador, lower Tourist, smaller NPC); unique #1, tied #1, boundaries; Most average and Lowest variant scoring/categories.
 - Competition ranking/ties.
 - `normalizeText`/aliases: U.S.A., UK, Türkiye, Côte d’Ivoire, St. Louis, San Jose ambiguity.
 - Share text, scoring, date/timer helpers.
@@ -220,6 +222,7 @@ Key decisions:
 
 | Date | Decision |
 |---|---|
+| 2026-12-25 | Tier ranges widened: Deep Cut #2–5, Cultural Ambassador #6–15, Immigrant #16–25, Tourist #26–104 (same band width, lower), NPC #105+. Seeded results distribution mean lowered to 18–23k km. Added Most average category (one boring prompt per metric category, 13 total) and Lowest category (today now has lowest price-to-income alongside highest). |
 | 2026-12-25 | Partner-violence prompt on 2026-12-25 moved to a new Eurasia frame (Europe+Asia incl. transcontinental), with Finland curated as a sample answer (`samplePicks`). Touch devices no longer autofocus the entry field so the keyboard doesn't cover the prompt. |
 | 2026-12-25 | Repaired legacy prompts below city 36 (and retired microstates) out of published days; added combined West+South, South+Southeast and East+Southeast Asian country/city frames. |
 | 2026-12-25 | Country prompts need ≥18 eligible answers, city prompts need ≥36. Added Western/Eastern Hemisphere country frames and city joins. Removed the microstates category. Frozen days through 2026-12-25 stay verbatim and seed the scheduler; future days regenerated. |

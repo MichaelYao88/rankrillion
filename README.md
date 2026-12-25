@@ -8,21 +8,21 @@ Live site: **https://michaelyao88.github.io/rankrillion/**
 
 ## How scoring works
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the classic rank column below, while larger city/frame fields scale the Deep Cut / Cultural Ambassador / Immigrant cutoffs proportionally, Tourist always covers the rest of the top 50%, and small region fields keep at least one answer per tier until they run out. Exact cutoffs are computed per prompt and frozen.
+Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the rank column below, while larger city/frame fields scale the Deep Cut / Cultural Ambassador / Immigrant cutoffs proportionally. Tourist keeps the same band width as before (79 ranks at the 196 scale) but shifts lower, shrinking NPC. Exact cutoffs are computed per prompt and frozen.
 
 | Tier | 196-country reference | General cutoff | Points |
 |---|---|---|---:|
 | 💎 **One in a Rankrillion** | #1 | unique #1 only | 100 |
-| ⛏️ **Deep Cut** | #2–3 | top ~1.53% | 85 |
-| 🎥 **Cultural Ambassador** | #4–9 | top ~4.59% | 60 |
-| 🛂 **Immigrant** | #10–19 | top ~9.69% | 30 |
-| 🧳 **Tourist** | #20–98 | top 50% | 15 |
-| 🧍 **NPC** | #99+ | not in the top 50% | 10 |
+| ⛏️ **Deep Cut** | #2–5 | top ~2.55% | 85 |
+| 🎥 **Cultural Ambassador** | #6–15 | top ~7.65% | 60 |
+| 🛂 **Immigrant** | #16–25 | top ~12.76% | 30 |
+| 🧳 **Tourist** | #26–104 | top ~53.06% | 15 |
+| 🧍 **NPC** | #105+ | bottom ~47% | 10 |
 
 - Ties use competition ranking and stay together.
 - If #1 is tied, there is no One in a Rankrillion for that prompt; every entry through the Deep Cut cutoff gets Deep Cut.
 - Maximum per day is **700** — seven One in a Rankrillions.
-- Examples: a 1,200-answer field cuts at ranks 19 / 56 / 117 / 600. A 55-answer field cuts at ranks 2 / 3 / 6 / 28.
+- Examples: a 1,200-answer field cuts at ranks 31 / 92 / 154 / 637. A 55-answer field cuts at ranks 2 / 5 / 8 / 30.
 
 ## What's in a day
 
@@ -31,6 +31,7 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 - Any eligible answer scores; country prompts need at least 18 eligible answers and city prompts need at least 36 (up to 1,500; large city tables are percentage-scaled).
 - **Sensitive topics are unlocked and heavily scheduled:** 2–3 of the 4 country prompts each day use sensitive datasets (crime, drugs, suicide, sexuality, religion, political opinion, mature data, and more), plus sensitive city metrics; the rest of the day is lighter. Prompt cards mark them with a **Sensitive topic** chip. Explicit child-abuse datasets are excluded.
 - After each accepted answer: tier, points, two high-scoring sample answers (seeded per prompt, no percentage share), and the metric source and caveat.
+- **Most average** and **Lowest** categories join the pool: “most average” re-ranks a metric by closeness to the field mean (one boring future prompt per metric category is swapped to Most average), and “lowest” reverses a normally-high metric — today's puzzle carries both highest and lowest price-to-income.
 - **Size tooltips:** population-size terms in titles and frame labels are dotted; hover or focus shows the exact World Bank 2024 cut (e.g. “Large = population over 50 million”).
 - Same prompts for everyone, rolled over at 00:00 UTC.
 - No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v7:<date>`).
@@ -124,7 +125,7 @@ Frames are meant to be instantly recognisable groups — geography, population b
 
 Prompt copy is generated as `Name <frame article noun> with <metric comparative phrase>.` (or `that has`/`and has` after “without”/relative-clause frames), e.g. “Name a country outside Europe with the most one-person households.” Metric phrases use “per person” for per-capita figures and superlatives (“the most”, “the highest”, “the fewest”) for direction. The subline is the “X goes deeper” line.
 
-Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule; same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day; no two prompts on the same metric share the same top 3 answers; country prompts need at least 18 eligible answers and city prompts at least 36, up to 1,500; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots; frameless frames get an 8× weight so plain worldwide prompts recur; population-size frames get 3×; feature pairs in `content/featured.json` get an 80× boost from day 2 (guarantees the McDonald's count prompts with large, mid-size-or-larger and mid-size-or-smaller frames). A metric can carry a `weight`. Derived metrics (`derived.from` + `perMillionTimesPopulation`) are computed at sync from a per-million rate and 2024 population. See `tools/build-days.mjs`.
+Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day schedule; same metric is at least 4 days apart; same frame at least 3 days apart; no repeated frame or metric within a day (except an explicit standard + lowest pair on the same metric/frame, like today's highest and lowest price-to-income); no two prompts on the same metric share the same top 3 answers; country prompts need at least 18 eligible answers and city prompts at least 36, up to 1,500; at least `min(5, eligible)` distinct values; 2–3 sensitive country prompts per day minimum/maximum; sensitive metrics are weighted 4× for remaining slots; frameless frames get an 8× weight so plain worldwide prompts recur; population-size frames get 3×; feature pairs in `content/featured.json` get an 80× boost from day 2 (guarantees the McDonald's count prompts with large, mid-size-or-larger and mid-size-or-smaller frames). A metric can carry a `weight`. Derived metrics (`derived.from` + `perMillionTimesPopulation`) are computed at sync from a per-million rate and 2024 population. See `tools/build-days.mjs`.
 
 One more rule keeps prompts honest about coverage: a metric whose rows cover only a geographic subset is pinned to a **scope frame** detected from the actual rows — US-only city metrics (`us-city-obesity`, `us-city-life-expectancy`, `us-metro-median-home-price`) get “US cities”, and `holocaust-jewish-losses` (Europe-only countries) gets “European countries” — so they never appear frameless or under a broader frame that hides their scope; city metrics whose rows are worldwide keep the frameless city frame (the “OECD cities” *label* on `city-population-density` / `city-days-above-35` is not trusted). An explicit `scopeFrame` on a metric (e.g. Northern Hemisphere female homicide) is treated as a chosen frame and still has to pass the #1-exclusion rule.
 

@@ -5,7 +5,7 @@ export const DIST_BIN_KM = 2_500;
 export const DIST_STEPS = 56;
 export const DIST_STEP_KM = MAX_DISTANCE_KM / DIST_STEPS;
 
-const MEAN_MIN = 26_000;
+const MEAN_MIN = 18_000;
 const MEAN_SPAN = 5_001;
 const SD_MIN = 11_000;
 const SD_SPAN = 2_001;

@@ -49,7 +49,7 @@ test("seeded params stay in generous ranges and are deterministic", () => {
   const sds = new Set();
   for (const day of DAYS) {
     const params = distributionParams(day);
-    assert.ok(params.meanKm >= 26_000 && params.meanKm <= 31_000, `day ${day} mean ${params.meanKm}`);
+    assert.ok(params.meanKm >= 18_000 && params.meanKm <= 23_000, `day ${day} mean ${params.meanKm}`);
     assert.ok(params.sdKm >= 11_000 && params.sdKm <= 13_000, `day ${day} sd ${params.sdKm}`);
     assert.deepEqual(distributionParams(day), params);
     means.add(params.meanKm);
@@ -78,7 +78,8 @@ test("sample scores produce sensible percentiles across days", () => {
   for (const day of DAYS) {
     const p = Object.fromEntries(SAMPLE_SCORES.map(km => [km, percentile(km, day)]));
     assert.equal(p[0], 1);
-    assert.ok(p[20_000] > p[0] && p[20_000] < 50);
+    assert.ok(p[10_000] > p[0] && p[10_000] < 50);
+    assert.ok(p[20_000] > p[10_000]);
     assert.ok(p[35_000] > 50, `day ${day} 35k -> ${p[35_000]}`);
     assert.ok(p[45_000] >= p[35_000]);
     assert.ok(p[55_000] >= p[45_000]);
