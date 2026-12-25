@@ -716,6 +716,30 @@
       "ruleShort": "outside Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups"
+    },
+    {
+      "id": "west-south-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "west-south-asia",
+      "label": "West and South Asian countries",
+      "articleNoun": "a West and South Asian country"
+    },
+    {
+      "id": "south-southeast-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "south-southeast-asia",
+      "label": "South and Southeast Asian countries",
+      "articleNoun": "a South and Southeast Asian country"
+    },
+    {
+      "id": "east-southeast-asia",
+      "domain": "country",
+      "type": "club",
+      "club": "east-southeast-asia",
+      "label": "East and Southeast Asian countries",
+      "articleNoun": "an East and Southeast Asian country"
     }
   ],
   "city": [
@@ -1234,6 +1258,30 @@
       "countryFrame": "outside-oceania",
       "label": "cities outside Oceania",
       "articleNoun": "a city outside Oceania"
+    },
+    {
+      "id": "in-west-south-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "west-south-asia",
+      "label": "West and South Asian cities",
+      "articleNoun": "a West and South Asian city"
+    },
+    {
+      "id": "in-south-southeast-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "south-southeast-asia",
+      "label": "South and Southeast Asian cities",
+      "articleNoun": "a South and Southeast Asian city"
+    },
+    {
+      "id": "in-east-southeast-asia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "east-southeast-asia",
+      "label": "East and Southeast Asian cities",
+      "articleNoun": "an East and Southeast Asian city"
     }
   ]
 }

@@ -70,7 +70,7 @@ Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 - No two prompts on the same metric share the same top 3 answers.
 - Country prompts 18–1,500 eligible entries; city prompts 36–1,500.
 - **Sensitive topics are unlocked and used heavily:** 2–3 sensitive country prompts per day (min 2, max 3) plus occasional sensitive city prompts, sensitive metrics weighted 4× for remaining slots. Current 30-day schedule: **76 of 210 prompts (36.2%) sensitive**; deep-cut-safe max 4/day.
-- **Frameless prompts** get an 8× weight; current schedule has **19 frameless prompts** across 30 days. **Outside-* frames:** 13 prompts (only frames that actually exclude the metric's #1 answer survive). **West/East Hemisphere frames** are in rotation for countries and cities. Population-size frames get a 3× weight; featured metric+frame pairs in `content/featured.json` (McDonald's restaurant count with large, mid-size-or-larger and mid-size-or-smaller) get an 80× boost from day 2, guaranteeing those prompts near the top of the schedule. Current schedule has 3 McDonald's prompts covering those size frames.
+- **Frameless prompts** get an 8× weight; current schedule has **18 frameless prompts** across 30 days. **Outside-* frames:** 9 prompts (only frames that actually exclude the metric's #1 answer survive). **West/East Hemisphere frames** and **combined Asian regions** (West+South, South+Southeast, East+Southeast) are in rotation for countries and cities. Population-size frames get a 3× weight; featured metric+frame pairs in `content/featured.json` (McDonald's restaurant count with large, mid-size-or-larger and mid-size-or-smaller) get an 80× boost from day 2, guaranteeing those prompts near the top of the schedule. Current schedule has 3 McDonald's prompts covering those size frames.
 - 30 days: **2026-12-22 → 2027-01-20** in `src/data/days/YYYY-MM-DD.json`; days through 2026-12-25 are frozen verbatim, later days are generated under the current rules.
 - `node tools/build-days.mjs --check` verifies committed day files match the deterministic generator; past days are never silently rewritten.
 
@@ -86,6 +86,7 @@ A frame has a visible rule, a year, and a source link. Implemented in `content/f
 - **Politics/society:** monarchies, countries that have had a female leader, McDonald’s countries, countries without McDonald’s
 - **Clubs/culture:** EU, OECD, NATO, Arab countries, former communist countries, island nations, English-speaking, French-speaking, Spanish-speaking, drive on the left
 - **UN M49 subregions (16):** East Asia, Southeast Asia, South Asia (incl. Iran), Central Asia, Western Asia, Northern Africa, Western Africa, Central Africa, Eastern Africa, Southern Africa, Northern Europe, Western Europe, Southern Europe (incl. Kosovo), Eastern Europe, Central America, Caribbean
+- **Combined Asian regions (3):** West+South Asia, South+Southeast Asia, East+Southeast Asia
 - **Outside frames (6):** outside Europe, outside Asia, outside Africa, outside North America, outside South America, outside Oceania
 - **Frameless:** countries worldwide (`all-countries`, marked `frameless`)
 - **Context only:** United States (used by city joins; not scheduled)
@@ -130,9 +131,9 @@ content/
   countries.json        196 countries: attributes, region, capital lat/lon, GDP pc
   catalog.json          normalized rows for 117 datasets (96 country + 21 city), pinned to rankd commit; includes derived McDonald's restaurant counts
   metrics.json          allowlist + prompt wording + direction + category + sensitive flags + optional ask/weight/derived
-  frames.json           117 frames (61 country incl. USA context-only + 56 city) with tooltip/term/weight fields
+  frames.json           123 frames (64 country incl. USA context-only + 59 city) with tooltip/term/weight fields
   clubs.json            10 curated club/culture membership sets
-  regions.json          16 UN M49 subregion membership sets
+  regions.json          16 UN M49 subregion membership sets + 3 combined Asian groupings
   featured.json         featured metric+frame pairs (McDonald's count with large/mid-size controls)
   country-aliases.json  common country aliases
   city-aliases.json     common city aliases
@@ -179,12 +180,12 @@ Key decisions:
 
 - [x] Static site, CI, Pages workflow, live at https://michaelyao88.github.io/rankrillion/.
 - [x] 196-country + 21-city-metric snapshot from rankd `4b8a89f`; 117 metrics (including derived McDonald's restaurant counts).
-- [x] 117 frames: income, geography, hemispheres, population-size with tooltips, clubs/culture, language, UN M49 subregions, 6 outside-* complements, frameless worldwide; microstates removed.
+- [x] 123 frames: income, geography, hemispheres, combined Asian regions, population-size with tooltips, clubs/culture, language, UN M49 subregions, 6 outside-* complements, frameless worldwide; microstates removed.
 - [x] Percentage tier cuts, ties, natural frames exclude the metric's #1 answer.
 - [x] 26 sensitive metrics unlocked, marked, weighted, 2–3/day.
 - [x] Invalid answers blocked/retryable while clock runs.
 - [x] City tables cleaned of administrative areas; WHO PM2.5 trimmed to 1,645 real cities.
-- [x] 30-day schedule frozen through 2026-12-25; 19 frameless, 13 outside-* prompts; no repeated top 3 per metric; featured McDonald's prompts with large/mid-size frames; countries ≥18 / cities ≥36 eligible answers; west/east hemisphere frames in use.
+- [x] 30-day schedule frozen through 2026-12-25 with legacy city prompts repaired to ≥36; 18 frameless, 9 outside-* prompts; no repeated top 3 per metric; featured McDonald's prompts with large/mid-size frames; countries ≥18 / cities ≥36 eligible answers; west/east hemisphere and combined Asian region frames in use.
 - [x] 23 tests + headless browser smoke (including tooltip focus test) passing.
 - [ ] Extend schedule past 2027-01-20.
 - [ ] More city attributes/metrics and dated clubs.
@@ -198,7 +199,7 @@ Key decisions:
 - Share text, scoring, date/timer helpers.
 - Data: 7 prompts (4+3)/day, no repeated frame/metric, pair uniqueness, eligibility 5–1500, distinct values, top ties, exact rank/points/tier, cooldowns, source links, sensitivity quota, subregion usage.
 - Prompt shape: title matches `Name a/an …`, ends with period; `question` is the deeper line; frameless ≥8, outside-* ≥6; no excludedTop/excludedPlaces fields or “excluded” title suffix; no two prompts on the same metric share the same top 3; natural frames disinclude the metric's #1 (one-person households exclude NOR, Northern Hemisphere female homicide excludes ZAF); countries ≥18 / cities ≥36 eligible answers after the frozen cutoff; west/east hemisphere frames used; microstates absent from future days; size tooltip prompts present; tooltip test checks CSS hover/focus rule and title HTML; featured McDonald's prompts cover large, mid-size-or-larger and mid-size-or-smaller frames.
-- Content: 196 countries, 117 datasets (derived McDonald's count 71 rows, USA 13,124 / Vietnam 40), 26 sensitive flagged/matched, 117 frames with outside-* complements, hemisphere frames, frameless flags and size tooltips, clubs/regions/featured well formed; cleaned city names (no admin areas; PM2.5 only core cities; renames; kept real towns).
+- Content: 196 countries, 117 datasets (derived McDonald's count 71 rows, USA 13,124 / Vietnam 40), 26 sensitive flagged/matched, 123 frames with outside-* complements, hemisphere and combined Asian region frames, frameless flags and size tooltips, clubs/regions/featured well formed; cleaned city names (no admin areas; PM2.5 only core cities; renames; kept real towns).
 - `build-days --check` verifies frozen days match deterministic build.
 - Headless browser smoke: invalid blocked + timer continues, valid acceptance, full run, reload resume, archive, how-to-play, sources, day 2 blocking, tooltip focus visibility.
 
@@ -212,13 +213,14 @@ Key decisions:
 6. Ads (none in v1).
 7. Schedule horizon (30 days).
 8. Sensitive-topic density (38%); setting can be tuned.
-9. Frameless frequency (19/210) and outside-* frequency (13/210); weights can be tuned.
+9. Frameless frequency (18/210) and outside-* frequency (9/210); weights can be tuned.
 10. Population size thresholds: small <10M, mid-size 10–50M, large >50M, giant >100M, mid-size or larger ≥10M, mid-size or smaller ≤50M (World Bank 2024). Change only if the cutoffs should differ. Size synonyms are tooltip-only; no hover state is available on devices without hover, but focus/tap shows it and the Frame rule repeats it.
 
 ## 12. Decisions log
 
 | Date | Decision |
 |---|---|
+| 2026-12-25 | Repaired legacy prompts below city 36 (and retired microstates) out of published days; added combined West+South, South+Southeast and East+Southeast Asian country/city frames. |
 | 2026-12-25 | Country prompts need ≥18 eligible answers, city prompts need ≥36. Added Western/Eastern Hemisphere country frames and city joins. Removed the microstates category. Frozen days through 2026-12-25 stay verbatim and seed the scheduler; future days regenerated. |
 | 2026-12-24 | Removed the “top 3 excluded” variant. Natural frames must exclude the metric's #1 base answer (N=1); scheduler also enforces unique top 3 sets per metric. Fixed in-place ranking mutation, refreshed docs, and added a future-days preview archive (`preview.html`). |
 | 2026-12-24 | Sources moved into About; top nav is Play · How to play · Archive · About. |

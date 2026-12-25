@@ -1129,6 +1129,54 @@ function applySwaps(days, countryResult, cityResult) {
   validateSwappedSchedule(days);
 }
 
+// Replace any already-published prompt that no longer satisfies the current
+// rules (city prompts below 36 eligible answers, or retired frames such as
+// microstates). The rest of each frozen day stays untouched.
+function repairLegacyPrompts(days, countryResult, cityResult) {
+  const byDomain = { country: countryResult.candidates, city: cityResult.candidates };
+  for (const day of days) {
+    for (let idx = 0; idx < day.prompts.length; idx++) {
+      const p = day.prompts[idx];
+      const defs = p.domain === "country" ? countryFrameDefs : cityFrameDefs;
+      if (p.eligible >= minEligibleFor(p.domain) && defs.has(p.frame.id)) continue;
+      const sameDayMetrics = new Set(day.prompts.filter((_, i) => i !== idx).map(x => x.metric.id));
+      const sameDayFrames = new Set(day.prompts.filter((_, i) => i !== idx).map(x => x.frame.id));
+      const usedPairs = new Set();
+      const otherPrompts = [];
+      for (const d of days) {
+        for (let j = 0; j < d.prompts.length; j++) {
+          if (d.date === day.date && j === idx) continue;
+          const q = d.prompts[j];
+          otherPrompts.push({ day: d.day, p: q });
+          usedPairs.add(q.metric.id + "|" + q.frame.id);
+        }
+      }
+      const valid = byDomain[p.domain].filter(c => {
+        if (sameDayMetrics.has(c.metricId) || sameDayFrames.has(c.frameId)) return false;
+        if (usedPairs.has(c.pairKey)) return false;
+        for (const o of otherPrompts) {
+          const gap = Math.abs(o.day - day.day);
+          if (o.p.metric.id === c.metricId && gap < METRIC_GAP) return false;
+          if (o.p.frame.id === c.frameId && gap < FRAME_GAP) return false;
+          if (!o.p.frameless && o.p.metric.id === c.metricId &&
+              o.p.answers.slice(0, 3).map(a => a[1] + "|" + normalizeText(a[0])).join("|") === c.topSignature) return false;
+        }
+        const sensCountry = day.prompts.filter((x, i) => i !== idx && x.metric.sensitive && x.domain === "country").length +
+          (c.metric.sensitive && c.domain === "country" ? 1 : 0);
+        const sensAll = day.prompts.filter((x, i) => i !== idx && x.metric.sensitive).length +
+          (c.metric.sensitive ? 1 : 0);
+        if (sensCountry < 2 || sensCountry > 3 || sensAll < 2) return false;
+        return true;
+      }).sort((a, b) => (a.metricId + "|" + a.frameId).localeCompare(b.metricId + "|" + b.frameId));
+      if (!valid.length) throw new Error(`no valid replacement for ${p.id} (${p.metric.id}|${p.frame.id})`);
+      const pick = valid[(day.day * 7 + idx) % valid.length];
+      console.log(`repair ${day.date} #${idx + 1}: ${p.metric.id}|${p.frame.id} (${p.eligible}) -> ${pick.metricId}|${pick.frameId} (${pick.eligible})`);
+      day.prompts[idx] = makePrompt(day.date, idx, pick);
+    }
+  }
+  validateSwappedSchedule(days);
+}
+
 // ---------------------------------------------------------------------------
 // Build days
 // ---------------------------------------------------------------------------
@@ -1158,6 +1206,9 @@ function buildAll() {
     if (!fs.existsSync(file)) break;
     frozenDays.push(JSON.parse(fs.readFileSync(file, "utf8")));
   }
+  // Repair legacy frozen prompts before seeding the scheduler, so future days
+  // are scheduled around the repaired prompts and the build stays deterministic.
+  repairLegacyPrompts(frozenDays, countryResult, cityResult);
   const pinnedFor = domain => frozenDays.map(d => d.prompts
     .filter(p => p.domain === domain)
     .map(p => ({
@@ -1195,6 +1246,7 @@ function buildAll() {
     });
   }
   applySwaps(days, countryResult, cityResult);
+  validateSwappedSchedule(days);
 
   const schedule = {
     startDate: START_DATE,

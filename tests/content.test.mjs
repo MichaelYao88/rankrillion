@@ -206,6 +206,9 @@ test("frames are well formed and uniquely identified", () => {
   assert.deepEqual(regions["east-asia"].members.sort(), ["CHN", "JPN", "KOR", "MNG", "PRK"]);
   assert.equal(regions["southeast-asia"].members.length, 11);
   assert.equal(regions["south-asia"].members.length, 9);
+  assert.equal(regions["west-south-asia"].members.length, new Set([...regions["western-asia"].members, ...regions["south-asia"].members]).size);
+  assert.equal(regions["south-southeast-asia"].members.length, new Set([...regions["south-asia"].members, ...regions["southeast-asia"].members]).size);
+  assert.equal(regions["east-southeast-asia"].members.length, new Set([...regions["east-asia"].members, ...regions["southeast-asia"].members]).size);
   const resolve = f => {
     if (f.type === "club") {
       assert.ok(groups[f.club], `${f.id} missing group ${f.club}`);
@@ -229,13 +232,13 @@ test("frames are well formed and uniquely identified", () => {
     if (f.type === "cityAllOf") for (const id of f.allOf) assert.ok(cityIds.has(id), `${f.id} -> ${id}`);
     for (const m of f.avoidMetrics || []) assert.ok(m.length > 0);
   }
-  const countryFrames = ["rich", "very-rich", "middle-income", "lower-income", "africa", "asia", "europe", "north-america", "south-america", "oceania", "latin-america", "landlocked", "mediterranean", "small-countries", "big-countries", "giant-countries", "monarchies", "female-leader", "mcdonalds", "no-mcdonalds", "southern-hemisphere", "northern-hemisphere", "western-hemisphere", "eastern-hemisphere", "eu", "oecd", "nato", "arab-league", "former-communist", "island-nations", "english-speaking", "french-speaking", "spanish-speaking", "drives-left", "east-asia", "southeast-asia", "south-asia", "central-asia", "western-asia", "north-africa", "west-africa", "central-africa", "east-africa", "southern-africa", "northern-europe", "western-europe", "southern-europe", "eastern-europe", "central-america", "caribbean"];
+  const countryFrames = ["rich", "very-rich", "middle-income", "lower-income", "africa", "asia", "europe", "north-america", "south-america", "oceania", "latin-america", "landlocked", "mediterranean", "small-countries", "big-countries", "giant-countries", "monarchies", "female-leader", "mcdonalds", "no-mcdonalds", "southern-hemisphere", "northern-hemisphere", "western-hemisphere", "eastern-hemisphere", "eu", "oecd", "nato", "arab-league", "former-communist", "island-nations", "english-speaking", "french-speaking", "spanish-speaking", "drives-left", "east-asia", "southeast-asia", "south-asia", "central-asia", "western-asia", "west-south-asia", "south-southeast-asia", "east-southeast-asia", "north-africa", "west-africa", "central-africa", "east-africa", "southern-africa", "northern-europe", "western-europe", "southern-europe", "eastern-europe", "central-america", "caribbean"];
   for (const id of countryFrames) assert.ok(countryIds.has(id), `missing country frame ${id}`);
   // Interpreting-a-dataset thresholds were removed: frames must be recognisable groups.
   for (const id of ["high-renewables", "high-obesity", "high-forest", "high-internet", "fast-growers", "full-democracies", "nuclear-power", "young-countries", "aging-countries", "multi-timezone"]) {
     assert.equal(countryIds.has(id), false, `unexpected data-threshold frame ${id}`);
   }
-  for (const id of ["cities", "capitals", "megacities", "big-metros", "million-plus", "in-rich", "in-very-rich", "in-asia", "in-europe", "in-africa", "in-usa", "in-eu", "in-oecd", "in-nato", "in-arab-league", "in-former-communist", "in-island-nations", "in-drives-left", "in-east-asia", "in-southeast-asia", "in-south-asia", "in-southern-europe", "in-western-hemisphere", "in-eastern-hemisphere", "capital-rich", "megacity-asia", "megacity-rich", "capital-landlocked"]) {
+  for (const id of ["cities", "capitals", "megacities", "big-metros", "million-plus", "in-rich", "in-very-rich", "in-asia", "in-europe", "in-africa", "in-usa", "in-eu", "in-oecd", "in-nato", "in-arab-league", "in-former-communist", "in-island-nations", "in-drives-left", "in-east-asia", "in-southeast-asia", "in-south-asia", "in-west-south-asia", "in-south-southeast-asia", "in-east-southeast-asia", "in-southern-europe", "in-western-hemisphere", "in-eastern-hemisphere", "capital-rich", "megacity-asia", "megacity-rich", "capital-landlocked"]) {
     assert.ok(cityIds.has(id), `missing city frame ${id}`);
   }
   for (const id of ["rainy", "dry", "sunny", "snowy", "hot", "freezing", "warm-winters", "polluted", "skyscraper-cities", "metros", "high-elevation", "very-high-elevation"]) {

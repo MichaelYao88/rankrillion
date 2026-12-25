@@ -62,10 +62,9 @@ test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or m
 });
 
 test("prompts meet the answer minimums: countries at least 18, cities at least 36", () => {
-  const LEGACY_CUTOFF = "2026-12-25";
   for (const day of days) {
     for (const p of day.prompts) {
-      const min = day.date <= LEGACY_CUTOFF ? 18 : (p.domain === "city" ? 36 : 18);
+      const min = p.domain === "city" ? 36 : 18;
       assert.ok(p.eligible >= min, `${day.date} ${p.title} (${p.domain}) has only ${p.eligible} eligible answers; needs ${min}`);
       assert.equal(p.answers.length, p.eligible, `${p.id} eligible count matches answers`);
     }
@@ -229,9 +228,23 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
   for (const frameId of ["mid-size-countries", "mid-size-or-larger", "mid-size-or-smaller", "big-countries", "small-countries"]) {
     assert.ok(all.some(p => p.frame.id === frameId), `size frame ${frameId} should appear in the schedule`);
   }
-  // Microstates were retired: only legacy frozen days may still contain them.
-  const future = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts);
-  assert.equal(future.some(p => p.frame.id === "microstates"), false, "microstates must not be scheduled after the frozen cutoff");
+  // Microstates were retired and repaired out of every day.
+  const allDays = days.flatMap(d => d.prompts);
+  assert.equal(allDays.some(p => p.frame.id === "microstates"), false, "microstates must not appear in any day");
+});
+
+test("combined South, Southeast and East Asian region frames are in rotation", () => {
+  const frames = readJson("content/frames.json");
+  const combined = ["west-south-asia", "south-southeast-asia", "east-southeast-asia"];
+  for (const id of combined) {
+    assert.ok(frames.country.some(f => f.id === id), `missing combined country frame ${id}`);
+    assert.ok(frames.city.some(f => f.id === "in-" + id), `missing combined city frame in-${id}`);
+  }
+  const all = days.flatMap(d => d.prompts);
+  const combinedUsed = all.filter(p => combined.some(id => p.frame.id === id || p.frame.id === "in-" + id));
+  assert.ok(combinedUsed.length >= 3, `expected combined Asian frames in the schedule, got ${combinedUsed.length}`);
+  assert.ok(combinedUsed.some(p => p.domain === "country"), "combined Asian country frame should be used");
+  assert.ok(combinedUsed.some(p => p.domain === "city"), "combined Asian city frame should be used");
 });
 
 test("west and east hemisphere frames are used for countries and cities", () => {
@@ -281,9 +294,7 @@ test("all 30 days are framed as one country + one city blend and use valid sourc
   for (const day of days) {
     for (const p of day.prompts) {
       assert.ok(metricIds.has(p.metric.id), `metric ${p.metric.id} not in sources`);
-      // Frozen days keep their published content; microstates is retired from sources.
-      const legacyFrozen = day.date <= "2026-12-25" && p.frame.id === "microstates";
-      assert.ok(legacyFrozen || frameIds.has(p.frame.id), `frame ${p.frame.id} not in sources`);
+      assert.ok(frameIds.has(p.frame.id), `frame ${p.frame.id} not in sources`);
       assert.notEqual(p.frame.id, "usa", "context-only usa frame must not be scheduled directly");
     }
   }
@@ -415,5 +426,5 @@ test("curated schedule swaps put the new metrics into the current days", () => {
   }
   const today = days.find(d => d.date === "2026-12-24");
   assert.ok(today.prompts.some(p => p.metric.id === "sex-workers"));
-  assert.ok(today.prompts.some(p => p.metric.id === "bar-density"));
+  assert.equal(today.prompts.some(p => p.metric.id === "bar-density"), false, "bar-density was repaired out under the 36-city minimum");
 });

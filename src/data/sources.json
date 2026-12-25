@@ -555,6 +555,33 @@
       "contextOnly": false
     },
     {
+      "id": "west-south-asia",
+      "domain": "country",
+      "label": "West and South Asian countries",
+      "rule": "UN M49 Western Asia and South Asia combined (27 countries)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "south-southeast-asia",
+      "domain": "country",
+      "label": "South and Southeast Asian countries",
+      "rule": "UN M49 South Asia and South-eastern Asia combined (20 countries)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "east-southeast-asia",
+      "domain": "country",
+      "label": "East and Southeast Asian countries",
+      "rule": "UN M49 Eastern Asia and South-eastern Asia combined (16 countries)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
       "id": "cities",
       "domain": "city",
       "label": "cities worldwide",
@@ -1056,6 +1083,33 @@
       "rule": "Countries not in Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-west-south-asia",
+      "domain": "city",
+      "label": "West and South Asian cities",
+      "rule": "UN M49 Western Asia and South Asia combined (27 countries)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-south-southeast-asia",
+      "domain": "city",
+      "label": "South and Southeast Asian cities",
+      "rule": "UN M49 South Asia and South-eastern Asia combined (20 countries)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-east-southeast-asia",
+      "domain": "city",
+      "label": "East and Southeast Asian cities",
+      "rule": "UN M49 Eastern Asia and South-eastern Asia combined (16 countries)",
+      "source": "UN Statistics Division, M49 standard country or area codes",
+      "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
       "contextOnly": false
     }
   ],
