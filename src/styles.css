@@ -1447,10 +1447,21 @@ body.is-results-view .journey-traveler-wrap {
    keeps the page exactly as tall as the card. */
 @media (max-width: 900px), (pointer: coarse) {
   body.is-prompt-view {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--prompt-viewport-height, 100dvh);
     min-height: 0;
+    max-height: var(--prompt-viewport-height, 100dvh);
+    overflow: hidden;
   }
   body.is-prompt-view .shell {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 }
 

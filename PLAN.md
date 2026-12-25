@@ -159,7 +159,7 @@ Key decisions:
 ## 7. Client
 
 - Vanilla ES modules, no runtime deps, no browser build step.
-- Daily flow: prompt → 45s timer/blocking validation → reveal (tier, points, sample answers from ranks 2–5 and 6–9, explanations, sources) → next → results.
+- Daily flow: prompt → 45s timer/blocking validation → reveal (tier, points, answer rank, sources) → next → results.
 - Invalid/ambiguous answers show an inline error and do not advance or change score; timer keeps running.
 - Frameless prompts hide the Frame definition box and frame source line; the Title is always the “Name a …” sentence.
 - Size terms in titles and frame labels are dotted `.term-tip` spans with hover/focus tooltips showing the World Bank population threshold (e.g. “Large = population over 50 million (World Bank, 2024).”).

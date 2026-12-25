@@ -5,7 +5,6 @@ import {
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
-  sampleAnswerView,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -22,6 +21,15 @@ const LS_PREFIX = "rankrillion:v7:";
 let worldMap = null;
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
+
+// Keep the touch prompt view pinned to the visible viewport (above the
+// on-screen keyboard) so there is never blank scrollable space below the card.
+function syncPromptViewportHeight() {
+  if (!document.body.classList.contains("is-prompt-view")) return;
+  const vv = window.visualViewport;
+  const h = Math.round(vv && vv.height ? vv.height : window.innerHeight);
+  document.documentElement.style.setProperty("--prompt-viewport-height", `${h}px`);
+}
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -812,6 +820,7 @@ function renderPrompt() {
   });
   input.addEventListener("blur", () => setTimeout(() => { sug.hidden = true; }, 120));
 
+  syncPromptViewportHeight();
   startTimer();
   setTimeout(() => input.focus(), 20);
 }
@@ -1328,19 +1337,6 @@ function resetJourneyBackdrop() {
   setTravelerReset(el);
 }
 
-function sampleAnswerRow(item, prompt) {
-  const a = item.answer;
-  const tierIdx = a[6];
-  const tier = TIERS[tierIdx];
-  return `<li class="rank-row">
-    <span class="rank-pop" title="Sample answer from ranks ${esc(item.bucket)}">#${esc(item.bucket)}</span>
-    <span class="rank-flag">${esc(a[2])}</span>
-    <span class="rank-name">${esc(a[0])}<span class="rank-sub">#${a[4]}</span></span>
-    <span class="rank-value">${esc(formatUnit(a[3], prompt))}</span>
-    <span class="rank-tier tier-${tierIdx}" title="${esc(tier.name)}">${tier.glyph} <span class="rank-pts">+${formatDistance(a[5], { compact: isNarrow() })}</span></span>
-  </li>`;
-}
-
 function renderReveal(fresh = false) {
   document.body.classList.remove("is-prompt-view", "is-results-view", "is-intro-view");
   const idx = state.current;
@@ -1349,17 +1345,6 @@ function renderReveal(fresh = false) {
   const tier = result.status === "scored" ? TIERS[result.tierIdx] : null;
   const isScored = result.status === "scored";
   const animateJourney = isScored && fresh && !prefersReducedMotion();
-  const sampleView = sampleAnswerView(prompt, result);
-  const samples = sampleView.samples;
-  const userRow = sampleView.userOutside && prompt.answers[result.answerIndex]
-    ? `<li class="rank-row is-user user-outside">
-        <span class="rank-pop"></span>
-        <span class="rank-flag">${esc(prompt.answers[result.answerIndex][2])}</span>
-        <span class="rank-name">${esc(prompt.answers[result.answerIndex][0])}<span class="rank-sub">#${prompt.answers[result.answerIndex][4]}</span> <span class="you-tag">you</span></span>
-        <span class="rank-value">${esc(formatUnit(prompt.answers[result.answerIndex][3], prompt))}</span>
-        <span class="rank-tier tier-${result.tierIdx}">${TIERS[result.tierIdx].glyph} <span class="rank-pts">+${formatDistance(result.points, { compact: isNarrow() })}</span></span>
-      </li>`
-    : "";
 
   let verdictTitle = "";
   let verdictMeta = "";
@@ -1396,13 +1381,6 @@ function renderReveal(fresh = false) {
           <strong class="verdict-title">${esc(verdictTitle)}</strong>
           <p>${verdictMeta}</p>
         </div>
-      </div>
-      <div class="top-list">
-        <div class="list-head"><span>Sample answer${samples.length === 1 ? "" : "s"}</span><span>Value</span></div>
-        <ol class="rank-list">
-          ${samples.map(item => sampleAnswerRow(item, prompt)).join("")}
-          ${userRow}
-        </ol>
       </div>
       ${sourceHtml(prompt)}
       <div class="reveal-actions">
@@ -1624,6 +1602,11 @@ async function boot() {
   preloadJourneyArt();
   mountSoundToggle(".header-actions");
   armAudio();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncPromptViewportHeight);
+    window.visualViewport.addEventListener("scroll", syncPromptViewportHeight);
+  }
+  window.addEventListener("resize", syncPromptViewportHeight);
   try {
     shareUrl = location.protocol === "file:"
       ? "https://michaelyao88.github.io/rankrillion/"
