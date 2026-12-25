@@ -604,4 +604,50 @@ export function formatUnit(value, prompt) {
   return unit ? `${num} ${unit}` : num;
 }
 
+function fnv1a32(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
 
+function unitHash(seedStr) {
+  return (fnv1a32(seedStr) % 10000) / 10000;
+}
+
+// Reveal-page sample answers: one eligible answer from ranks 2–5 and one from
+// ranks 6–9. Picks are seeded by the prompt so a reload shows the same samples.
+const SAMPLE_BUCKETS = [
+  { label: "2–5", min: 2, max: 5 },
+  { label: "6–9", min: 6, max: 9 },
+];
+
+export function sampleAnswers(prompt) {
+  const answers = Array.isArray(prompt?.answers) ? prompt.answers : [];
+  const seed = `${prompt?.id || ""}|${prompt?.metric?.id || ""}|sample`;
+  const samples = [];
+  SAMPLE_BUCKETS.forEach((bucket, b) => {
+    const candidates = [];
+    answers.forEach((answer, answerIndex) => {
+      const rank = Number(answer?.[4]);
+      if (rank >= bucket.min && rank <= bucket.max) candidates.push({ answer, answerIndex });
+    });
+    if (!candidates.length) return;
+    const pick = candidates[Math.floor(unitHash(`${seed}|${b}`) * candidates.length) % candidates.length];
+    samples.push({ answer: pick.answer, answerIndex: pick.answerIndex, bucket: bucket.label });
+  });
+  return samples;
+}
+
+// Reveal list: the samples, plus the player's own answer when it is not one of
+// them. Samples are always shown, so the list stays at three rows at most.
+export function sampleAnswerView(prompt, result) {
+  const samples = sampleAnswers(prompt);
+  const scoredIdx = result && result.status === "scored" && Number.isInteger(result.answerIndex)
+    ? result.answerIndex : -1;
+  const userInSamples = scoredIdx >= 0 && samples.some(item => item.answerIndex === scoredIdx);
+  const userOutside = scoredIdx >= 0 && !userInSamples;
+  return { samples, userInSamples, userOutside };
+}
