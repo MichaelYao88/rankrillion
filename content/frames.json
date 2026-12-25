@@ -260,23 +260,6 @@
       "weight": 3
     },
     {
-      "id": "microstates",
-      "domain": "country",
-      "type": "countryAttr",
-      "field": "population",
-      "op": "<",
-      "value": 500000,
-      "label": "microstates",
-      "articleNoun": "a microstate",
-      "rule": "Population under 500,000 (World Bank, 2024)",
-      "ruleShort": "population < 500,000",
-      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "tooltip": "Microstate = population under 500,000 (World Bank, 2024).",
-      "term": "microstate",
-      "weight": 3
-    },
-    {
       "id": "small-countries",
       "domain": "country",
       "type": "countryAttr",
@@ -408,6 +391,34 @@
       "articleNoun": "a Northern Hemisphere country",
       "rule": "Capital city lies north of the Equator",
       "ruleShort": "capital latitude > 0°",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
+    },
+    {
+      "id": "eastern-hemisphere",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "capitalLon",
+      "op": ">",
+      "value": 0,
+      "label": "the Eastern Hemisphere",
+      "articleNoun": "an Eastern Hemisphere country",
+      "rule": "Capital city lies east of the prime meridian",
+      "ruleShort": "capital longitude > 0°",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
+    },
+    {
+      "id": "western-hemisphere",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "capitalLon",
+      "op": "<",
+      "value": 0,
+      "label": "the Western Hemisphere",
+      "articleNoun": "a Western Hemisphere country",
+      "rule": "Capital city lies west of the prime meridian",
+      "ruleShort": "capital longitude < 0°",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625"
     },
@@ -861,6 +872,22 @@
       "countryFrame": "landlocked",
       "label": "cities in landlocked countries",
       "articleNoun": "a city in a landlocked country"
+    },
+    {
+      "id": "in-eastern-hemisphere",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "eastern-hemisphere",
+      "label": "cities in the Eastern Hemisphere",
+      "articleNoun": "a city in the Eastern Hemisphere"
+    },
+    {
+      "id": "in-western-hemisphere",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "western-hemisphere",
+      "label": "cities in the Western Hemisphere",
+      "articleNoun": "a city in the Western Hemisphere"
     },
     {
       "id": "in-monarchies",
