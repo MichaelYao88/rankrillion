@@ -159,15 +159,6 @@
       "contextOnly": false
     },
     {
-      "id": "microstates",
-      "domain": "country",
-      "label": "microstates",
-      "rule": "Population under 500,000 (World Bank, 2024)",
-      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "contextOnly": false
-    },
-    {
       "id": "small-countries",
       "domain": "country",
       "label": "small countries",
@@ -244,6 +235,24 @@
       "domain": "country",
       "label": "the Northern Hemisphere",
       "rule": "Capital city lies north of the Equator",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "contextOnly": false
+    },
+    {
+      "id": "eastern-hemisphere",
+      "domain": "country",
+      "label": "the Eastern Hemisphere",
+      "rule": "Capital city lies east of the prime meridian",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "contextOnly": false
+    },
+    {
+      "id": "western-hemisphere",
+      "domain": "country",
+      "label": "the Western Hemisphere",
+      "rule": "Capital city lies west of the prime meridian",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
       "contextOnly": false
@@ -678,6 +687,24 @@
       "rule": "Countries with no coastline",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country",
+      "contextOnly": false
+    },
+    {
+      "id": "in-eastern-hemisphere",
+      "domain": "city",
+      "label": "cities in the Eastern Hemisphere",
+      "rule": "Capital city lies east of the prime meridian",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "contextOnly": false
+    },
+    {
+      "id": "in-western-hemisphere",
+      "domain": "city",
+      "label": "cities in the Western Hemisphere",
+      "rule": "Capital city lies west of the prime meridian",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
       "contextOnly": false
     },
     {

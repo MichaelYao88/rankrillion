@@ -53,8 +53,11 @@ const START_DATE = "2026-12-22";
 const DAY_COUNT = 30;
 const COUNTRY_PER_DAY = 4;
 const CITY_PER_DAY = 3;
-const MIN_ELIGIBLE = 18;
+const MIN_ELIGIBLE_BY_DOMAIN = { country: 18, city: 36 };
+const minEligibleFor = domain => MIN_ELIGIBLE_BY_DOMAIN[domain] || 18;
 const MAX_ELIGIBLE = 1500;
+// Days through this date are already published and kept verbatim.
+const FROZEN_THROUGH = "2026-12-25";
 const METRIC_GAP = 4;
 const FRAME_GAP = 3;
 const SENSITIVE_PER_DAY = 2;
@@ -658,9 +661,10 @@ function makeCandidate(domain, metric, frame, rawEntries) {
 }
 
 function candidateEligible(domain, metric, frame, rawEntries) {
-  if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) return null;
+  const minEligible = minEligibleFor(domain);
+  if (rawEntries.length < minEligible || rawEntries.length > MAX_ELIGIBLE) return null;
   const kept = rankEntries(rawEntries, metric.direction);
-  if (kept.length < MIN_ELIGIBLE || kept.length > MAX_ELIGIBLE) return null;
+  if (kept.length < minEligible || kept.length > MAX_ELIGIBLE) return null;
   const distinctValues = new Set(kept.map(e => e.value)).size;
   if (distinctValues < Math.min(5, kept.length)) return null;
   const topTie = kept.filter(e => e.rank === 1).length;
@@ -880,7 +884,7 @@ function buildCandidatesForDomain(domain) {
           if (!groupingCoverageOk(distinctCountries, groupings)) continue;
         }
       }
-      if (rawEntries.length < MIN_ELIGIBLE || rawEntries.length > MAX_ELIGIBLE) continue;
+      if (rawEntries.length < minEligibleFor(domain) || rawEntries.length > MAX_ELIGIBLE) continue;
       // Natural frames must disinclude the metric's base #1 answer, so a frame
       // never republishes the same #1 puzzle. Frameless worldwide is the base,
       // data-derived scope frames are mandatory, and featured pairs are curated
@@ -933,7 +937,7 @@ function metricCandidateCounts(candidates) {
   return counts;
 }
 
-function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, maxSensitive = perDay, scarcity = false } = {}) {
+function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, maxSensitive = perDay, scarcity = false, pinned = [] } = {}) {
   if (minSensitive > perDay) throw new Error(`${label}: minSensitive ${minSensitive} exceeds perDay ${perDay}`);
   const candidateCounts = scarcity ? metricCandidateCounts(candidates) : null;
   for (let attempt = 0; attempt < 4000; attempt++) {
@@ -946,7 +950,21 @@ function scheduleDomain(candidates, perDay, seed, label, { minSensitive = 0, max
     const usedTopSigs = new Set();
     const plan = [];
     let ok = true;
-    for (let day = 1; day <= DAY_COUNT && ok; day++) {
+    // Seed scheduling state from already-published days. Their prompts stay
+    // verbatim; future days must still respect pairs, cooldowns and top-3 sets.
+    for (let i = 0; i < pinned.length; i++) {
+      const day = i + 1;
+      for (const pick of pinned[i]) {
+        usedPairs.add(pick.pairKey);
+        usedTopSigs.add(pick.metricId + "|" + pick.topSignature);
+        usageMetric.set(pick.metricId, (usageMetric.get(pick.metricId) || 0) + 1);
+        usageFrame.set(pick.frameId, (usageFrame.get(pick.frameId) || 0) + 1);
+        lastMetric.set(pick.metricId, day);
+        lastFrame.set(pick.frameId, day);
+      }
+      plan.push(pinned[i]);
+    }
+    for (let day = pinned.length + 1; day <= DAY_COUNT && ok; day++) {
       const chosen = [];
       const framesToday = new Set();
       const metricsToday = new Set();
@@ -1096,6 +1114,8 @@ function applySwaps(days, countryResult, cityResult) {
   const framesFor = metricId => [...new Set([...countryResult.candidates, ...cityResult.candidates].filter(c => c.metricId === metricId).map(c => c.frameId))];
   const byDate = new Map(days.map(d => [d.date, d]));
   for (const s of swaps) {
+    // Frozen days already contain their published swaps verbatim.
+    if (s.date <= FROZEN_THROUGH) continue;
     const day = byDate.get(s.date);
     if (!day) throw new Error(`schedule-swaps: unknown date ${s.date}`);
     const idx = day.prompts.findIndex(p => p.metric.id === s.out.metric && (!s.out.frame || p.frame.id === s.out.frame));
@@ -1128,13 +1148,37 @@ function buildAll() {
   for (const c of cityCollisions.slice(0, 20)) console.log(`  ${c.metric} ${c.key}: spellings [${c.spellings.length}] ${c.spellings.join(" | ")} values ${c.values.join(" vs ")} -> kept ${c.kept}`);
   console.log("Canonical cities in registry:", cityRegistry.size);
 
-  const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1 });
-  const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city", { scarcity: true });
+  // Published days are pinned verbatim and seed the scheduler so future days
+  // cannot collide with their pairs, cooldowns or top-3 sets.
+  const frozenDays = [];
+  for (let i = 0; i < DAY_COUNT; i++) {
+    const date = addDays(START_DATE, i);
+    if (date > FROZEN_THROUGH) break;
+    const file = path.join(root, "src", "data", "days", `${date}.json`);
+    if (!fs.existsSync(file)) break;
+    frozenDays.push(JSON.parse(fs.readFileSync(file, "utf8")));
+  }
+  const pinnedFor = domain => frozenDays.map(d => d.prompts
+    .filter(p => p.domain === domain)
+    .map(p => ({
+      metricId: p.metric.id,
+      frameId: p.frame.id,
+      pairKey: p.metric.id + "|" + p.frame.id,
+      metric: { sensitive: !!p.metric.sensitive },
+      topSignature: p.answers.slice(0, 3).map(a => a[1] + "|" + normalizeText(a[0])).join("|"),
+    })));
+
+  const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1, pinned: pinnedFor("country") });
+  const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city", { scarcity: true, pinned: pinnedFor("city") });
 
   const days = [];
   for (let i = 0; i < DAY_COUNT; i++) {
     const date = addDays(START_DATE, i);
     const dayNo = i + 1;
+    if (i < frozenDays.length) {
+      days.push(frozenDays[i]);
+      continue;
+    }
     const picked = [...countryPlan[i], ...cityPlan[i]];
     const rng = mulberry32(SCHEDULE_SEED + 7777 + dayNo * 31);
     for (let j = picked.length - 1; j > 0; j--) {
@@ -1217,17 +1261,8 @@ const daysDir = path.join(root, "src", "data", "days");
 fs.mkdirSync(daysDir, { recursive: true });
 
 const files = [];
-// Days whose UTC date has started (today and earlier) are frozen: their files are
-// kept as published so archive replays and saved results never change under a player.
-const todayUtc = new Date().toISOString().slice(0, 10);
 for (const d of built.days) {
-  const rel = path.join("src", "data", "days", `${d.date}.json`);
-  const abs = path.join(root, rel);
-  if (d.date <= todayUtc && fs.existsSync(abs)) {
-    files.push({ rel, content: fs.readFileSync(abs, "utf8") });
-    continue;
-  }
-  files.push({ rel, content: JSON.stringify(d) + "\n" });
+  files.push({ rel: path.join("src", "data", "days", `${d.date}.json`), content: JSON.stringify(d) + "\n" });
 }
 files.push({ rel: "src/data/schedule.json", content: JSON.stringify(built.schedule, null, 2) + "\n" });
 files.push({ rel: "src/data/sources.json", content: JSON.stringify(built.sources, null, 2) + "\n" });

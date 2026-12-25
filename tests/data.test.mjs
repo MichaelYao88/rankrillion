@@ -61,10 +61,13 @@ test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or m
   }
 });
 
-test("every prompt has at least 18 eligible answers", () => {
+test("prompts meet the answer minimums: countries at least 18, cities at least 36", () => {
+  const LEGACY_CUTOFF = "2026-12-25";
   for (const day of days) {
     for (const p of day.prompts) {
-      assert.ok(p.eligible >= 18, `${day.date} ${p.title} has only ${p.eligible} eligible answers`);
+      const min = day.date <= LEGACY_CUTOFF ? 18 : (p.domain === "city" ? 36 : 18);
+      assert.ok(p.eligible >= min, `${day.date} ${p.title} (${p.domain}) has only ${p.eligible} eligible answers; needs ${min}`);
+      assert.equal(p.answers.length, p.eligible, `${p.id} eligible count matches answers`);
     }
   }
 });
@@ -223,8 +226,33 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
   }
   // giant-countries (population > 100M) has fewer than 18 members, so it is
   // intentionally unschedulable under the 18-answer minimum.
-  for (const frameId of ["mid-size-countries", "mid-size-or-larger", "mid-size-or-smaller", "big-countries", "small-countries", "microstates"]) {
+  for (const frameId of ["mid-size-countries", "mid-size-or-larger", "mid-size-or-smaller", "big-countries", "small-countries"]) {
     assert.ok(all.some(p => p.frame.id === frameId), `size frame ${frameId} should appear in the schedule`);
+  }
+  // Microstates were retired: only legacy frozen days may still contain them.
+  const future = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts);
+  assert.equal(future.some(p => p.frame.id === "microstates"), false, "microstates must not be scheduled after the frozen cutoff");
+});
+
+test("west and east hemisphere frames are used for countries and cities", () => {
+  const frames = readJson("content/frames.json");
+  for (const id of ["western-hemisphere", "eastern-hemisphere"]) assert.ok(frames.country.some(f => f.id === id), `missing ${id}`);
+  for (const id of ["in-western-hemisphere", "in-eastern-hemisphere"]) assert.ok(frames.city.some(f => f.id === id), `missing ${id}`);
+  const future = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts);
+  const used = new Set(future.map(p => p.frame.id));
+  for (const id of ["western-hemisphere", "eastern-hemisphere", "in-western-hemisphere", "in-eastern-hemisphere"]) {
+    assert.ok(used.has(id), `future schedule should use ${id}`);
+  }
+  const countries = readJson("content/countries.json").countries;
+  const lonByIso = new Map(countries.map(c => [c.iso3, c.capitalLon]));
+  for (const p of future) {
+    if (p.domain !== "country") continue;
+    if (p.frame.id === "western-hemisphere") {
+      for (const a of p.answers) assert.ok(lonByIso.get(a[1]) < 0, `${a[0]} should have a capital west of the prime meridian`);
+    }
+    if (p.frame.id === "eastern-hemisphere") {
+      for (const a of p.answers) assert.ok(lonByIso.get(a[1]) > 0, `${a[0]} should have a capital east of the prime meridian`);
+    }
   }
 });
 
@@ -253,7 +281,9 @@ test("all 30 days are framed as one country + one city blend and use valid sourc
   for (const day of days) {
     for (const p of day.prompts) {
       assert.ok(metricIds.has(p.metric.id), `metric ${p.metric.id} not in sources`);
-      assert.ok(frameIds.has(p.frame.id), `frame ${p.frame.id} not in sources`);
+      // Frozen days keep their published content; microstates is retired from sources.
+      const legacyFrozen = day.date <= "2026-12-25" && p.frame.id === "microstates";
+      assert.ok(legacyFrozen || frameIds.has(p.frame.id), `frame ${p.frame.id} not in sources`);
       assert.notEqual(p.frame.id, "usa", "context-only usa frame must not be scheduled directly");
     }
   }
