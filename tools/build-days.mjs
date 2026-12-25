@@ -56,6 +56,7 @@ const CITY_PER_DAY = 3;
 const MIN_ELIGIBLE_BY_DOMAIN = { country: 18, city: 36 };
 const minEligibleFor = domain => MIN_ELIGIBLE_BY_DOMAIN[domain] || 18;
 const MAX_ELIGIBLE = 1500;
+const MIN_CITY_POPULATION = 1_000_000;
 // Days through this date are already published and kept verbatim.
 const FROZEN_THROUGH = "2026-12-25";
 const METRIC_GAP = 4;
@@ -345,6 +346,18 @@ for (const ds of Object.values(datasets)) {
 }
 for (const entry of cityRegistry.values()) {
   entry.name = cityCanonicalName[entry.key] || pickDisplayName(entry);
+}
+
+// City population universe: only cities whose UN WUP metro population is at
+// least 1,000,000 are kept in the running for any city prompt.
+const cityPopulationByKey = new Map();
+for (const [name, iso3, , value] of datasets["city-metro-population"].rows) {
+  const { key } = cityIdentity(iso3, name);
+  cityPopulationByKey.set(key, Math.max(cityPopulationByKey.get(key) || 0, Number(value) || 0));
+}
+function cityMeetsPopulation(iso3, name) {
+  const { key } = cityIdentity(iso3, name);
+  return (cityPopulationByKey.get(key) || 0) >= MIN_CITY_POPULATION;
 }
 
 function cityAliasesFor(entry) {
@@ -778,6 +791,7 @@ function metricBaseTop(domain, metric, ds, scopeFrameId) {
     const test = scopeFrameId ? cityFrameTest(scopeFrameId) : () => true;
     const groups = new Map();
     for (const [name, iso3, , value] of ds.rows) {
+      if (!cityMeetsPopulation(iso3, name)) continue;
       const idn = cityIdentity(iso3, name);
       if (!test(iso3, idn.key)) continue;
       if (!groups.has(idn.key)) groups.set(idn.key, { iso3, name: cityRegistry.get(idn.key)?.name || idn.ident, value });
@@ -849,6 +863,7 @@ function buildCandidatesForDomain(domain) {
         const test = cityFrameTest(frame.id);
         const groups = new Map();
         for (const [name, iso3, emoji, value] of ds.rows) {
+          if (!cityMeetsPopulation(iso3, name)) continue;
           const idn = cityIdentity(iso3, name);
           if (!test(iso3, idn.key)) continue;
           if (!groups.has(idn.key)) groups.set(idn.key, []);
@@ -1123,6 +1138,36 @@ function rescorePrompt(prompt) {
   };
 }
 
+// Trim a frozen city prompt to the >=1M population universe and re-rank it.
+function filterCityPrompt(prompt) {
+  if (prompt.domain !== "city") return prompt;
+  const kept = prompt.answers.filter(a => cityMeetsPopulation(a[1], a[0]));
+  if (kept.length === prompt.answers.length) return prompt;
+  const entries = kept.map(a => ({ iso3: a[1], name: a[0], emoji: a[2], value: a[3], aliases: a[7] || [] }));
+  let ranked;
+  if (prompt.variant === "most-average") {
+    const mean = entries.reduce((sum, e) => sum + Number(e.value), 0) / entries.length;
+    const sorted = entries.map(e => ({ e, diff: Math.abs(Number(e.value) - mean) }))
+      .sort((x, y) => x.diff - y.diff || (x.e.iso3 + "|" + normalizeText(x.e.name)).localeCompare(y.e.iso3 + "|" + normalizeText(y.e.name)));
+    let prevDiff = null, prevRank = 0;
+    ranked = sorted.map(({ e, diff }, i) => {
+      let rank;
+      if (i > 0 && diff === prevDiff) rank = prevRank;
+      else { rank = i + 1; prevRank = rank; prevDiff = diff; }
+      return { ...e, rank };
+    });
+  } else {
+    ranked = rankEntries(entries, prompt.metric.direction);
+  }
+  const total = ranked.length;
+  const uniqueTop = ranked.filter(e => e.rank === 1).length === 1;
+  const answers = ranked.map(e => {
+    const t = tierForRank(e.rank, uniqueTop, total);
+    return [e.name, e.iso3, e.emoji, e.value, e.rank, t.points, t.tierIdx, e.aliases || []];
+  });
+  return { ...prompt, eligible: total, answers };
+}
+
 // "Most average" category: the answer closest to the mean value of the
 // eligible field wins. Keep the frame and metric, re-rank by distance to mean.
 function mostAveragePrompt(prompt) {
@@ -1349,9 +1394,12 @@ function buildAll() {
     if (!fs.existsSync(file)) break;
     frozenDays.push(JSON.parse(fs.readFileSync(file, "utf8")));
   }
-  // Published days carry frozen ranks/values; re-score them against the current
-  // tier cutoffs, then repair any legacy prompts before seeding the scheduler.
-  for (const day of frozenDays) day.prompts = day.prompts.map(rescorePrompt);
+  // Published days carry frozen ranks/values: trim cities below 1M population,
+  // re-score against current tier cutoffs, then repair any prompt that no
+  // longer meets the current minimums before seeding the scheduler.
+  for (const day of frozenDays) {
+    day.prompts = day.prompts.map(filterCityPrompt).map(rescorePrompt);
+  }
   repairLegacyPrompts(frozenDays, countryResult, cityResult);
   const pinnedFor = domain => frozenDays.map(d => d.prompts
     .filter(p => p.domain === domain)
@@ -1435,6 +1483,7 @@ function buildAll() {
     if (ds.domain === "city") {
       const set = new Set();
       for (const [name, iso3] of ds.rows) {
+        if (!cityMeetsPopulation(iso3, name)) continue;
         const idn = cityIdentity(iso3, name);
         const display = cityRegistry.get(idn.key)?.name || idn.ident;
         set.add(iso3 + "|" + display);

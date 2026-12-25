@@ -71,8 +71,8 @@ Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 - Same metric at least **4 days** apart; same frame at least **3 days** apart.
 - No two prompts on the same metric share the same top 3 answers.
 - Country prompts 18–1,500 eligible entries; city prompts 36–1,500.
-- **Sensitive topics are unlocked and used heavily:** 2–3 sensitive country prompts per day (min 2, max 3) plus occasional sensitive city prompts, sensitive metrics weighted 4× for remaining slots. Current 30-day schedule: **76 of 210 prompts (36.2%) sensitive**; deep-cut-safe max 4/day.
-- **Frameless prompts** get an 8× weight; current schedule has **18 frameless prompts** across 30 days. **Outside-* frames:** 9 prompts (only frames that actually exclude the metric's #1 answer survive). **West/East Hemisphere frames**, **Eurasia**, and **combined Asian regions** (West+South, South+Southeast, East+Southeast) are in rotation for countries and cities. Population-size frames get a 3× weight; featured metric+frame pairs in `content/featured.json` (McDonald's restaurant count with large, mid-size-or-larger and mid-size-or-smaller) get an 80× boost from day 2, guaranteeing those prompts near the top of the schedule. Current schedule has 3 McDonald's prompts covering those size frames.
+- **Sensitive topics are unlocked and used heavily:** 2–3 sensitive country prompts per day (min 2, max 3) plus occasional sensitive city prompts, sensitive metrics weighted 4× for remaining slots. Current 30-day schedule: **72 of 210 prompts (34.3%) sensitive**; deep-cut-safe max 4/day.
+- **Frameless prompts** get an 8× weight; current schedule has **18 frameless prompts** across 30 days. **Outside-* frames:** 17 prompts (only frames that actually exclude the metric's #1 answer survive). **West/East Hemisphere frames**, **Eurasia**, and **combined Asian regions** (West+South, South+Southeast, East+Southeast) are in rotation for countries and cities. Population-size frames get a 3× weight; featured metric+frame pairs in `content/featured.json` (McDonald's restaurant count with large, mid-size-or-larger and mid-size-or-smaller) get an 80× boost from day 2, guaranteeing those prompts near the top of the schedule. Current schedule has 3 McDonald's prompts covering those size frames.
 - 30 days: **2026-12-22 → 2027-01-20** in `src/data/days/YYYY-MM-DD.json`; days through 2026-12-25 are frozen verbatim, later days are generated under the current rules.
 - `node tools/build-days.mjs --check` verifies committed day files match the deterministic generator; past days are never silently rewritten.
 
@@ -215,13 +215,14 @@ Key decisions:
 6. Ads (none in v1).
 7. Schedule horizon (30 days).
 8. Sensitive-topic density (38%); setting can be tuned.
-9. Frameless frequency (18/210) and outside-* frequency (9/210); weights can be tuned.
+9. Frameless frequency (18/210) and outside-* frequency (17/210); weights can be tuned.
 10. Population size thresholds: small <10M, mid-size 10–50M, large >50M, giant >100M, mid-size or larger ≥10M, mid-size or smaller ≤50M (World Bank 2024). Change only if the cutoffs should differ. Size synonyms are tooltip-only; no hover state is available on devices without hover, but focus/tap shows it and the Frame rule repeats it.
 
 ## 12. Decisions log
 
 | Date | Decision |
 |---|---|
+| 2026-12-26 | City universe restricted to cities with UN WUP metro population ≥1,000,000 across every city metric and frame; frozen city prompts trimmed/rescored and any prompt below 36 answers regenerated. Today's highest and lowest price-to-income prompts remain (42 big cities each). |
 | 2026-12-25 | Tier cutoffs re-scaled: Deep Cut #2–6, Cultural Ambassador #7–20, Immigrant #21–36, Tourist #37–105, NPC #106+ (fractions 6/20/36/105 of 196 applied to any field size). Seeded results distribution mean lowered to 18–23k km. Added Most average category (one boring prompt per metric category, 13 total) and Lowest category (today now has lowest price-to-income alongside highest). |
 | 2026-12-25 | Partner-violence prompt on 2026-12-25 moved to a new Eurasia frame (Europe+Asia incl. transcontinental), with Finland curated as a sample answer (`samplePicks`). Touch devices no longer autofocus the entry field so the keyboard doesn't cover the prompt. |
 | 2026-12-25 | Repaired legacy prompts below city 36 (and retired microstates) out of published days; added combined West+South, South+Southeast and East+Southeast Asian country/city frames. |
