@@ -1441,6 +1441,19 @@ body.is-results-view .journey-traveler-wrap {
   color: var(--faint);
 }
 
+/* Prompt view on touch/narrow screens: never force the full viewport height.
+   When the on-screen keyboard opens, a 100vh body leaves blank scrollable
+   space below the prompt card. Letting the prompt view shrink to its content
+   keeps the page exactly as tall as the card. */
+@media (max-width: 900px), (pointer: coarse) {
+  body.is-prompt-view {
+    min-height: 0;
+  }
+  body.is-prompt-view .shell {
+    flex: 0 0 auto;
+  }
+}
+
 /* Mobile no-scroll optimization for active prompt (390x844, 390x664, 375x600) */
 @media (max-width: 640px) {
   .dive-strip {
@@ -1521,7 +1534,7 @@ body.is-results-view .journey-traveler-wrap {
   body.is-prompt-view .menu-bar { width: 14px; }
   body.is-prompt-view .shell {
     width: calc(100% - 16px);
-    padding: 2px 0 4px;
+    padding: 2px 0 0;
   }
   body.is-prompt-view .dive-strip {
     margin: 0 0 6px;
