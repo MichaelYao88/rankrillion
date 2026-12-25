@@ -8,21 +8,21 @@ Live site: **https://michaelyao88.github.io/rankrillion/**
 
 ## How scoring works
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the rank column below, while larger city/frame fields scale the Deep Cut / Cultural Ambassador / Immigrant cutoffs proportionally. Tourist keeps the same band width as before (79 ranks at the 196 scale) but shifts lower, shrinking NPC. Exact cutoffs are computed per prompt and frozen.
+Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the rank column below, while larger city/frame fields scale the Deep Cut / Cultural Ambassador / Immigrant / Tourist cutoffs proportionally. Exact cutoffs are computed per prompt and frozen.
 
 | Tier | 196-country reference | General cutoff | Points |
 |---|---|---|---:|
 | 💎 **One in a Rankrillion** | #1 | unique #1 only | 100 |
-| ⛏️ **Deep Cut** | #2–5 | top ~2.55% | 85 |
-| 🎥 **Cultural Ambassador** | #6–15 | top ~7.65% | 60 |
-| 🛂 **Immigrant** | #16–25 | top ~12.76% | 30 |
-| 🧳 **Tourist** | #26–104 | top ~53.06% | 15 |
-| 🧍 **NPC** | #105+ | bottom ~47% | 10 |
+| ⛏️ **Deep Cut** | #2–6 | top ~3.06% | 85 |
+| 🎥 **Cultural Ambassador** | #7–20 | top ~10.2% | 60 |
+| 🛂 **Immigrant** | #21–36 | top ~18.37% | 30 |
+| 🧳 **Tourist** | #37–105 | top ~53.57% | 15 |
+| 🧍 **NPC** | #106+ | bottom ~46% | 10 |
 
 - Ties use competition ranking and stay together.
 - If #1 is tied, there is no One in a Rankrillion for that prompt; every entry through the Deep Cut cutoff gets Deep Cut.
 - Maximum per day is **700** — seven One in a Rankrillions.
-- Examples: a 1,200-answer field cuts at ranks 31 / 92 / 154 / 637. A 55-answer field cuts at ranks 2 / 5 / 8 / 30.
+- Examples: a 1,200-answer field cuts at ranks 37 / 123 / 221 / 643. A 55-answer field cuts at ranks 2 / 6 / 11 / 30.
 
 ## What's in a day
 

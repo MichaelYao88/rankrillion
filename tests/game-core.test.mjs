@@ -32,9 +32,9 @@ test("normalizeText folds case, accents, punctuation, st and dotted abbreviation
 
 test("tier ladder matches the agreed ranks and points", () => {
   const expected = [
-    [1, 0, 100], [2, 1, 85], [5, 1, 85], [6, 2, 60], [15, 2, 60],
-    [16, 3, 30], [25, 3, 30], [26, 4, 15], [60, 4, 15],
-    [104, 4, 15], [105, 5, 10], [300, 5, 10],
+    [1, 0, 100], [2, 1, 85], [6, 1, 85], [7, 2, 60], [20, 2, 60],
+    [21, 3, 30], [36, 3, 30], [37, 4, 15], [70, 4, 15],
+    [105, 4, 15], [106, 5, 10], [300, 5, 10],
   ];
   for (const [rank, tierIdx, points] of expected) {
     const got = tierForRank(rank, true, 196);
@@ -48,20 +48,20 @@ test("tier ladder matches the agreed ranks and points", () => {
 });
 
 test("tier cutoffs scale by percentage from the 196-country baseline", () => {
-  assert.deepEqual(tierCutoffs(196), { deep: 5, ishow: 15, immigrant: 25, tourist: 104 });
-  assert.deepEqual(tierCutoffs(1200), { deep: 31, ishow: 92, immigrant: 154, tourist: 637 });
-  assert.deepEqual(tierCutoffs(100), { deep: 3, ishow: 8, immigrant: 13, tourist: 54 });
-  assert.deepEqual(tierCutoffs(55), { deep: 2, ishow: 5, immigrant: 8, tourist: 30 });
+  assert.deepEqual(tierCutoffs(196), { deep: 6, ishow: 20, immigrant: 36, tourist: 105 });
+  assert.deepEqual(tierCutoffs(1200), { deep: 37, ishow: 123, immigrant: 221, tourist: 643 });
+  assert.deepEqual(tierCutoffs(100), { deep: 4, ishow: 11, immigrant: 19, tourist: 54 });
+  assert.deepEqual(tierCutoffs(55), { deep: 2, ishow: 6, immigrant: 11, tourist: 30 });
   assert.deepEqual(tierCutoffs(20), { deep: 2, ishow: 3, immigrant: 4, tourist: 11 });
   assert.deepEqual(tierCutoffs(5), { deep: 2, ishow: 3, immigrant: 4, tourist: 5 });
-  assert.equal(tierForRank(31, true, 1200).id, "deepcut");
-  assert.equal(tierForRank(32, true, 1200).id, "ishowspeed");
-  assert.equal(tierForRank(92, true, 1200).id, "ishowspeed");
-  assert.equal(tierForRank(93, true, 1200).id, "immigrant");
-  assert.equal(tierForRank(154, true, 1200).id, "immigrant");
-  assert.equal(tierForRank(155, true, 1200).id, "tourist");
-  assert.equal(tierForRank(637, true, 1200).id, "tourist");
-  assert.equal(tierForRank(638, true, 1200).id, "npc");
+  assert.equal(tierForRank(37, true, 1200).id, "deepcut");
+  assert.equal(tierForRank(38, true, 1200).id, "ishowspeed");
+  assert.equal(tierForRank(123, true, 1200).id, "ishowspeed");
+  assert.equal(tierForRank(124, true, 1200).id, "immigrant");
+  assert.equal(tierForRank(221, true, 1200).id, "immigrant");
+  assert.equal(tierForRank(222, true, 1200).id, "tourist");
+  assert.equal(tierForRank(643, true, 1200).id, "tourist");
+  assert.equal(tierForRank(644, true, 1200).id, "npc");
   assert.equal(tierForRank(11, true, 20).id, "tourist");
   assert.equal(tierForRank(12, true, 20).id, "npc");
   assert.equal(tierForRank(2, true, 5).id, "deepcut");
@@ -71,10 +71,10 @@ test("tier cutoffs scale by percentage from the 196-country baseline", () => {
 });
 
 test("NPC starts immediately after the expanded Tourist range", () => {
-  assert.equal(tierForRank(104, true, 196).id, "tourist");
-  assert.equal(tierForRank(105, true, 196).id, "npc");
-  assert.equal(tierForRank(637, true, 1200).id, "tourist");
-  assert.equal(tierForRank(638, true, 1200).id, "npc");
+  assert.equal(tierForRank(105, true, 196).id, "tourist");
+  assert.equal(tierForRank(106, true, 196).id, "npc");
+  assert.equal(tierForRank(643, true, 1200).id, "tourist");
+  assert.equal(tierForRank(644, true, 1200).id, "npc");
   assert.equal(tierForRank(30, true, 55).id, "tourist");
   assert.equal(tierForRank(31, true, 55).id, "npc");
   for (const n of [20, 55, 100, 196, 500, 1200]) {
@@ -87,8 +87,8 @@ test("NPC starts immediately after the expanded Tourist range", () => {
 test("tied #1 removes One in a Rankrillion and puts ranks through the Deep Cut cutoff in Deep Cut", () => {
   assert.equal(tierForRank(1, false, 196).id, "deepcut");
   assert.equal(tierForRank(1, false, 196).points, 85);
-  assert.equal(tierForRank(5, false, 196).id, "deepcut");
-  assert.equal(tierForRank(6, false, 196).id, "ishowspeed");
+  assert.equal(tierForRank(6, false, 196).id, "deepcut");
+  assert.equal(tierForRank(7, false, 196).id, "ishowspeed");
   assert.equal(tierForRank(1, false, 55).id, "deepcut");
   assert.equal(tierForRank(2, false, 55).id, "deepcut");
   assert.equal(tierForRank(3, false, 55).id, "ishowspeed");

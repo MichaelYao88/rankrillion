@@ -33,29 +33,29 @@ This file records what we agreed to build, how it works, and what is still open.
 
 Eligible entries are sorted by the metric in the stated direction, then ranked with competition ranking (ties share a rank, the next rank skips accordingly).
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the expanded ladder below; larger fields scale the top cutoffs proportionally. Tourist keeps the same band width (79 ranks at 196) but sits lower, shrinking NPC.
+Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the ladder below; larger fields scale all four cutoffs proportionally.
 
 | Tier | 196-answer reference | General cutoff | Points |
 |---|---|---|---:|
 | **One in a Rankrillion** 💎 | #1 | unique #1 only | 100 |
-| **Deep Cut** ⛏️ | #2–5 | top ~2.55% | 85 |
-| **Cultural Ambassador** 🎥 | #6–15 | top ~7.65% | 60 |
-| **Immigrant** 🛂 | #16–25 | top ~12.76% | 30 |
-| **Tourist** 🧳 | #26–104 | top ~53.06% | 15 |
-| **NPC** 🧍 | #105+ | bottom ~47% | 10 |
+| **Deep Cut** ⛏️ | #2–6 | top ~3.06% | 85 |
+| **Cultural Ambassador** 🎥 | #7–20 | top ~10.2% | 60 |
+| **Immigrant** 🛂 | #21–36 | top ~18.37% | 30 |
+| **Tourist** 🧳 | #37–105 | top ~53.57% | 15 |
+| **NPC** 🧍 | #106+ | bottom ~46% | 10 |
 
 Cutoff formula for a field of `N` eligible answers:
 
 ```text
-deep      = max(2, ceil(N * 5 / 196))
-ishow     = max(deep + 1, ceil(N * 15 / 196))
-immigrant = max(ishow + 1, ceil(N * 25 / 196))
-tourist   = max(immigrant + 1, min(N, ceil(N * 104 / 196)))
+deep      = max(2, ceil(N * 6 / 196))
+ishow     = max(deep + 1, ceil(N * 20 / 196))
+immigrant = max(ishow + 1, ceil(N * 36 / 196))
+tourist   = max(immigrant + 1, min(N, ceil(N * 105 / 196)))
 ```
 
 - Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc. Ranks through `tourist` are Tourist; anything worse is NPC.
 - **Tied #1** means there is no single Rankrillion. Every entry with rank ≤ `deep` is Deep Cut.
-- Ties stay together. Examples: `N=196` → `{5, 15, 25, 104}`; `N=55` → `{2, 5, 8, 30}`; `N=1200` → `{31, 92, 154, 637}`; `N=5` → `{2, 3, 4, 5}`.
+- Ties stay together. Examples: `N=196` → `{6, 20, 36, 105}`; `N=55` → `{2, 6, 11, 30}`; `N=1200` → `{37, 123, 221, 643}`; `N=5` → `{2, 3, 4, 5}`.
 - **Most average / Lowest categories:** one future prompt per metric category becomes a “most average” prompt ranked by closeness to the mean; “lowest” reverses a normally-high metric (today's puzzle has both highest and lowest price-to-income). Category labels in results become Most average / Lowest for those prompts.
 - The seeded “other players” distribution on results has a lower mean (18,000–23,000 km vs 26,000–31,000 km) to be kinder to players.
 - Per-prompt max 100; daily max **700**. A perfect day is **💎 One in a Rankrillion**.
@@ -222,7 +222,7 @@ Key decisions:
 
 | Date | Decision |
 |---|---|
-| 2026-12-25 | Tier ranges widened: Deep Cut #2–5, Cultural Ambassador #6–15, Immigrant #16–25, Tourist #26–104 (same band width, lower), NPC #105+. Seeded results distribution mean lowered to 18–23k km. Added Most average category (one boring prompt per metric category, 13 total) and Lowest category (today now has lowest price-to-income alongside highest). |
+| 2026-12-25 | Tier cutoffs re-scaled: Deep Cut #2–6, Cultural Ambassador #7–20, Immigrant #21–36, Tourist #37–105, NPC #106+ (fractions 6/20/36/105 of 196 applied to any field size). Seeded results distribution mean lowered to 18–23k km. Added Most average category (one boring prompt per metric category, 13 total) and Lowest category (today now has lowest price-to-income alongside highest). |
 | 2026-12-25 | Partner-violence prompt on 2026-12-25 moved to a new Eurasia frame (Europe+Asia incl. transcontinental), with Finland curated as a sample answer (`samplePicks`). Touch devices no longer autofocus the entry field so the keyboard doesn't cover the prompt. |
 | 2026-12-25 | Repaired legacy prompts below city 36 (and retired microstates) out of published days; added combined West+South, South+Southeast and East+Southeast Asian country/city frames. |
 | 2026-12-25 | Country prompts need ≥18 eligible answers, city prompts need ≥36. Added Western/Eastern Hemisphere country frames and city joins. Removed the microstates category. Frozen days through 2026-12-25 stay verbatim and seed the scheduler; future days regenerated. |
