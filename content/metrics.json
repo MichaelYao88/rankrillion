@@ -5,113 +5,128 @@
       "title": "Potato consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher potato consumption per person goes deeper"
+      "deep": "the most potato consumption per person goes deeper",
+      "ask": "the most potato consumption per person"
     },
     {
       "id": "rice",
       "title": "Rice consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher rice consumption per person goes deeper"
+      "deep": "the most rice consumption per person goes deeper",
+      "ask": "the most rice consumption per person"
     },
     {
       "id": "tomatoes",
       "title": "Tomato consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher tomato consumption per person goes deeper"
+      "deep": "the most tomato consumption per person goes deeper",
+      "ask": "the most tomato consumption per person"
     },
     {
       "id": "onions",
       "title": "Onion consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher onion consumption per person goes deeper"
+      "deep": "the most onion consumption per person goes deeper",
+      "ask": "the most onion consumption per person"
     },
     {
       "id": "top-wine",
       "title": "Wine consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher wine consumption per person goes deeper"
+      "deep": "the most wine consumption per person goes deeper",
+      "ask": "the most wine consumption per person"
     },
     {
       "id": "top-tea",
       "title": "Tea consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher tea consumption per person goes deeper"
+      "deep": "the most tea consumption per person goes deeper",
+      "ask": "the most tea consumption per person"
     },
     {
       "id": "fao-coffee-supply-2023",
       "title": "Coffee consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher coffee consumption per person goes deeper"
+      "deep": "the most coffee consumption per person goes deeper",
+      "ask": "the most coffee consumption per person"
     },
     {
       "id": "fao-garlic",
       "title": "Garlic consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher garlic consumption per person goes deeper"
+      "deep": "the most garlic consumption per person goes deeper",
+      "ask": "the most garlic consumption per person"
     },
     {
       "id": "fao-beef-2023",
       "title": "Beef consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher beef consumption per person goes deeper"
+      "deep": "the most beef consumption per person goes deeper",
+      "ask": "the most beef consumption per person"
     },
     {
       "id": "fao-poultry-2023",
       "title": "Poultry consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher poultry consumption per person goes deeper"
+      "deep": "the most poultry consumption per person goes deeper",
+      "ask": "the most poultry consumption per person"
     },
     {
       "id": "fao-fish-supply-2023",
       "title": "Fish consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher fish and seafood consumption goes deeper"
+      "deep": "the most fish and seafood consumption per person goes deeper",
+      "ask": "the most fish and seafood consumption per person"
     },
     {
       "id": "fao-pork-supply-2023",
       "title": "Pork consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher pork consumption per person goes deeper"
+      "deep": "the most pork consumption per person goes deeper",
+      "ask": "the most pork consumption per person"
     },
     {
       "id": "fao-sheep-supply-2023",
       "title": "Sheep and goat meat consumption",
       "category": "Food",
       "direction": "high",
-      "deep": "higher sheep and goat meat consumption goes deeper"
+      "deep": "the most sheep and goat meat consumption per person goes deeper",
+      "ask": "the most sheep and goat meat consumption per person"
     },
     {
       "id": "cows-per-person",
       "title": "Cows per person",
       "category": "Food",
       "direction": "high",
-      "deep": "a higher cow-to-person ratio goes deeper"
+      "deep": "the most cows per person goes deeper",
+      "ask": "the most cows per person"
     },
     {
       "id": "mcdonalds-per-million-2024",
       "title": "McDonald's density",
       "category": "Food",
       "direction": "high",
-      "deep": "a higher McDonald's density goes deeper"
+      "deep": "the most McDonald's restaurants per person goes deeper",
+      "ask": "the most McDonald's restaurants per person"
     },
     {
       "id": "mcdonalds-restaurants-2024",
       "title": "McDonald's restaurants",
       "category": "Food",
       "direction": "low",
-      "deep": "a lower McDonald's restaurant count goes deeper",
-      "ask": "fewer McDonald's restaurants while still having at least one",
+      "deep": "the fewest McDonald's restaurants while still having at least one goes deeper",
+      "ask": "the fewest McDonald's restaurants while still having at least one",
       "stat": "Estimated number of McDonald's restaurants",
       "unit": "restaurants",
       "year": "2024",
@@ -129,378 +144,432 @@
       "title": "KFC density",
       "category": "Food",
       "direction": "high",
-      "deep": "a higher KFC density goes deeper"
+      "deep": "the most KFC outlets per person goes deeper",
+      "ask": "the most KFC outlets per person"
     },
     {
       "id": "wb-life-expectancy",
       "title": "Life expectancy",
       "category": "Health",
       "direction": "high",
-      "deep": "higher life expectancy goes deeper"
+      "deep": "the highest life expectancy goes deeper",
+      "ask": "the highest life expectancy"
     },
     {
       "id": "wb-fertility",
       "title": "Fertility rate",
       "category": "Health",
       "direction": "high",
-      "deep": "higher fertility goes deeper"
+      "deep": "the highest fertility rate goes deeper",
+      "ask": "the highest fertility rate"
     },
     {
       "id": "wb-teen-births",
       "title": "Teen births",
       "category": "Health",
       "direction": "high",
-      "deep": "higher teen births go deeper"
+      "deep": "the highest teen birth rate goes deeper",
+      "ask": "the highest teen birth rate"
     },
     {
       "id": "owid-obesity",
       "title": "Obesity",
       "category": "Health",
       "direction": "high",
-      "deep": "higher adult obesity goes deeper"
+      "deep": "the highest adult obesity rate goes deeper",
+      "ask": "the highest adult obesity rate"
     },
     {
       "id": "wb-birth-rate",
       "title": "Birth rate",
       "category": "Health",
       "direction": "high",
-      "deep": "higher birth rates go deeper"
+      "deep": "the highest birth rate goes deeper",
+      "ask": "the highest birth rate"
     },
     {
       "id": "un-wpp-median-age-2023",
       "title": "Median age",
       "category": "People",
       "direction": "high",
-      "deep": "higher median age goes deeper"
+      "deep": "the highest median age goes deeper",
+      "ask": "the highest median age"
     },
     {
       "id": "wb-aged-65",
       "title": "Share aged 65+",
       "category": "People",
       "direction": "high",
-      "deep": "a higher share of people aged 65+ goes deeper"
+      "deep": "the largest share of people aged 65+ goes deeper",
+      "ask": "the largest share of people aged 65+"
     },
     {
       "id": "wb-life-gap",
       "title": "Life expectancy gap",
       "category": "Health",
       "direction": "high",
-      "deep": "a wider gap between women's and men's life expectancy goes deeper"
+      "deep": "the widest gap between women's and men's life expectancy goes deeper",
+      "ask": "the widest gap between women's and men's life expectancy"
     },
     {
       "id": "who-road-deaths",
       "title": "Road deaths",
       "category": "Health",
       "direction": "high",
-      "deep": "more road deaths go deeper"
+      "deep": "the most road deaths per person goes deeper",
+      "ask": "the most road deaths per person"
     },
     {
       "id": "wb-tobacco",
       "title": "Tobacco use",
       "category": "Health",
       "direction": "high",
-      "deep": "more tobacco use goes deeper"
+      "deep": "the highest tobacco use rate goes deeper",
+      "ask": "the highest tobacco use rate"
     },
     {
       "id": "height-boys-19",
       "title": "Height of 19-year-old boys",
       "category": "People",
       "direction": "high",
-      "deep": "taller 19-year-old boys go deeper"
+      "deep": "the tallest 19-year-old boys goes deeper",
+      "ask": "the tallest 19-year-old boys"
     },
     {
       "id": "wb-gdp-pcap-2024",
       "title": "GDP per capita",
       "category": "Economy",
       "direction": "high",
-      "deep": "higher GDP per capita goes deeper"
+      "deep": "the highest GDP per person goes deeper",
+      "ask": "the highest GDP per person"
     },
     {
       "id": "gdp-growth-2020",
       "title": "Post-COVID GDP growth",
       "category": "Economy",
       "direction": "high",
-      "deep": "faster post-COVID growth goes deeper"
+      "deep": "the fastest post-COVID growth goes deeper",
+      "ask": "the fastest post-COVID growth"
     },
     {
       "id": "undp-hdi-2025",
       "title": "Human Development Index",
       "category": "Economy",
       "direction": "high",
-      "deep": "higher human development goes deeper"
+      "deep": "the highest human development goes deeper",
+      "ask": "the highest human development"
     },
     {
       "id": "wb-gini-latest",
       "title": "Gini index",
       "category": "Economy",
       "direction": "high",
-      "deep": "higher income inequality goes deeper"
+      "deep": "the highest income inequality goes deeper",
+      "ask": "the highest income inequality"
     },
     {
       "id": "owid-work-hours",
       "title": "Work hours",
       "category": "Economy",
       "direction": "high",
-      "deep": "longer average work weeks go deeper"
+      "deep": "the longest average work weeks goes deeper",
+      "ask": "the longest average work weeks"
     },
     {
       "id": "wb-youth-unemp-2024",
       "title": "Youth unemployment",
       "category": "Economy",
       "direction": "high",
-      "deep": "higher youth unemployment goes deeper"
+      "deep": "the highest youth unemployment goes deeper",
+      "ask": "the highest youth unemployment"
     },
     {
       "id": "wb-military",
       "title": "Military spending",
       "category": "Economy",
       "direction": "high",
-      "deep": "higher military spending goes deeper"
+      "deep": "the highest military spending goes deeper",
+      "ask": "the highest military spending"
     },
     {
       "id": "wb-internet",
       "title": "Internet use",
       "category": "Society",
       "direction": "high",
-      "deep": "higher internet use goes deeper"
+      "deep": "the highest internet use goes deeper",
+      "ask": "the highest internet use"
     },
     {
       "id": "wb-urban",
       "title": "Urban population",
       "category": "Society",
       "direction": "high",
-      "deep": "more urban population goes deeper"
+      "deep": "the highest urban population share goes deeper",
+      "ask": "the highest urban population share"
     },
     {
       "id": "wb-women-parliament",
       "title": "Women in parliament",
       "category": "Society",
       "direction": "high",
-      "deep": "more women in parliament go deeper"
+      "deep": "the most women in parliament goes deeper",
+      "ask": "the most women in parliament"
     },
     {
       "id": "wb-women-work",
       "title": "Women in the workforce",
       "category": "Society",
       "direction": "high",
-      "deep": "more women in the workforce go deeper"
+      "deep": "the most women in the workforce goes deeper",
+      "ask": "the most women in the workforce"
     },
     {
       "id": "wb-tertiary-women-2024",
       "title": "Women in university",
       "category": "Society",
       "direction": "high",
-      "deep": "more women in university go deeper"
+      "deep": "the most women in university goes deeper",
+      "ask": "the most women in university"
     },
     {
       "id": "stem-women",
       "title": "Women in STEM",
       "category": "Society",
       "direction": "high",
-      "deep": "more women in STEM go deeper"
+      "deep": "the most women in STEM goes deeper",
+      "ask": "the most women in STEM"
     },
     {
       "id": "education-spending-gdp-2023",
       "title": "Education spending",
       "category": "Society",
       "direction": "high",
-      "deep": "higher education spending goes deeper"
+      "deep": "the highest education spending goes deeper",
+      "ask": "the highest education spending"
     },
     {
       "id": "forbes-billionaires-2026",
       "title": "Billionaires",
       "category": "Economy",
       "direction": "high",
-      "deep": "more billionaires go deeper"
+      "deep": "the most billionaires goes deeper",
+      "ask": "the most billionaires"
     },
     {
       "id": "wid-wealth-top1",
       "title": "Top 1% wealth share",
       "category": "Economy",
       "direction": "high",
-      "deep": "a bigger top 1% wealth share goes deeper"
+      "deep": "the largest top 1% wealth share goes deeper",
+      "ask": "the largest top 1% wealth share"
     },
     {
       "id": "wid-wealth-bottom50",
       "title": "Bottom 50% wealth share",
       "category": "Economy",
       "direction": "high",
-      "deep": "a bigger bottom 50% wealth share goes deeper"
+      "deep": "the largest bottom 50% wealth share goes deeper",
+      "ask": "the largest bottom 50% wealth share"
     },
     {
       "id": "eiu-democracy-2024",
       "title": "Democracy index",
       "category": "Politics",
       "direction": "high",
-      "deep": "higher democracy scores go deeper"
+      "deep": "the highest democracy scores goes deeper",
+      "ask": "the highest democracy scores"
     },
     {
       "id": "owid-happiness",
       "title": "Life satisfaction",
       "category": "Society",
       "direction": "high",
-      "deep": "higher life satisfaction goes deeper"
+      "deep": "the highest life satisfaction goes deeper",
+      "ask": "the highest life satisfaction"
     },
     {
       "id": "gallup-safe-night",
       "title": "Feeling safe at night",
       "category": "Society",
       "direction": "high",
-      "deep": "more people feeling safe at night goes deeper"
+      "deep": "the most people feeling safe at night goes deeper",
+      "ask": "the most people feeling safe at night"
     },
     {
       "id": "loneliness-gallup",
       "title": "Loneliness",
       "category": "Society",
       "direction": "high",
-      "deep": "more loneliness goes deeper"
+      "deep": "the most loneliness goes deeper",
+      "ask": "the most loneliness"
     },
     {
       "id": "one-person-households",
       "title": "One-person households",
       "category": "Society",
       "direction": "high",
-      "deep": "more one-person households go deeper"
+      "deep": "the most one-person households goes deeper",
+      "ask": "the most one-person households"
     },
     {
       "id": "wb-marriage-age-gap",
       "title": "Marriage age gap",
       "category": "Society",
       "direction": "high",
-      "deep": "a wider marriage age gap goes deeper"
+      "deep": "the widest marriage age gap goes deeper",
+      "ask": "the widest marriage age gap"
     },
     {
       "id": "henley-passport-2026-04-13",
       "title": "Passport power",
       "category": "Society",
       "direction": "high",
-      "deep": "more visa-free destinations goes deeper"
+      "deep": "the most visa-free destinations goes deeper",
+      "ask": "the most visa-free destinations"
     },
     {
       "id": "english-speakers",
       "title": "English speakers",
       "category": "Society",
       "direction": "high",
-      "deep": "more English speakers go deeper"
+      "deep": "the most English speakers goes deeper",
+      "ask": "the most English speakers"
     },
     {
       "id": "ef-epi-country",
       "title": "English proficiency",
       "category": "Society",
       "direction": "high",
-      "deep": "higher English proficiency goes deeper"
+      "deep": "the highest English proficiency goes deeper",
+      "ask": "the highest English proficiency"
     },
     {
       "id": "statcounter-ios-share-2026",
       "title": "iPhone share",
       "category": "Society",
       "direction": "high",
-      "deep": "a bigger iPhone share goes deeper"
+      "deep": "the largest iPhone share goes deeper",
+      "ask": "the largest iPhone share"
     },
     {
       "id": "wpb-prison",
       "title": "Prisoners",
       "category": "Society",
       "direction": "high",
-      "deep": "a higher prison population rate goes deeper"
+      "deep": "the highest prison population rate goes deeper",
+      "ask": "the highest prison population rate"
     },
     {
       "id": "space-first",
       "title": "First citizen in space",
       "category": "Society",
       "direction": "low",
-      "deep": "an earlier first spaceflight goes deeper"
+      "deep": "the earliest first spaceflight goes deeper",
+      "ask": "the earliest first spaceflight"
     },
     {
       "id": "co2-territorial",
       "title": "CO₂ emissions per person",
       "category": "Environment",
       "direction": "high",
-      "deep": "higher CO₂ emissions per person go deeper"
+      "deep": "the most CO₂ emissions per person goes deeper",
+      "ask": "the most CO₂ emissions per person"
     },
     {
       "id": "renewables",
       "title": "Renewable energy",
       "category": "Environment",
       "direction": "high",
-      "deep": "more renewable energy goes deeper"
+      "deep": "the most renewable energy goes deeper",
+      "ask": "the most renewable energy"
     },
     {
       "id": "wb-forest",
       "title": "Forest cover",
       "category": "Environment",
       "direction": "high",
-      "deep": "more forest cover goes deeper"
+      "deep": "the most forest cover goes deeper",
+      "ask": "the most forest cover"
     },
     {
       "id": "cia-coastline",
       "title": "Coastline length",
       "category": "Geography",
       "direction": "high",
-      "deep": "longer coastlines go deeper"
+      "deep": "the longest coastline goes deeper",
+      "ask": "the longest coastline"
     },
     {
       "id": "cia-mean-elevation",
       "title": "Mean elevation",
       "category": "Geography",
       "direction": "high",
-      "deep": "higher mean elevation goes deeper"
+      "deep": "the highest mean elevation goes deeper",
+      "ask": "the highest mean elevation"
     },
     {
       "id": "oil-proved-reserves",
       "title": "Oil reserves",
       "category": "Environment",
       "direction": "high",
-      "deep": "more proven oil reserves go deeper"
+      "deep": "the most proven oil reserves goes deeper",
+      "ask": "the most proven oil reserves"
     },
     {
       "id": "gvp-holocene-volcanoes",
       "title": "Volcanoes",
       "category": "Geography",
       "direction": "high",
-      "deep": "more volcanoes go deeper"
+      "deep": "the most volcanoes goes deeper",
+      "ask": "the most volcanoes"
     },
     {
       "id": "wpr-elephants",
       "title": "Elephants",
       "category": "Environment",
       "direction": "high",
-      "deep": "more elephants go deeper"
+      "deep": "the most elephants goes deeper",
+      "ask": "the most elephants"
     },
     {
       "id": "ember-nuclear-share",
       "title": "Nuclear power share",
       "category": "Environment",
       "direction": "high",
-      "deep": "more nuclear electricity goes deeper"
+      "deep": "the largest nuclear power share goes deeper",
+      "ask": "the largest nuclear power share"
     },
     {
       "id": "wiki-time-zones",
       "title": "Time zones",
       "category": "Geography",
       "direction": "high",
-      "deep": "more time zones go deeper"
+      "deep": "the most time zones goes deeper",
+      "ask": "the most time zones"
     },
     {
       "id": "top1-pop-density",
       "title": "Population density",
       "category": "Geography",
       "direction": "high",
-      "deep": "higher population density goes deeper"
+      "deep": "the highest population density goes deeper",
+      "ask": "the highest population density"
     },
     {
       "id": "number-world-highest",
       "title": "Highest point",
       "category": "Geography",
       "direction": "high",
-      "deep": "a higher peak goes deeper"
+      "deep": "the highest peak goes deeper",
+      "ask": "the highest peak"
     },
     {
       "id": "autism",
       "title": "Estimated autism rate",
       "category": "Health",
       "direction": "high",
-      "deep": "a higher estimated autism rate goes deeper",
+      "deep": "the highest estimated autism rate goes deeper",
+      "ask": "the highest estimated autism rate",
       "sensitive": true
     },
     {
@@ -508,7 +577,8 @@
       "title": "LGBT legal rights",
       "category": "Society",
       "direction": "high",
-      "deep": "stronger LGBT legal rights go deeper",
+      "deep": "the strongest LGBT legal rights goes deeper",
+      "ask": "the strongest LGBT legal rights",
       "sensitive": true
     },
     {
@@ -516,7 +586,8 @@
       "title": "Positive opinion of LGBT people",
       "category": "Society",
       "direction": "high",
-      "deep": "more positive opinion of LGBT people goes deeper",
+      "deep": "the most positive opinion of LGBT people goes deeper",
+      "ask": "the most positive opinion of LGBT people",
       "sensitive": true
     },
     {
@@ -524,7 +595,8 @@
       "title": "Gambling losses",
       "category": "Society",
       "direction": "high",
-      "deep": "bigger gambling losses per adult go deeper",
+      "deep": "the biggest gambling losses per person goes deeper",
+      "ask": "the biggest gambling losses per person",
       "sensitive": true
     },
     {
@@ -532,7 +604,8 @@
       "title": "Jewish population decline",
       "category": "History",
       "direction": "high",
-      "deep": "a larger Jewish population decline goes deeper",
+      "deep": "the largest Jewish population decline goes deeper",
+      "ask": "the largest Jewish population decline",
       "sensitive": true
     },
     {
@@ -540,7 +613,8 @@
       "title": "Drug-use deaths",
       "category": "Health",
       "direction": "high",
-      "deep": "more drug-use deaths go deeper",
+      "deep": "the highest drug-use death rate goes deeper",
+      "ask": "the highest drug-use death rate",
       "sensitive": true
     },
     {
@@ -548,7 +622,8 @@
       "title": "Bisexual identification",
       "category": "Society",
       "direction": "high",
-      "deep": "a higher share identifying as bisexual goes deeper",
+      "deep": "the highest share identifying as bisexual goes deeper",
+      "ask": "the highest share identifying as bisexual",
       "sensitive": true
     },
     {
@@ -556,7 +631,8 @@
       "title": "Trans or non-binary identification",
       "category": "Society",
       "direction": "high",
-      "deep": "a higher share identifying as trans or non-binary goes deeper",
+      "deep": "the highest share identifying as trans or non-binary goes deeper",
+      "ask": "the highest share identifying as trans or non-binary",
       "sensitive": true
     },
     {
@@ -564,7 +640,8 @@
       "title": "No religious affiliation",
       "category": "Society",
       "direction": "high",
-      "deep": "a higher share of people who report no religious affiliation goes deeper",
+      "deep": "the highest share of people who report no religion goes deeper",
+      "ask": "the highest share of people who report no religion",
       "sensitive": true
     },
     {
@@ -572,7 +649,8 @@
       "title": "Aesthetic procedures",
       "category": "Society",
       "direction": "high",
-      "deep": "more aesthetic procedures per person go deeper",
+      "deep": "the most aesthetic procedures per person goes deeper",
+      "ask": "the most aesthetic procedures per person",
       "sensitive": true
     },
     {
@@ -580,7 +658,8 @@
       "title": "Maternal mortality",
       "category": "Health",
       "direction": "high",
-      "deep": "more maternal deaths go deeper",
+      "deep": "the highest maternal mortality goes deeper",
+      "ask": "the highest maternal mortality",
       "sensitive": true
     },
     {
@@ -588,7 +667,8 @@
       "title": "Unfavorable view of Israel",
       "category": "Politics",
       "direction": "high",
-      "deep": "more unfavorable views of Israel go deeper",
+      "deep": "the most unfavorable views of Israel goes deeper",
+      "ask": "the most unfavorable views of Israel",
       "sensitive": true
     },
     {
@@ -596,7 +676,8 @@
       "title": "Serial killers per capita",
       "category": "Crime",
       "direction": "high",
-      "deep": "a higher serial-killer ratio goes deeper",
+      "deep": "the most serial killers per person goes deeper",
+      "ask": "the most serial killers per person",
       "sensitive": true
     },
     {
@@ -604,7 +685,8 @@
       "title": "Measured stretched penis length",
       "category": "Mature",
       "direction": "high",
-      "deep": "longer measured stretched penises go deeper",
+      "deep": "the longest measured stretched penises goes deeper",
+      "ask": "the longest measured stretched penises",
       "sensitive": true
     },
     {
@@ -612,7 +694,8 @@
       "title": "Cannabis use",
       "category": "Health",
       "direction": "high",
-      "deep": "more cannabis use goes deeper",
+      "deep": "the most cannabis use goes deeper",
+      "ask": "the most cannabis use",
       "sensitive": true
     },
     {
@@ -620,7 +703,8 @@
       "title": "Cocaine use",
       "category": "Health",
       "direction": "high",
-      "deep": "more cocaine use goes deeper",
+      "deep": "the most cocaine use goes deeper",
+      "ask": "the most cocaine use",
       "sensitive": true
     },
     {
@@ -628,7 +712,8 @@
       "title": "Murder rate",
       "category": "Crime",
       "direction": "high",
-      "deep": "more murders go deeper",
+      "deep": "the highest murder rate goes deeper",
+      "ask": "the highest murder rate",
       "sensitive": true
     },
     {
@@ -636,7 +721,8 @@
       "title": "Women murdered",
       "category": "Crime",
       "direction": "high",
-      "deep": "a higher rate of women murdered goes deeper",
+      "deep": "the highest rate of women murdered goes deeper",
+      "ask": "the highest rate of women murdered",
       "sensitive": true,
       "scopeFrame": "northern-hemisphere",
       "weight": 4
@@ -646,7 +732,8 @@
       "title": "Alcohol consumption",
       "category": "Health",
       "direction": "high",
-      "deep": "more alcohol drunk per person goes deeper",
+      "deep": "the most alcohol drunk per person goes deeper",
+      "ask": "the most alcohol drunk per person",
       "sensitive": true
     },
     {
@@ -654,7 +741,8 @@
       "title": "Infant mortality",
       "category": "Health",
       "direction": "high",
-      "deep": "more infant deaths go deeper",
+      "deep": "the highest infant mortality goes deeper",
+      "ask": "the highest infant mortality",
       "sensitive": true
     },
     {
@@ -662,7 +750,8 @@
       "title": "Abortion rate",
       "category": "Health",
       "direction": "high",
-      "deep": "more abortions per woman go deeper",
+      "deep": "the most abortions per woman goes deeper",
+      "ask": "the most abortions per woman",
       "sensitive": true
     },
     {
@@ -670,7 +759,8 @@
       "title": "Suicide rate",
       "category": "Health",
       "direction": "high",
-      "deep": "more suicide deaths go deeper",
+      "deep": "the highest suicide rate goes deeper",
+      "ask": "the highest suicide rate",
       "sensitive": true
     },
     {
@@ -678,7 +768,8 @@
       "title": "Partner violence against women",
       "category": "Society",
       "direction": "high",
-      "deep": "a higher share of women experiencing partner violence goes deeper",
+      "deep": "the highest share of women experiencing partner violence goes deeper",
+      "ask": "the highest share of women experiencing partner violence",
       "sensitive": true
     },
     {
@@ -686,7 +777,8 @@
       "title": "Stabbing deaths",
       "category": "Crime",
       "direction": "high",
-      "deep": "more stabbing deaths go deeper",
+      "deep": "the highest stabbing death rate goes deeper",
+      "ask": "the highest stabbing death rate",
       "sensitive": true
     },
     {
@@ -694,21 +786,24 @@
       "title": "Homelessness rate",
       "category": "Society",
       "direction": "high",
-      "deep": "a higher homelessness rate goes deeper"
+      "deep": "the highest homelessness rate goes deeper",
+      "ask": "the highest homelessness rate"
     },
     {
       "id": "europe-box-office-2024",
       "title": "Cinema box office",
       "category": "Economy",
       "direction": "high",
-      "deep": "higher cinema box office revenue goes deeper"
+      "deep": "the highest cinema box office revenue goes deeper",
+      "ask": "the highest cinema box office revenue"
     },
     {
       "id": "sex-workers",
       "title": "Sex worker estimates",
       "category": "Mature",
       "direction": "high",
-      "deep": "more estimated sex workers per 100,000 people goes deeper",
+      "deep": "the most sex workers per person goes deeper",
+      "ask": "the most sex workers per person",
       "sensitive": true
     }
   ],
@@ -718,49 +813,56 @@
       "title": "Traffic congestion",
       "category": "Cities",
       "direction": "high",
-      "deep": "more traffic congestion goes deeper"
+      "deep": "the most traffic congestion goes deeper",
+      "ask": "the most traffic congestion"
     },
     {
       "id": "city-metro-length",
       "title": "Metro network length",
       "category": "Cities",
       "direction": "high",
-      "deep": "longer metro networks go deeper"
+      "deep": "the longest metro networks goes deeper",
+      "ask": "the longest metro networks"
     },
     {
       "id": "city-tallest-building",
       "title": "Tallest building",
       "category": "Cities",
       "direction": "high",
-      "deep": "taller buildings go deeper"
+      "deep": "the tallest buildings goes deeper",
+      "ask": "the tallest buildings"
     },
     {
       "id": "city-airport-passengers",
       "title": "Airport passengers",
       "category": "Cities",
       "direction": "high",
-      "deep": "busier airports go deeper"
+      "deep": "the busiest airports goes deeper",
+      "ask": "the busiest airports"
     },
     {
       "id": "us-metro-median-home-price",
       "title": "Median home price",
       "category": "Housing",
       "direction": "high",
-      "deep": "higher median home prices go deeper"
+      "deep": "the highest median home prices goes deeper",
+      "ask": "the highest median home prices"
     },
     {
       "id": "city-price-to-income",
       "title": "Price-to-income",
       "category": "Housing",
       "direction": "high",
-      "deep": "higher price-to-income ratios go deeper"
+      "deep": "the highest price-to-income ratios goes deeper",
+      "ask": "the highest price-to-income ratios"
     },
     {
       "id": "city-liveability",
       "title": "Global liveability",
       "category": "Cities",
       "direction": "high",
-      "deep": "higher liveability scores go deeper"
+      "deep": "the highest liveability scores goes deeper",
+      "ask": "the highest liveability scores"
     },
     {
       "id": "city-pm25",
@@ -768,91 +870,104 @@
       "extraCaveat": "Trimmed to entries that resolve to a real city in the core city tables; administrative regions, provinces, prefectures, districts, counties and stray monitoring points are dropped. Where multiple WHO service-area rows collapse onto one city, the highest annual mean is kept.",
       "category": "Environment",
       "direction": "high",
-      "deep": "dirtier air goes deeper"
+      "deep": "the dirtiest air goes deeper",
+      "ask": "the dirtiest air"
     },
     {
       "id": "us-city-life-expectancy",
       "title": "Life expectancy",
       "category": "Health",
       "direction": "high",
-      "deep": "higher life expectancy goes deeper"
+      "deep": "the highest life expectancy goes deeper",
+      "ask": "the highest life expectancy"
     },
     {
       "id": "us-city-obesity",
       "title": "Obesity",
       "category": "Health",
       "direction": "high",
-      "deep": "higher adult obesity goes deeper"
+      "deep": "the highest adult obesity rate goes deeper",
+      "ask": "the highest adult obesity rate"
     },
     {
       "id": "city-metro-population",
       "title": "Metro population",
       "category": "Cities",
       "direction": "high",
-      "deep": "bigger metro populations go deeper"
+      "deep": "the biggest metro populations goes deeper",
+      "ask": "the biggest metro populations"
     },
     {
       "id": "city-population-density",
       "title": "Population density",
       "category": "Cities",
       "direction": "high",
-      "deep": "higher population density goes deeper"
+      "deep": "the highest population density goes deeper",
+      "ask": "the highest population density"
     },
     {
       "id": "city-elevation",
       "title": "Elevation",
       "category": "Geography",
       "direction": "high",
-      "deep": "higher elevation goes deeper"
+      "deep": "the highest elevation goes deeper",
+      "ask": "the highest elevation"
     },
     {
       "id": "city-record-low",
       "title": "Record low temperature",
       "category": "Weather",
       "direction": "low",
-      "deep": "colder record lows go deeper"
+      "deep": "the coldest record lows goes deeper",
+      "ask": "the coldest record lows"
     },
     {
       "id": "city-record-high",
       "title": "Record high temperature",
       "category": "Weather",
       "direction": "high",
-      "deep": "hotter record highs go deeper"
+      "deep": "the hottest record highs goes deeper",
+      "ask": "the hottest record highs"
     },
     {
       "id": "city-annual-rainfall",
       "title": "Annual rainfall",
       "category": "Weather",
       "direction": "high",
-      "deep": "more rainfall goes deeper"
+      "deep": "the most rainfall goes deeper",
+      "ask": "the most rainfall"
     },
     {
       "id": "city-sunshine-hours",
       "title": "Sunshine hours",
       "category": "Weather",
       "direction": "high",
-      "deep": "more sunshine goes deeper"
+      "deep": "the most sunshine goes deeper",
+      "ask": "the most sunshine"
     },
     {
       "id": "city-snow-days",
       "title": "Snow days",
       "category": "Weather",
       "direction": "high",
-      "deep": "more snow days go deeper"
+      "deep": "the most snow days goes deeper",
+      "ask": "the most snow days"
     },
     {
       "id": "city-days-above-35",
       "title": "Days above 35°C",
       "category": "Weather",
       "direction": "high",
-      "deep": "more days above 35°C go deeper"
+      "deep": "the most days above 35°C goes deeper",
+      "ask": "the most days above 35°C"
     },
     {
       "id": "city-homicide-world",
       "title": "City murder rate",
       "category": "Crime",
       "direction": "high",
-      "deep": "a higher murder rate goes deeper",
+      "deep": "the highest murder rate goes deeper",
+      "ask": "the highest murder rate",
       "sensitive": true
     },
     {
@@ -860,7 +975,8 @@
       "title": "Bars for its size",
       "category": "Cities",
       "direction": "high",
-      "deep": "more bars per 100,000 residents goes deeper"
+      "deep": "the most bars per person goes deeper",
+      "ask": "the most bars per person"
     }
   ]
 }

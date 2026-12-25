@@ -1217,8 +1217,17 @@ const daysDir = path.join(root, "src", "data", "days");
 fs.mkdirSync(daysDir, { recursive: true });
 
 const files = [];
+// Days whose UTC date has started (today and earlier) are frozen: their files are
+// kept as published so archive replays and saved results never change under a player.
+const todayUtc = new Date().toISOString().slice(0, 10);
 for (const d of built.days) {
-  files.push({ rel: path.join("src", "data", "days", `${d.date}.json`), content: JSON.stringify(d) + "\n" });
+  const rel = path.join("src", "data", "days", `${d.date}.json`);
+  const abs = path.join(root, rel);
+  if (d.date <= todayUtc && fs.existsSync(abs)) {
+    files.push({ rel, content: fs.readFileSync(abs, "utf8") });
+    continue;
+  }
+  files.push({ rel, content: JSON.stringify(d) + "\n" });
 }
 files.push({ rel: "src/data/schedule.json", content: JSON.stringify(built.schedule, null, 2) + "\n" });
 files.push({ rel: "src/data/sources.json", content: JSON.stringify(built.sources, null, 2) + "\n" });

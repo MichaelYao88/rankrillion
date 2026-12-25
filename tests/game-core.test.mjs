@@ -9,7 +9,7 @@ import {
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
   eligibleSuggestions,
-  popularAnswers, popularAnswerView, seededAnswerPct,
+  sampleAnswers, sampleAnswerView,
 } from "../src/game-core.mjs";
 import { PROMPT_LIMIT_MS, CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, roundVehicleTimeline, vehicleAtTime, cumulativeKm } from "../src/game-core.mjs";
 
@@ -735,7 +735,37 @@ test("cumulativeKm sums only scored prompts strictly before upToExclusive", () =
   assert.equal(cumulativeKm(results), 24_500);
 });
 
-test("popularAnswers returns 3 deterministic, realistic, strictly descending picks", () => {
+test("sampleAnswers picks one answer from ranks 2–5 and one from ranks 6–9, deterministically", () => {
+  const prompt = {
+    id: "2026-12-24-1",
+    domain: "country",
+    title: "Name a South American country with higher English proficiency.",
+    metric: { id: "ef-epi" },
+    answers: [
+      ["Suriname", "SUR", "🇸🇷", 560, 1, 100, 0, []],
+      ["Argentina", "ARG", "🇦🇷", 555, 2, 85, 1, []],
+      ["Paraguay", "PRY", "🇵🇾", 520, 3, 60, 2, []],
+      ["Uruguay", "URY", "🇺🇾", 515, 4, 60, 2, []],
+      ["Chile", "CHL", "🇨🇱", 510, 5, 30, 3, []],
+      ["Brazil", "BRA", "🇧🇷", 495, 6, 30, 3, []],
+      ["Colombia", "COL", "🇨🇴", 480, 7, 15, 4, []],
+      ["Peru", "PER", "🇵🇪", 475, 8, 15, 4, []],
+      ["Ecuador", "ECU", "🇪🇨", 460, 9, 10, 5, []],
+      ["Bolivia", "BOL", "🇧🇴", 440, 10, 10, 5, []],
+    ],
+  };
+  const first = sampleAnswers(prompt);
+  assert.deepEqual(first, sampleAnswers(prompt));
+  assert.equal(first.length, 2);
+  assert.equal(first[0].bucket, "2–5");
+  assert.equal(first[1].bucket, "6–9");
+  assert.ok([2, 3, 4, 5].includes(prompt.answers[first[0].answerIndex][4]));
+  assert.ok([6, 7, 8, 9].includes(prompt.answers[first[1].answerIndex][4]));
+  for (const item of first) assert.equal(prompt.answers[item.answerIndex], item.answer);
+  assert.equal(first.some(item => item.answerIndex === 0), false, "the #1 answer is never a sample");
+});
+
+test("sampleAnswerView keeps the reveal list to 3 rows total", () => {
   const prompt = {
     id: "2026-12-24-1",
     domain: "country",
@@ -753,73 +783,37 @@ test("popularAnswers returns 3 deterministic, realistic, strictly descending pic
       ["Ecuador", "ECU", "🇪🇨", 460, 9, 10, 5, []],
     ],
   };
-  const first = popularAnswers(prompt, 3);
-  const second = popularAnswers(prompt, 3);
-  assert.equal(first.length, 3);
-  assert.deepEqual(first, second);
-  assert.ok(first[0].pct > first[1].pct && first[1].pct > first[2].pct);
-  const sum = first.reduce((s, r) => s + r.pct, 0);
-  assert.ok(sum >= 40 && sum <= 85, `expected realistic top-3 sum, got ${sum}`);
-  for (const item of first) {
-    assert.equal(prompt.answers[item.answerIndex], item.answer);
-    assert.equal(item.pctLabel, `${item.pct}%`);
-  }
-  // Outside-top-3 answer gets a valid seeded share <= 3rd popular answer
-  const topSet = new Set(first.map(x => x.answerIndex));
-  const outsideIdx = prompt.answers.findIndex((_, i) => !topSet.has(i));
-  const outside = seededAnswerPct(prompt, outsideIdx);
-  assert.ok(outside.pct < first[2].pct);
-  assert.match(outside.pctLabel, /^(\d+%|<1%)$/);
-});
-
-test("popularAnswerView keeps the reveal list to 3 rows total", () => {
-  const prompt = {
-    id: "2026-12-24-1",
-    domain: "country",
-    title: "Name a South American country with higher English proficiency.",
-    metric: { id: "ef-epi" },
-    answers: [
-      ["Suriname", "SUR", "🇸🇷", 560, 1, 100, 0, []],
-      ["Argentina", "ARG", "🇦🇷", 555, 2, 85, 1, []],
-      ["Paraguay", "PRY", "🇵🇾", 520, 3, 60, 2, []],
-      ["Uruguay", "URY", "🇺🇾", 515, 4, 60, 2, []],
-      ["Chile", "CHL", "🇨🇱", 510, 5, 30, 3, []],
-      ["Brazil", "BRA", "🇧🇷", 495, 6, 30, 3, []],
-    ],
-  };
-  const top3 = popularAnswers(prompt, 3);
-  const inside = popularAnswerView(prompt, { status: "scored", answerIndex: top3[0].answerIndex });
-  assert.equal(inside.popular.length, 3);
-  assert.equal(inside.userInPopular, true);
+  const samples = sampleAnswers(prompt);
+  const inside = sampleAnswerView(prompt, { status: "scored", answerIndex: samples[0].answerIndex });
+  assert.equal(inside.samples.length, 2);
+  assert.equal(inside.userInSamples, true);
   assert.equal(inside.userOutside, false);
-  const outsideIdx = prompt.answers.findIndex((_, i) => !top3.some(x => x.answerIndex === i));
-  const outside = popularAnswerView(prompt, { status: "scored", answerIndex: outsideIdx });
-  assert.equal(outside.popular.length, 2);
-  assert.equal(outside.userInPopular, false);
+  const outsideIdx = prompt.answers.findIndex((_, i) => !samples.some(s => s.answerIndex === i));
+  const outside = sampleAnswerView(prompt, { status: "scored", answerIndex: outsideIdx });
+  assert.equal(outside.samples.length, 2);
+  assert.equal(outside.userInSamples, false);
   assert.equal(outside.userOutside, true);
-  assert.deepEqual(outside.popular.map(x => x.answerIndex), top3.slice(0, 2).map(x => x.answerIndex));
-  const missed = popularAnswerView(prompt, { status: "timeout", points: 0 });
-  assert.equal(missed.popular.length, 3);
+  assert.deepEqual(outside.samples, samples);
+  const missed = sampleAnswerView(prompt, { status: "timeout", points: 0 });
+  assert.equal(missed.samples.length, 2);
   assert.equal(missed.userOutside, false);
 });
 
-test("popularAnswers handles small answer pools cleanly", () => {
-  const one = popularAnswers({ id: "p1", domain: "country", metric: { id: "m1" }, answers: [["Japan", "JPN", "🇯🇵", 1, 1, 100, 0, []]] }, 3);
-  assert.equal(one.length, 1);
-  assert.equal(one[0].pct, 100);
-
-  const two = popularAnswers({
+test("sampleAnswers handles small answer pools cleanly", () => {
+  const one = sampleAnswers({ id: "p1", domain: "country", metric: { id: "m1" }, answers: [["Japan", "JPN", "🇯🇵", 1, 1, 100, 0, []]] });
+  assert.deepEqual(one, []);
+  const four = sampleAnswers({
     id: "p2", domain: "country", metric: { id: "m2" },
     answers: [
       ["France", "FRA", "🇫🇷", 10, 1, 100, 0, []],
       ["Spain", "ESP", "🇪🇸", 9, 2, 85, 1, []],
+      ["Italy", "ITA", "🇮🇹", 8, 3, 60, 2, []],
+      ["Greece", "GRC", "🇬🇷", 7, 4, 60, 2, []],
     ],
-  }, 3);
-  assert.equal(two.length, 2);
-  assert.equal(two[0].pct + two[1].pct, 100);
-  assert.ok(two[0].pct > two[1].pct);
-
-  assert.deepEqual(popularAnswers({ id: "p0", answers: [] }, 3), []);
+  });
+  assert.equal(four.length, 1);
+  assert.equal(four[0].bucket, "2–5");
+  assert.deepEqual(sampleAnswers({ id: "p0", answers: [] }), []);
 });
 
 test("roundVehicleTimeline escalates vehicles per round tier after a brief walk", () => {

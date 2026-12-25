@@ -13,12 +13,13 @@ This file records what we agreed to build, how it works, and what is still open.
 - **Invalid answers are blocked, not scored.** An error appears, the score and attempt are unchanged, and the clock keeps running. You can retry until time runs out. (Different from Krillion’s one-shot rule by design.)
 - A prompt is a **frame** (who qualifies, optional) + a **metric** (what ranks them) + a **direction** (higher or lower goes deeper).
 - **Prompt copy is a plain-language “Name a ___” question**:
-  - `Name a European country with longer coastlines.`
-  - `Name a rich country with higher teen births.`
-  - `Name a city outside Europe with busier airports.`
-  - `Name a country with more homicide deaths.` (frameless)
-  - `Name a large country with fewer McDonald's restaurants while still having at least one.` (featured size-frame prompt)
-  - `Name a country outside Europe with more one-person households.` (natural frame that excludes the metric's #1 answer)
+  - `Name a European country with the longest coastline.`
+  - `Name a rich country with the highest teen birth rate.`
+  - `Name a city outside Europe with the busiest airports.`
+  - `Name a country with the highest murder rate.` (frameless)
+  - `Name a large country with the fewest McDonald's restaurants while still having at least one.` (featured size-frame prompt)
+  - `Name a country outside Europe with the most one-person households.` (natural frame that excludes the metric's #1 answer)
+  - Metric phrasing: per-person figures say “per person” (e.g. “the most sex workers per person”); rates use “the highest … rate”; direction is always a superlative, never “more/bigger/higher”.
   - The subline is the “X goes deeper” line; frame/metric boxes show exact rules and years.
 - **Any eligible country or city is a valid answer** and scores by rank. There is no requirement to name #1.
 - **Frameless prompts exist:** the worldwide `all-countries` and `cities` frames are marked `frameless`, hide the Frame box, and read “Name a country/city…” only.
@@ -158,7 +159,7 @@ Key decisions:
 ## 7. Client
 
 - Vanilla ES modules, no runtime deps, no browser build step.
-- Daily flow: prompt → 45s timer/blocking validation → reveal (tier, points, top 5, explanations, sources) → next → results.
+- Daily flow: prompt → 45s timer/blocking validation → reveal (tier, points, sample answers from ranks 2–5 and 6–9, explanations, sources) → next → results.
 - Invalid/ambiguous answers show an inline error and do not advance or change score; timer keeps running.
 - Frameless prompts hide the Frame definition box and frame source line; the Title is always the “Name a …” sentence.
 - Size terms in titles and frame labels are dotted `.term-tip` spans with hover/focus tooltips showing the World Bank population threshold (e.g. “Large = population over 50 million (World Bank, 2024).”).

@@ -208,7 +208,7 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
   const mcd = all.filter(p => p.metric.id === "mcdonalds-restaurants-2024");
   assert.ok(mcd.length >= 1, "McDonald's restaurant count prompt should be in rotation");
   for (const p of mcd) {
-    assert.match(p.title, /^Name a .* with fewer McDonald's restaurants while still having at least one\.$/);
+    assert.match(p.title, /^Name a .* with (?:fewer|the fewest) McDonald's restaurants while still having at least one\.$/);
     assert.equal(p.metric.direction, "low");
     assert.equal(p.answers.some(a => a[3] === 0), false, "McDonald's prompt must only include countries with at least one");
   }

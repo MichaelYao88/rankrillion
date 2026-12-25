@@ -53,11 +53,11 @@
         <li><strong>45 seconds</strong> and <strong>one valid answer</strong> per prompt. You can type as many attempts as you like until the clock hits zero, but only an eligible country or city is accepted.</li>
         <li><strong>Invalid answers are blocked, not scored.</strong> If the name isn’t in the prompt’s eligible set, nothing happens to your score or guess — read the error, try again, and watch the timer.</li>
         <li>Type any country or city in the frame. It does not have to be the #1 answer. Every eligible entry scores at least an NPC.</li>
-        <li><strong>Prompts are plain-language “Name a ___” questions</strong>, e.g. “Name a rich country with higher teen births.” Some are frameless (“Name a country with higher …”); some use broad frames like <em>outside Europe</em> or <em>outside Asia</em>.</li>
+        <li><strong>Prompts are plain-language “Name a ___” questions</strong>, e.g. “Name a rich country with the highest teen birth rate.” Some are frameless (“Name a country with the most …”); some use broad frames like <em>outside Europe</em> or <em>outside Asia</em>. Metrics read as “per person” where the number is a per-person figure, and superlatives like “the most” or “the highest” say which direction goes deeper.</li>
         <li><strong>Frames avoid repeating the metric’s #1 answer.</strong> A framed prompt must exclude the top-ranked place on its metric, so each day asks a fresh version of the data instead of the same leaderboard again. For example, one-person households appear as <em>outside Europe</em> (Japan leads) rather than the worldwide table (Norway leads).</li>
         <li><strong>Size words have hover/focus tooltips.</strong> Hover or tap the dotted size term (“large”, “mid-size or larger”, …) to see its exact population cut: large is over 50 million, mid-size is 10–50 million, small is under 10 million, giant is over 100 million (World Bank, 2024).</li>
         <li><strong>McDonald's count</strong> prompts estimate total restaurants as the 2024 per-million rate × population, and only include countries with at least one McDonald's.</li>
-        <li>After an accepted guess you see the tier, the top five answers, and the sources.</li>
+        <li>After an accepted guess you see the tier, a sample answer from ranks 2–5 and one from ranks 6–9 for comparison, and the sources.</li>
         <li>The day rolls over at <strong>00:00 UTC</strong>. Progress saves locally in this browser.</li>
       </ul>
 
@@ -73,7 +73,7 @@
       <p>A perfect day is <strong>70,000 km</strong> — seven <strong>One in a Rankrillion</strong> answers. That’s <strong>💎 One in a Rankrillion</strong>.</p>
 
       <h2>Worked example: teen births in rich countries</h2>
-      <p>The prompt reads <strong>“Name a rich country with higher teen births.”</strong> That frame has 55 eligible countries; here the percentage cuts land at ranks 2 (Deep Cut), 3 (Cultural Ambassador), 6 (Immigrant) and 28 (Tourist).</p>
+      <p>The prompt reads <strong>“Name a rich country with the highest teen birth rate.”</strong> That frame has 55 eligible countries; here the percentage cuts land at ranks 2 (Deep Cut), 3 (Cultural Ambassador), 6 (Immigrant) and 28 (Tourist).</p>
       <dl class="example-defs">
         <div><dt>Frame</dt><dd>GDP per capita over $20,000 (World Bank, 2024) — 55 countries with data.</dd></div>
         <div><dt>Metric</dt><dd>Births per 1,000 girls aged 15–19 (World Bank / UN Population Division, 2024).</dd></div>

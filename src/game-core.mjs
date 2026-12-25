@@ -604,26 +604,6 @@ export function formatUnit(value, prompt) {
   return unit ? `${num} ${unit}` : num;
 }
 
-const POPULAR_ISO3 = new Set([
-  "USA", "CHN", "IND", "BRA", "GBR", "FRA", "DEU", "JPN", "CAN", "AUS",
-  "ITA", "ESP", "MEX", "RUS", "KOR", "ARG", "COL", "CHL", "PER", "ZAF",
-  "NGA", "EGY", "TUR", "SAU", "IDN", "THA", "VNM", "PHL", "PAK", "SWE",
-  "NOR", "CHE", "NLD", "POL", "SGP", "NZL", "ISR", "IRN", "UKR", "KEN",
-  "MAR", "ETH", "MYS", "IRL", "PRT", "GRC", "AUT", "BEL", "DNK", "FIN",
-]);
-
-const POPULAR_CITIES = new Set([
-  "new york", "new york city", "london", "tokyo", "paris", "los angeles",
-  "chicago", "singapore", "hong kong", "sydney", "toronto", "vancouver",
-  "seoul", "bangkok", "dubai", "mumbai", "delhi", "shanghai", "beijing",
-  "mexico city", "sao paulo", "buenos aires", "rio de janeiro", "berlin",
-  "madrid", "rome", "amsterdam", "zurich", "geneva", "istanbul", "cairo",
-  "lagos", "johannesburg", "manila", "jakarta", "kuala lumpur", "miami",
-  "san francisco", "boston", "seattle", "montreal", "melbourne", "auckland",
-  "osaka", "taipei", "barcelona", "milan", "munich", "vienna", "prague",
-  "lisbon", "dublin", "stockholm", "houston", "dallas", "atlanta", "denver",
-]);
-
 function fnv1a32(str) {
   let h = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) {
@@ -637,115 +617,37 @@ function unitHash(seedStr) {
   return (fnv1a32(seedStr) % 10000) / 10000;
 }
 
-function computePopularityTable(prompt) {
+// Reveal-page sample answers: one eligible answer from ranks 2–5 and one from
+// ranks 6–9. Picks are seeded by the prompt so a reload shows the same samples.
+const SAMPLE_BUCKETS = [
+  { label: "2–5", min: 2, max: 5 },
+  { label: "6–9", min: 6, max: 9 },
+];
+
+export function sampleAnswers(prompt) {
   const answers = Array.isArray(prompt?.answers) ? prompt.answers : [];
-  const n = answers.length;
-  if (n === 0) return [];
-  const baseSeed = `${prompt.id || ""}|${prompt.metric?.id || ""}|${prompt.title || ""}`;
-  const isCity = prompt.domain === "city";
-
-  const scored = answers.map((a, idx) => {
-    const name = String(a?.[0] || "");
-    const iso3 = String(a?.[1] || "").toUpperCase();
-    const normCity = normalizeText(baseCityName(name));
-    const famous = isCity
-      ? (POPULAR_CITIES.has(normCity) ? 1 : (POPULAR_ISO3.has(iso3) ? 0.35 : 0))
-      : (POPULAR_ISO3.has(iso3) ? 1 : 0);
-    const h1 = unitHash(`${baseSeed}|a|${iso3}|${name}`);
-    const h2 = unitHash(`${baseSeed}|b|${name}|${idx}`);
-    // Blend real-world recognizability with rank relevance and per-prompt jitter
-    const rankFactor = Math.exp(-idx / Math.max(2.5, n * 0.24));
-    const fameWeight = famous * (2.2 + 1.8 * h1);
-    const rankWeight = rankFactor * (1.1 + 1.2 * h2);
-    const baseWeight = 0.25 + 0.55 * unitHash(`${baseSeed}|c|${idx}`);
-    const weight = fameWeight + rankWeight + baseWeight;
-    return { answer: a, answerIndex: idx, weight };
+  const seed = `${prompt?.id || ""}|${prompt?.metric?.id || ""}|sample`;
+  const samples = [];
+  SAMPLE_BUCKETS.forEach((bucket, b) => {
+    const candidates = [];
+    answers.forEach((answer, answerIndex) => {
+      const rank = Number(answer?.[4]);
+      if (rank >= bucket.min && rank <= bucket.max) candidates.push({ answer, answerIndex });
+    });
+    if (!candidates.length) return;
+    const pick = candidates[Math.floor(unitHash(`${seed}|${b}`) * candidates.length) % candidates.length];
+    samples.push({ answer: pick.answer, answerIndex: pick.answerIndex, bucket: bucket.label });
   });
-
-  scored.sort((x, y) => y.weight - x.weight || x.answerIndex - y.answerIndex);
-
-  if (n === 1) {
-    return [{ answer: scored[0].answer, answerIndex: scored[0].answerIndex, pct: 100, pctLabel: "100%" }];
-  }
-
-  // Shape top shares into realistic human guess distributions (strictly descending)
-  const totalWeight = scored.reduce((s, r) => s + r.weight, 0) || 1;
-  const seedJit = unitHash(`${baseSeed}|dist`);
-
-  if (n === 2) {
-    const p1 = Math.max(54, Math.min(72, Math.round(56 + seedJit * 14)));
-    const p2 = 100 - p1;
-    return [
-      { answer: scored[0].answer, answerIndex: scored[0].answerIndex, pct: p1, pctLabel: `${p1}%` },
-      { answer: scored[1].answer, answerIndex: scored[1].answerIndex, pct: p2, pctLabel: `${p2}%` },
-    ];
-  }
-
-  // For N >= 3, target top-3 sum around 48%-72% (higher for small pools, lower for huge pools)
-  const poolScale = n <= 6 ? 0.74 : n <= 15 ? 0.66 : n <= 40 ? 0.60 : 0.54;
-  const targetTop3 = Math.round((poolScale + (seedJit - 0.5) * 0.12) * 100);
-  const clampedTop3 = Math.max(44, Math.min(76, targetTop3));
-
-  const w0 = scored[0].weight;
-  const w1 = scored[1].weight;
-  const w2 = scored[2].weight;
-  // Slightly sharpen ratios so top 3 are clearly distinct and strictly descending
-  const r0 = Math.pow(w0, 1.35);
-  const r1 = Math.pow(w1, 1.25);
-  const r2 = Math.pow(w2, 1.15);
-  const rSum = r0 + r1 + r2 || 1;
-
-  let p1 = Math.max(18, Math.round((r0 / rSum) * clampedTop3));
-  let p2 = Math.max(11, Math.round((r1 / rSum) * clampedTop3));
-  let p3 = Math.max(6, clampedTop3 - p1 - p2);
-
-  // Enforce strict descending order p1 > p2 > p3 >= 5 and sum <= 80
-  if (p2 >= p1) p2 = p1 - 2;
-  if (p3 >= p2) p3 = Math.max(5, p2 - 2);
-  if (p1 + p2 + p3 > 80) {
-    const excess = p1 + p2 + p3 - 80;
-    p1 = Math.max(p2 + 2, p1 - excess);
-  }
-
-  const remainingPct = Math.max(1, 100 - (p1 + p2 + p3));
-  const restWeight = scored.slice(3).reduce((s, r) => s + r.weight, 0) || 1;
-
-  return scored.map((entry, rank) => {
-    if (rank === 0) return { answer: entry.answer, answerIndex: entry.answerIndex, pct: p1, pctLabel: `${p1}%` };
-    if (rank === 1) return { answer: entry.answer, answerIndex: entry.answerIndex, pct: p2, pctLabel: `${p2}%` };
-    if (rank === 2) return { answer: entry.answer, answerIndex: entry.answerIndex, pct: p3, pctLabel: `${p3}%` };
-    const raw = (entry.weight / restWeight) * remainingPct;
-    const capped = Math.min(p3 - 1, raw);
-    const rounded = Math.round(capped);
-    if (rounded < 1) {
-      return { answer: entry.answer, answerIndex: entry.answerIndex, pct: 0, pctLabel: "<1%" };
-    }
-    return { answer: entry.answer, answerIndex: entry.answerIndex, pct: rounded, pctLabel: `${rounded}%` };
-  });
+  return samples;
 }
 
-export function popularAnswers(prompt, limit = 3) {
-  const table = computePopularityTable(prompt);
-  const k = Math.max(0, Math.min(limit, table.length));
-  return table.slice(0, k);
-}
-
-// Reveal-page top guesses: 3 rows total. If the player picked one of the top 3
-// commonly guessed answers, all 3 popular answers show (the player's is tagged
-// "you"). If they picked something else, show only 2 popular examples so the
-// player's own row stays the third and final row.
-export function popularAnswerView(prompt, result) {
-  const top = popularAnswers(prompt, 3);
+// Reveal list: the samples, plus the player's own answer when it is not one of
+// them. Samples are always shown, so the list stays at three rows at most.
+export function sampleAnswerView(prompt, result) {
+  const samples = sampleAnswers(prompt);
   const scoredIdx = result && result.status === "scored" && Number.isInteger(result.answerIndex)
     ? result.answerIndex : -1;
-  const userInPopular = scoredIdx >= 0 && top.some(item => item.answerIndex === scoredIdx);
-  const userOutside = scoredIdx >= 0 && !userInPopular;
-  return { popular: userOutside ? top.slice(0, 2) : top, userInPopular, userOutside };
-}
-
-export function seededAnswerPct(prompt, answerIndex) {
-  const table = computePopularityTable(prompt);
-  const hit = table.find(entry => entry.answerIndex === answerIndex);
-  if (!hit) return { pct: 0, pctLabel: "<1%" };
-  return { pct: hit.pct, pctLabel: hit.pctLabel };
+  const userInSamples = scoredIdx >= 0 && samples.some(item => item.answerIndex === scoredIdx);
+  const userOutside = scoredIdx >= 0 && !userInSamples;
+  return { samples, userInSamples, userOutside };
 }

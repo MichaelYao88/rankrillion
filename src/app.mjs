@@ -5,7 +5,7 @@ import {
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
-  popularAnswerView, seededAnswerPct,
+  sampleAnswerView,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -1328,15 +1328,14 @@ function resetJourneyBackdrop() {
   setTravelerReset(el);
 }
 
-function popularAnswerRow(item, prompt, userIdx) {
+function sampleAnswerRow(item, prompt) {
   const a = item.answer;
   const tierIdx = a[6];
   const tier = TIERS[tierIdx];
-  const isUser = userIdx === item.answerIndex;
-  return `<li class="rank-row ${isUser ? "is-user" : ""}">
-    <span class="rank-pop" title="Share of players who picked this">${esc(item.pctLabel)}</span>
+  return `<li class="rank-row">
+    <span class="rank-pop" title="Sample answer from ranks ${esc(item.bucket)}">#${esc(item.bucket)}</span>
     <span class="rank-flag">${esc(a[2])}</span>
-    <span class="rank-name">${esc(a[0])}<span class="rank-sub">#${a[4]}</span>${isUser ? ' <span class="you-tag">you</span>' : ""}</span>
+    <span class="rank-name">${esc(a[0])}<span class="rank-sub">#${a[4]}</span></span>
     <span class="rank-value">${esc(formatUnit(a[3], prompt))}</span>
     <span class="rank-tier tier-${tierIdx}" title="${esc(tier.name)}">${tier.glyph} <span class="rank-pts">+${formatDistance(a[5], { compact: isNarrow() })}</span></span>
   </li>`;
@@ -1350,13 +1349,11 @@ function renderReveal(fresh = false) {
   const tier = result.status === "scored" ? TIERS[result.tierIdx] : null;
   const isScored = result.status === "scored";
   const animateJourney = isScored && fresh && !prefersReducedMotion();
-  const popularView = popularAnswerView(prompt, result);
-  const popular = popularView.popular;
-  const userInPopular = popularView.userInPopular;
-  const userShare = result.status === "scored" ? seededAnswerPct(prompt, result.answerIndex) : null;
-  const userRow = popularView.userOutside && prompt.answers[result.answerIndex]
+  const sampleView = sampleAnswerView(prompt, result);
+  const samples = sampleView.samples;
+  const userRow = sampleView.userOutside && prompt.answers[result.answerIndex]
     ? `<li class="rank-row is-user user-outside">
-        <span class="rank-pop" title="Share of players who picked this">${esc(userShare.pctLabel)}</span>
+        <span class="rank-pop"></span>
         <span class="rank-flag">${esc(prompt.answers[result.answerIndex][2])}</span>
         <span class="rank-name">${esc(prompt.answers[result.answerIndex][0])}<span class="rank-sub">#${prompt.answers[result.answerIndex][4]}</span> <span class="you-tag">you</span></span>
         <span class="rank-value">${esc(formatUnit(prompt.answers[result.answerIndex][3], prompt))}</span>
@@ -1401,9 +1398,9 @@ function renderReveal(fresh = false) {
         </div>
       </div>
       <div class="top-list">
-        <div class="list-head"><span>Most popular answer${popular.length === 1 ? "" : "s"}</span><span>Value</span></div>
+        <div class="list-head"><span>Sample answer${samples.length === 1 ? "" : "s"}</span><span>Value</span></div>
         <ol class="rank-list">
-          ${popular.map(item => popularAnswerRow(item, prompt, result.status === "scored" ? result.answerIndex : -1)).join("")}
+          ${samples.map(item => sampleAnswerRow(item, prompt)).join("")}
           ${userRow}
         </ol>
       </div>
