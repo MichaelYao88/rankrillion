@@ -765,6 +765,29 @@ test("sampleAnswers picks one answer from ranks 2–5 and one from ranks 6–9, 
   assert.equal(first.some(item => item.answerIndex === 0), false, "the #1 answer is never a sample");
 });
 
+test("sampleAnswers honors curated samplePicks within their rank bucket", () => {
+  const prompt = {
+    id: "2026-12-25-3",
+    domain: "country",
+    metric: { id: "who-ipv-lifetime" },
+    samplePicks: ["FIN"],
+    answers: [
+      ["Afghanistan", "AFG", "🇦🇫", 50.7, 1, 100, 0, []],
+      ["Bangladesh", "BGD", "🇧🇩", 48.8, 2, 85, 1, []],
+      ["Hungary", "HUN", "🇭🇺", 42.3, 3, 60, 2, []],
+      ["East Timor", "TLS", "🇹🇱", 40.5, 4, 60, 2, []],
+      ["Lebanon", "LBN", "🇱🇧", 39.2, 5, 60, 2, []],
+      ["Turkey", "TUR", "🇹🇷", 36.6, 6, 30, 3, []],
+      ["Finland", "FIN", "🇫🇮", 36.3, 7, 30, 3, []],
+      ["Romania", "ROU", "🇷🇴", 35.7, 8, 30, 3, []],
+      ["Palestine", "PSE", "🇵🇸", 34.2, 9, 30, 3, []],
+    ],
+  };
+  const samples = sampleAnswers(prompt);
+  assert.equal(samples[1].bucket, "6–9");
+  assert.equal(samples[1].answer[1], "FIN");
+});
+
 test("sampleAnswerView keeps the reveal list to 3 rows total", () => {
   const prompt = {
     id: "2026-12-24-1",

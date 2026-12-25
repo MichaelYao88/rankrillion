@@ -823,7 +823,10 @@ function renderPrompt() {
 
   syncPromptViewportHeight();
   startTimer();
-  setTimeout(() => input.focus(), 20);
+  // Don't pop the on-screen keyboard automatically on touch devices; it hides
+  // part of the prompt. Desktop keeps autofocus for fast typing.
+  const touchDevice = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+  if (!touchDevice) setTimeout(() => input.focus(), 20);
 }
 
 function renderSuggestions(prompt, raw, container, input) {

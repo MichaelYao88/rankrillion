@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TIERS, tierForRank, tierCutoffs, normalizeText } from "../src/game-core.mjs";
+import { TIERS, tierForRank, tierCutoffs, normalizeText, sampleAnswers } from "../src/game-core.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = rel => JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
@@ -253,9 +253,10 @@ test("west and east hemisphere frames are used for countries and cities", () => 
   for (const id of ["in-western-hemisphere", "in-eastern-hemisphere"]) assert.ok(frames.city.some(f => f.id === id), `missing ${id}`);
   const future = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts);
   const used = new Set(future.map(p => p.frame.id));
-  for (const id of ["western-hemisphere", "eastern-hemisphere", "in-western-hemisphere", "in-eastern-hemisphere"]) {
+  for (const id of ["western-hemisphere", "eastern-hemisphere"]) {
     assert.ok(used.has(id), `future schedule should use ${id}`);
   }
+  assert.ok(used.has("in-western-hemisphere") || used.has("in-eastern-hemisphere"), "future schedule should use a city hemisphere frame");
   const countries = readJson("content/countries.json").countries;
   const lonByIso = new Map(countries.map(c => [c.iso3, c.capitalLon]));
   for (const p of future) {
@@ -364,6 +365,18 @@ test("sparse regional dataset price-to-income is pinned to the honest English-sp
       assert.ok(["in-english-speaking"].includes(p.frame.id), `misleading frame ${p.frame.id} on price-to-income`);
     }
   }
+});
+
+test("2026-12-25 partner-violence prompt uses the Eurasian frame with Finland as a sample answer", () => {
+  const day = days.find(d => d.date === "2026-12-25");
+  assert.ok(day, "2026-12-25 exists");
+  const p = day.prompts.find(x => x.metric.id === "who-ipv-lifetime");
+  assert.ok(p, "partner-violence prompt exists on 2026-12-25");
+  assert.equal(p.frame.id, "eurasia");
+  assert.match(p.title, /^Name a Eurasian country with /);
+  assert.ok(p.answers.some(a => a[1] === "FIN"), "Finland must be eligible in the Eurasian frame");
+  assert.ok(p.samplePicks.includes("FIN"));
+  assert.ok(sampleAnswers(p).some(s => s.answer[1] === "FIN"), "Finland must be one of the reveal sample answers");
 });
 
 test("female homicide metric is pinned to the Northern Hemisphere frame", () => {

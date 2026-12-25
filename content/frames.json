@@ -740,6 +740,14 @@
       "club": "east-southeast-asia",
       "label": "East and Southeast Asian countries",
       "articleNoun": "an East and Southeast Asian country"
+    },
+    {
+      "id": "eurasia",
+      "domain": "country",
+      "type": "club",
+      "club": "eurasia",
+      "label": "Eurasian countries",
+      "articleNoun": "a Eurasian country"
     }
   ],
   "city": [
@@ -1282,6 +1290,14 @@
       "countryFrame": "east-southeast-asia",
       "label": "East and Southeast Asian cities",
       "articleNoun": "an East and Southeast Asian city"
+    },
+    {
+      "id": "in-eurasia",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "eurasia",
+      "label": "Eurasian cities",
+      "articleNoun": "a Eurasian city"
     }
   ]
 }

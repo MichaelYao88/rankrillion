@@ -582,6 +582,15 @@
       "contextOnly": false
     },
     {
+      "id": "eurasia",
+      "domain": "country",
+      "label": "Eurasian countries",
+      "rule": "Countries in Europe or Asia, including transcontinental countries (93)",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
       "id": "cities",
       "domain": "city",
       "label": "cities worldwide",
@@ -1110,6 +1119,15 @@
       "rule": "UN M49 Eastern Asia and South-eastern Asia combined (16 countries)",
       "source": "UN Statistics Division, M49 standard country or area codes",
       "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
+      "contextOnly": false
+    },
+    {
+      "id": "in-eurasia",
+      "domain": "city",
+      "label": "Eurasian cities",
+      "rule": "Countries in Europe or Asia, including transcontinental countries (93)",
+      "source": "rankd country attributes table (World Bank country metadata), 2026",
+      "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
       "contextOnly": false
     }
   ],

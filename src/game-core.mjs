@@ -627,6 +627,7 @@ const SAMPLE_BUCKETS = [
 export function sampleAnswers(prompt) {
   const answers = Array.isArray(prompt?.answers) ? prompt.answers : [];
   const seed = `${prompt?.id || ""}|${prompt?.metric?.id || ""}|sample`;
+  const picks = Array.isArray(prompt?.samplePicks) ? prompt.samplePicks.map(p => String(p || "").toUpperCase()).filter(Boolean) : [];
   const samples = [];
   SAMPLE_BUCKETS.forEach((bucket, b) => {
     const candidates = [];
@@ -635,7 +636,12 @@ export function sampleAnswers(prompt) {
       if (rank >= bucket.min && rank <= bucket.max) candidates.push({ answer, answerIndex });
     });
     if (!candidates.length) return;
-    const pick = candidates[Math.floor(unitHash(`${seed}|${b}`) * candidates.length) % candidates.length];
+    const curated = picks.length
+      ? candidates.find(({ answer }) =>
+          picks.includes(String(answer?.[1] || "").toUpperCase()) ||
+          picks.some(p => normalizeText(p) === normalizeText(answer?.[0])))
+      : null;
+    const pick = curated || candidates[Math.floor(unitHash(`${seed}|${b}`) * candidates.length) % candidates.length];
     samples.push({ answer: pick.answer, answerIndex: pick.answerIndex, bucket: bucket.label });
   });
   return samples;

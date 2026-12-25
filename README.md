@@ -45,9 +45,9 @@ content/
   countries.json         196-country snapshot from rankd country_attributes.csv
   catalog.json           normalized metric rows from rankd (96 country + 21 city = 117 metrics; 26 sensitive), including derived McDonald's restaurant counts
   metrics.json           curated metric allowlist and prompt wording (sensitive flags)
-  frames.json            123 frame definitions (64 country incl. USA context-only + 59 city), including outside-*, east/west hemisphere, combined Asian regions, frameless and population-size frames with tooltips
+  frames.json            125 frame definitions (65 country incl. USA context-only + 60 city), including outside-*, east/west hemisphere, Eurasia, combined Asian regions, frameless and population-size frames with tooltips
   clubs.json             10 curated club/culture memberships (EU, OECD, NATO, Arab League, former communist, island nations, …)
-  regions.json           16 UN M49 subregions (East/Southeast/South/Central/Western Asia, African/European subregions, Central America, Caribbean) plus 3 combined Asian groupings (West+South, South+Southeast, East+Southeast)
+  regions.json           16 UN M49 subregions (East/Southeast/South/Central/Western Asia, African/European subregions, Central America, Caribbean) plus 3 combined Asian groupings (West+South, South+Southeast, East+Southeast) and Eurasia (Europe+Asia incl. transcontinental)
   featured.json          featured metric+frame pairs (McDonald's count with large / mid-size-or-larger / mid-size-or-smaller)
   country-aliases.json   common country name aliases
   city-aliases.json      common city aliases
