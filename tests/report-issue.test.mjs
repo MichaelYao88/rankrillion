@@ -14,7 +14,7 @@ const read = rel => fs.readFileSync(path.join(root, rel), "utf8");
 const encoded = value => encodeURIComponent(String(value)).length;
 
 const env = {
-  url: "https://michaelyao88.github.io/rankrillion/?d=2026-12-24",
+  url: "https://rankrillion.com/?d=2026-12-24",
   viewport: "390×844",
   userAgent: "Mozilla/5.0 TestBrowser/1.0",
   appVersion: APP_VERSION,
@@ -189,7 +189,7 @@ test("buildReportText includes type, description, optional email and diagnostics
   assert.match(text, /The results card overflows on a small phone\./);
   assert.match(text, /player@example\.com/);
   assert.match(text, /### Diagnostics/);
-  assert.match(text, /URL: https:\/\/michaelyao88\.github\.io\/rankrillion\/\?d=2026-12-24/);
+  assert.match(text, /URL: https:\/\/rankrillion\.com\/\?d=2026-12-24/);
   assert.doesNotMatch(text, /mailto:/i);
 
   const noEmail = buildReportText({ type: "bug", description: "Crashes", diagnostics });
@@ -236,7 +236,7 @@ test("createReportPayload truncates a long description for GitHub but keeps Copy
   assert.equal(payload.descriptionTruncated, true);
   assert.ok(encoded(payload.body) <= MAX_ENCODED_BODY);
   assert.match(payload.body, /description truncated to fit GitHub/);
-  assert.match(payload.body, /URL: https:\/\/michaelyao88\.github\.io\/rankrillion/);
+  assert.match(payload.body, /URL: https:\/\/rankrillion\.com/);
   assert.match(payload.body, /Round: 3 of 7/);
   assert.ok(payload.copyText.includes(description));
   assert.equal(payload.copyText.includes("description truncated to fit GitHub"), false);

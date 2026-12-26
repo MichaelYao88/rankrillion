@@ -1642,7 +1642,7 @@ async function boot() {
   window.addEventListener("resize", syncPromptViewportHeight);
   try {
     shareUrl = location.protocol === "file:"
-      ? "https://michaelyao88.github.io/rankrillion/"
+      ? "https://rankrillion.com/"
       : location.origin + location.pathname.replace(/index\.html$/, "");
     const [sched, pl, bt, wm] = await Promise.all([
       getJson("./data/schedule.json"),
