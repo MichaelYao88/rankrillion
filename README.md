@@ -4,7 +4,7 @@
 
 Rankrillion is a daily data-ranking game built from the [rankd](https://github.com/MichaelYao88/rankd) country and city tables. Prompts read **“Name a ___ with ___”**: the blank is an optional **frame** (who qualifies) and the rest is a **metric** plus direction. You name any eligible country or city — its rank on the metric decides your tier. Some prompts are frameless, some use broad frames like *outside Europe*, and every framed prompt excludes the metric's #1 answer so the same metric never repeats the same leaderboard.
 
-Live site: **https://michaelyao88.github.io/rankrillion/**
+Live site: **https://rankrillion.com/**
 
 ## How scoring works
 
