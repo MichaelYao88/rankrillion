@@ -258,7 +258,8 @@
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "tooltip": "Mid-size or larger = population 10 million or more (World Bank, 2024).",
       "term": "mid-size or larger",
-      "weight": 3
+      "weight": 3,
+      "scheduleOnly": true
     },
     {
       "id": "mid-size-or-smaller",
@@ -309,7 +310,8 @@
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "tooltip": "Large = population over 50 million (World Bank, 2024).",
       "term": "large",
-      "weight": 3
+      "weight": 3,
+      "scheduleOnly": true
     },
     {
       "id": "giant-countries",
@@ -327,6 +329,24 @@
       "tooltip": "Giant = population over 100 million (World Bank, 2024).",
       "term": "giant",
       "weight": 3
+    },
+    {
+      "id": "large-countries",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "population",
+      "op": ">",
+      "value": 40000000,
+      "label": "large countries",
+      "articleNoun": "a large country",
+      "rule": "Population over 40 million (World Bank, 2024)",
+      "ruleShort": "population > 40 million",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "tooltip": "Large = population over 40 million (World Bank, 2024).",
+      "term": "large",
+      "weight": 3,
+      "outputOnly": true
     },
     {
       "id": "monarchies",

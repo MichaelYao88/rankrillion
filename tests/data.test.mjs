@@ -233,7 +233,7 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
     assert.equal(p.metric.direction, "low");
     assert.equal(p.answers.some(a => a[3] === 0), false, "McDonald's prompt must only include countries with at least one");
   }
-  for (const frameId of ["big-countries", "mid-size-or-larger", "mid-size-or-smaller"]) {
+  for (const frameId of ["large-countries", "mid-size-or-smaller"]) {
     assert.ok(mcd.some(p => p.frame.id === frameId), `featured McDonald's prompt missing frame ${frameId}`);
   }
   const sized = all.filter(p => p.frame.tooltip && p.frame.term);
@@ -242,14 +242,49 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
     assert.ok(p.title.toLowerCase().includes(p.frame.term.toLowerCase()), `${p.title} should include tooltip term ${p.frame.term}`);
     assert.match(p.frame.tooltip, /World Bank, 2024/);
   }
+  // The legacy mid-size-or-larger / >50M frames may remain only in frozen
+  // archive days; future days use the single large (>40M) frame.
+  const future = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts);
   // giant-countries (population > 100M) has fewer than 18 members, so it is
   // intentionally unschedulable under the 18-answer minimum.
-  for (const frameId of ["mid-size-countries", "mid-size-or-larger", "mid-size-or-smaller", "big-countries", "small-countries"]) {
-    assert.ok(all.some(p => p.frame.id === frameId), `size frame ${frameId} should appear in the schedule`);
+  for (const frameId of ["mid-size-countries", "mid-size-or-smaller", "large-countries", "small-countries"]) {
+    assert.ok(future.some(p => p.frame.id === frameId), `size frame ${frameId} should appear in future days`);
   }
+  assert.equal(future.some(p => p.frame.id === "mid-size-or-larger"), false, "future days must not use the retired mid-size-or-larger frame");
+  assert.equal(future.some(p => p.frame.id === "big-countries"), false, "future days must not use the legacy >50M big-countries frame");
+  assert.equal(future.some(p => /mid-size or larger/i.test(p.title)), false, "future days must not say mid-size or larger");
   // Microstates were retired and repaired out of every day.
   const allDays = days.flatMap(d => d.prompts);
   assert.equal(allDays.some(p => p.frame.id === "microstates"), false, "microstates must not appear in any day");
+});
+
+test("large countries uses the >40M frame and adds the 40–50M countries", () => {
+  const frames = readJson("content/frames.json");
+  const large = frames.country.find(f => f.id === "large-countries");
+  assert.equal(large.value, 40000000);
+  assert.equal(large.rule, "Population over 40 million (World Bank, 2024)");
+  const largePrompts = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts).filter(p => p.frame.id === "large-countries");
+  assert.ok(largePrompts.length >= 5, `expected several future large-country prompts, got ${largePrompts.length}`);
+  for (const p of largePrompts) {
+    assert.match(p.title, /^Name a large country with /, p.title);
+    assert.equal(p.frame.rule, "Population over 40 million (World Bank, 2024)");
+    assert.match(p.frame.tooltip, /over 40 million/);
+  }
+  const autismDay = days.find(d => d.date === "2027-01-06");
+  const autism = autismDay.prompts.find(p => p.metric.id === "autism");
+  assert.ok(autism, "2027-01-06 autism prompt exists");
+  assert.equal(autism.frame.id, "large-countries");
+  assert.match(autism.title, /^Name a large country with the highest estimated autism rate\.$/);
+  assert.equal(autism.eligible, 38);
+  const isos = new Set(autism.answers.map(a => a[1]));
+  for (const iso3 of ["ESP", "DZA", "IRQ", "ARG", "AFG", "CAN", "YEM"]) {
+    assert.ok(isos.has(iso3), `${iso3} should be included in the >40M large frame`);
+  }
+  assert.equal(isos.has("POL"), false, "Poland (36.6M) is below the >40M threshold");
+  assert.equal(isos.has("MAR"), false, "Morocco (38.1M) is below the >40M threshold");
+  const mcd = days.find(d => d.date === "2027-01-03").prompts.find(p => p.metric.id === "mcdonalds-restaurants-2024");
+  assert.equal(mcd.frame.id, "large-countries");
+  assert.match(mcd.title, /^Name a large country with the fewest McDonald's restaurants/);
 });
 
 test("combined South, Southeast and East Asian region frames are in rotation", () => {

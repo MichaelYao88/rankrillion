@@ -657,9 +657,11 @@ function unitHash(seedStr) {
   return (fnv1a32(seedStr) % 10000) / 10000;
 }
 
-// Reveal-page sample answers: one eligible answer from ranks 2–5 and one from
-// ranks 6–9. Picks are seeded by the prompt so a reload shows the same samples.
+// Reveal-page sample answers: the #1 answer, one eligible answer from ranks
+// 2–5, and one from ranks 6–9. Picks are seeded by the prompt so a reload shows
+// the same samples.
 const SAMPLE_BUCKETS = [
+  { label: "#1", min: 1, max: 1 },
   { label: "2–5", min: 2, max: 5 },
   { label: "6–9", min: 6, max: 9 },
 ];
@@ -688,7 +690,7 @@ export function sampleAnswers(prompt) {
 }
 
 // Reveal list: the samples, plus the player's own answer when it is not one of
-// them. Samples are always shown, so the list stays at three rows at most.
+// them. Samples are always shown, so the list stays at four rows at most.
 export function sampleAnswerView(prompt, result) {
   const samples = sampleAnswers(prompt);
   const scoredIdx = result && result.status === "scored" && Number.isInteger(result.answerIndex)

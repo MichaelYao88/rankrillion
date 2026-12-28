@@ -161,9 +161,8 @@ test("frames are well formed and uniquely identified", () => {
   const sizeFrames = {
     "small-countries": /under 10 million/,
     "mid-size-countries": /10–50 million/,
-    "mid-size-or-larger": /10 million or more/,
     "mid-size-or-smaller": /50 million or less/,
-    "big-countries": /over 50 million/,
+    "large-countries": /over 40 million/,
     "giant-countries": /over 100 million/,
   };
   for (const [id, expected] of Object.entries(sizeFrames)) {
@@ -180,14 +179,28 @@ test("frames are well formed and uniquely identified", () => {
   assert.equal(mid.op, "range");
   assert.equal(mid.min, 10000000);
   assert.equal(mid.max, 50000000);
-  assert.equal(frames.country.find(x => x.id === "mid-size-or-larger").op, ">=");
-  assert.equal(frames.country.find(x => x.id === "mid-size-or-larger").value, 10000000);
+  // Legacy scheduling frames stay in the config so the seeded schedule is stable,
+  // but they are hidden from sources and upgraded out of future days.
+  const legacyMid = frames.country.find(x => x.id === "mid-size-or-larger");
+  assert.equal(legacyMid.op, ">=");
+  assert.equal(legacyMid.value, 10000000);
+  assert.equal(legacyMid.scheduleOnly, true);
+  const legacyBig = frames.country.find(x => x.id === "big-countries");
+  assert.equal(legacyBig.value, 50000000);
+  assert.equal(legacyBig.scheduleOnly, true);
+  const large = frames.country.find(x => x.id === "large-countries");
+  assert.equal(large.op, ">");
+  assert.equal(large.value, 40000000);
+  assert.equal(large.articleNoun, "a large country");
+  assert.equal(large.term, "large");
+  assert.equal(large.outputOnly, true);
   assert.equal(frames.country.find(x => x.id === "mid-size-or-smaller").op, "<=");
   assert.equal(frames.country.find(x => x.id === "mid-size-or-smaller").value, 50000000);
   const featured = readJson("content/featured.json");
   assert.ok(featured.minDay >= 2);
   assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "mid-size-or-larger"));
   assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "big-countries"));
+  assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "large-countries"));
   assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "mid-size-or-smaller"));
   for (const base of ["europe", "asia", "africa", "north-america", "south-america", "oceania"]) {
     const f = frames.country.find(x => x.id === "outside-" + base);

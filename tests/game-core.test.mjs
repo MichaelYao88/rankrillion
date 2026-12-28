@@ -757,7 +757,7 @@ test("cumulativeKm sums only scored prompts strictly before upToExclusive", () =
   assert.equal(cumulativeKm(results), 24_500);
 });
 
-test("sampleAnswers picks one answer from ranks 2–5 and one from ranks 6–9, deterministically", () => {
+test("sampleAnswers picks the #1 answer plus one from ranks 2–5 and one from ranks 6–9, deterministically", () => {
   const prompt = {
     id: "2026-12-24-1",
     domain: "country",
@@ -778,13 +778,15 @@ test("sampleAnswers picks one answer from ranks 2–5 and one from ranks 6–9, 
   };
   const first = sampleAnswers(prompt);
   assert.deepEqual(first, sampleAnswers(prompt));
-  assert.equal(first.length, 2);
-  assert.equal(first[0].bucket, "2–5");
-  assert.equal(first[1].bucket, "6–9");
-  assert.ok([2, 3, 4, 5].includes(prompt.answers[first[0].answerIndex][4]));
-  assert.ok([6, 7, 8, 9].includes(prompt.answers[first[1].answerIndex][4]));
+  assert.equal(first.length, 3);
+  assert.equal(first[0].bucket, "#1");
+  assert.equal(first[1].bucket, "2–5");
+  assert.equal(first[2].bucket, "6–9");
+  assert.equal(first[0].answerIndex, 0);
+  assert.equal(prompt.answers[first[0].answerIndex][4], 1);
+  assert.ok([2, 3, 4, 5].includes(prompt.answers[first[1].answerIndex][4]));
+  assert.ok([6, 7, 8, 9].includes(prompt.answers[first[2].answerIndex][4]));
   for (const item of first) assert.equal(prompt.answers[item.answerIndex], item.answer);
-  assert.equal(first.some(item => item.answerIndex === 0), false, "the #1 answer is never a sample");
 });
 
 test("sampleAnswers honors curated samplePicks within their rank bucket", () => {
@@ -806,11 +808,12 @@ test("sampleAnswers honors curated samplePicks within their rank bucket", () => 
     ],
   };
   const samples = sampleAnswers(prompt);
-  assert.equal(samples[1].bucket, "6–9");
-  assert.equal(samples[1].answer[1], "FIN");
+  assert.equal(samples[0].bucket, "#1");
+  assert.equal(samples[2].bucket, "6–9");
+  assert.equal(samples[2].answer[1], "FIN");
 });
 
-test("sampleAnswerView keeps the reveal list to 3 rows total", () => {
+test("sampleAnswerView keeps the reveal list to 4 rows total", () => {
   const prompt = {
     id: "2026-12-24-1",
     domain: "country",
@@ -830,23 +833,25 @@ test("sampleAnswerView keeps the reveal list to 3 rows total", () => {
   };
   const samples = sampleAnswers(prompt);
   const inside = sampleAnswerView(prompt, { status: "scored", answerIndex: samples[0].answerIndex });
-  assert.equal(inside.samples.length, 2);
+  assert.equal(inside.samples.length, 3);
   assert.equal(inside.userInSamples, true);
   assert.equal(inside.userOutside, false);
   const outsideIdx = prompt.answers.findIndex((_, i) => !samples.some(s => s.answerIndex === i));
   const outside = sampleAnswerView(prompt, { status: "scored", answerIndex: outsideIdx });
-  assert.equal(outside.samples.length, 2);
+  assert.equal(outside.samples.length, 3);
   assert.equal(outside.userInSamples, false);
   assert.equal(outside.userOutside, true);
   assert.deepEqual(outside.samples, samples);
   const missed = sampleAnswerView(prompt, { status: "timeout", points: 0 });
-  assert.equal(missed.samples.length, 2);
+  assert.equal(missed.samples.length, 3);
   assert.equal(missed.userOutside, false);
 });
 
 test("sampleAnswers handles small answer pools cleanly", () => {
   const one = sampleAnswers({ id: "p1", domain: "country", metric: { id: "m1" }, answers: [["Japan", "JPN", "🇯🇵", 1, 1, 100, 0, []]] });
-  assert.deepEqual(one, []);
+  assert.equal(one.length, 1);
+  assert.equal(one[0].bucket, "#1");
+  assert.equal(one[0].answer[0], "Japan");
   const four = sampleAnswers({
     id: "p2", domain: "country", metric: { id: "m2" },
     answers: [
@@ -856,8 +861,9 @@ test("sampleAnswers handles small answer pools cleanly", () => {
       ["Greece", "GRC", "🇬🇷", 7, 4, 60, 2, []],
     ],
   });
-  assert.equal(four.length, 1);
-  assert.equal(four[0].bucket, "2–5");
+  assert.equal(four.length, 2);
+  assert.equal(four[0].bucket, "#1");
+  assert.equal(four[1].bucket, "2–5");
   assert.deepEqual(sampleAnswers({ id: "p0", answers: [] }), []);
 });
 

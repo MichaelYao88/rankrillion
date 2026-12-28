@@ -156,7 +156,7 @@
       "rule": "Population 10 million or more (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "contextOnly": false
+      "contextOnly": true
     },
     {
       "id": "mid-size-or-smaller",
@@ -183,13 +183,22 @@
       "rule": "Population over 50 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "contextOnly": false
+      "contextOnly": true
     },
     {
       "id": "giant-countries",
       "domain": "country",
       "label": "giant countries",
       "rule": "Population over 100 million (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
+      "id": "large-countries",
+      "domain": "country",
+      "label": "large countries",
+      "rule": "Population over 40 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "contextOnly": false
