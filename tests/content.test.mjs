@@ -387,6 +387,12 @@ test("static pages reference existing local assets and scripts parse", () => {
   assert.match(app, /data-tooltip=/);
   assert.match(app, /id="nextDiveBtn"/);
   assert.match(app, /Unlock unlimited/);
+  const preview = fs.readFileSync(path.join(root, "src", "preview.mjs"), "utf8");
+  assert.match(preview, /formatUnit/);
+  assert.match(preview, /p\.answers\[0\]/);
+  assert.match(preview, /#1/);
+  assert.match(preview, /preview-top/);
+  assert.match(css, /\.preview-top\b/);
   assert.match(css, /\.menu-panel/);
   assert.match(css, /\.unlock-overlay/);
   assert.match(fs.readFileSync(path.join(root, "src", "how-to-play.html"), "utf8"), /hover|tooltip/i);

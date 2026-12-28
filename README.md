@@ -131,7 +131,7 @@ Scheduler rules currently: pair `(metric, frame)` never repeats in the 30-day sc
 
 One more rule keeps prompts honest about coverage: a metric whose rows cover only a geographic subset is pinned to a **scope frame** detected from the actual rows — US-only city metrics (`us-city-obesity`, `us-city-life-expectancy`, `us-metro-median-home-price`) get “US cities”, and `holocaust-jewish-losses` (Europe-only countries) gets “European countries” — so they never appear frameless or under a broader frame that hides their scope; city metrics whose rows are worldwide keep the frameless city frame (the “OECD cities” *label* on `city-population-density` / `city-days-above-35` is not trusted). An explicit `scopeFrame` on a metric (e.g. Northern Hemisphere female homicide) is treated as a chosen frame and still has to pass the #1-exclusion rule.
 
-A future-days preview archive lives at `src/preview.html`: it lists the scheduled questions for days after today (UTC) and links straight into each day via `?d=YYYY-MM-DD`.
+A future-days preview archive lives at `src/preview.html`: it lists the scheduled questions and each prompt’s #1 answer for days after today (UTC) and links straight into each day via `?d=YYYY-MM-DD`.
 
 ## Deployment
 

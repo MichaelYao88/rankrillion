@@ -1052,7 +1052,16 @@ body.journey-landed .journey-hud { opacity: 0; }
 .preview-play { padding: 9px 13px; font-size: 0.82rem; }
 .preview-prompts { margin: 0; padding-left: 22px; display: grid; gap: 8px; color: #d7dfec; }
 .preview-prompt { line-height: 1.45; }
+.preview-prompt-line { display: block; }
 .preview-domain { display: inline-block; font-family: var(--font-pixel); font-size: 0.55rem; letter-spacing: 0.06em; color: var(--teal); text-transform: uppercase; margin-right: 8px; min-width: 54px; }
+.preview-top { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; margin: 4px 0 0 62px; font-size: 0.84rem; color: var(--muted); }
+.preview-top-rank { font-family: var(--font-pixel); font-size: 0.55rem; color: var(--gold-soft); letter-spacing: 0.04em; }
+.preview-top-flag { font-size: 0.95em; }
+.preview-top-name { color: #eef3fb; font-weight: 600; }
+.preview-top-value { color: var(--teal); }
+@media (max-width: 560px) {
+  .preview-top { margin-left: 0; }
+}
 
 /* Sources */
 #sources { scroll-margin-top: 18px; }
