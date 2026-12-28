@@ -451,29 +451,30 @@ test("city homicide merges Wikipedia worldwide with UNODC 2023 city rates; the m
   }
 });
 
-test("2027-01-02 autism prompt uses the richer (>$35k) frame including Germany, Finland and Australia", () => {
+test("2027-01-02 autism prompt uses the richer (>$40k) frame including Germany, Finland and Australia", () => {
   const day = days.find(d => d.date === "2027-01-02");
   assert.ok(day, "2027-01-02 exists");
   const p = day.prompts.find(x => x.metric.id === "autism");
   assert.ok(p, "autism prompt exists on 2027-01-02");
   assert.equal(p.frame.id, "richer");
   assert.match(p.title, /^Name a richer country with the highest estimated autism rate\.$/);
-  assert.equal(p.frame.rule, "GDP per capita over $35,000 (World Bank, 2024)");
+  assert.equal(p.frame.rule, "GDP per capita over $40,000 (World Bank, 2024)");
   assert.ok(p.eligible >= 18, `needs at least 18 eligible answers, got ${p.eligible}`);
-  assert.equal(p.eligible, 32);
+  assert.equal(p.eligible, 27);
   for (const iso3 of ["DEU", "FIN", "AUS"]) {
     assert.ok(p.answers.some(a => a[1] === iso3), `${iso3} should be eligible`);
   }
-  for (const iso3 of ["USA", "CAN", "KOR", "FRA", "GBR", "ITA", "ESP", "NZL"]) {
+  for (const iso3 of ["USA", "CAN", "FRA", "GBR", "ITA", "NZL", "NLD", "CHE"]) {
     assert.ok(p.answers.some(a => a[1] === iso3), `${iso3} should be eligible in the richer frame`);
   }
-  assert.equal(p.answers.some(a => a[1] === "BRN"), false, "Brunei ($33,153) is excluded by the >$35k threshold");
-  assert.equal(p.answers.some(a => a[1] === "JPN"), false, "Japan ($33,797) is excluded by the >$35k threshold");
+  for (const iso3 of ["BRN", "JPN", "KOR", "ESP"]) {
+    assert.equal(p.answers.some(a => a[1] === iso3), false, `${iso3} is below the >$40k threshold`);
+  }
   assert.equal(day.prompts.some(x => x.metric.id === "autism" && x.frame.id === "landlocked"), false);
   const frames = readJson("content/frames.json");
   const richer = frames.country.find(f => f.id === "richer");
   assert.ok(richer && richer.swapOnly === true);
-  assert.equal(richer.value, 35000);
+  assert.equal(richer.value, 40000);
 });
 
 test("curated schedule swaps put the new metrics into the current days", () => {

@@ -36,7 +36,7 @@
       "id": "richer",
       "domain": "country",
       "label": "richer countries",
-      "rule": "GDP per capita over $35,000 (World Bank, 2024)",
+      "rule": "GDP per capita over $40,000 (World Bank, 2024)",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
       "contextOnly": false
