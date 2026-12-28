@@ -31,7 +31,8 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 - Any eligible answer scores; country prompts need at least 18 eligible answers and city prompts need at least 36 (up to 1,500; large city tables are percentage-scaled).
 - **Sensitive topics are unlocked and heavily scheduled:** 2–3 of the 4 country prompts each day use sensitive datasets (crime, drugs, suicide, sexuality, religion, political opinion, mature data, and more), plus sensitive city metrics; the rest of the day is lighter. Prompt cards mark them with a **Sensitive topic** chip. Explicit child-abuse datasets are excluded.
 - After each accepted answer: tier, points, two high-scoring sample answers (seeded per prompt, no percentage share), and the metric source and caveat.
-- **Most average** and **Lowest** categories join the pool: “most average” prompts say “ranked most in the middle for …” and re-rank a metric by closeness to the field mean (one boring future prompt per metric category is swapped to Most average; city population/density are excluded), and “lowest” reverses a normally-high metric — today's puzzle carries both highest and lowest price-to-income.
+- **Lowest** category joins the pool: it reverses a normally-high metric — today's puzzle carries both highest and lowest price-to-income. Most-average prompts were removed.
+- **Missing-country bonus:** typing a real country that should be in the table but isn’t (e.g. Taiwan, Hong Kong, Greenland) notes that it’s missing from the dataset and adds **+10 seconds** once per prompt.
 - **Size tooltips:** population-size terms in titles and frame labels are dotted; hover or focus shows the exact World Bank 2024 cut (e.g. “Large = population over 50 million”).
 - Same prompts for everyone, rolled over at 00:00 UTC.
 - No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v7:<date>`).
@@ -140,4 +141,4 @@ A future-days preview archive lives at `src/preview.html`: it lists the schedule
 - Format inspired by [Krillion](https://krillion.io); Rankrillion has its own prompts, data, scoring model and visuals.
 - Tier names are meme labels, not endorsements.
 - No licence file has been chosen yet. Treat the repo as all-rights-reserved until a licence is added.
-- Taiwan is excluded from the 196-country table for v1 because it is absent from rankd's `country_attributes.csv`; see `PLAN.md`.
+- Taiwan is excluded from the 196-country table for v1 because it is absent from rankd's `country_attributes.csv`; typing it in a country prompt adds +10 seconds and notes the omission. See `PLAN.md`.

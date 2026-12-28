@@ -374,18 +374,10 @@ test("sparse regional dataset price-to-income is pinned to the honest English-sp
   }
 });
 
-test("most-average and lowest category variants are in the schedule", () => {
+test("most-middle prompts are removed; lowest price-to-income remains alongside highest", () => {
   const all = days.flatMap(day => day.prompts);
-  const avg = all.filter(p => p.variant === "most-average");
-  assert.ok(avg.length >= 10, `expected a most-average prompt in each category, got ${avg.length}`);
-  assert.ok(avg.every(p => p.metric.category === "Most average"), "most-average prompts use the Most average category");
-  assert.equal(avg.some(p => p.domain === "city" && /population/.test(p.metric.id)), false, "no most-average population prompt for cities");
-  assert.ok(new Set(avg.map(p => p.baseCategory)).size >= 10, "most-average spans many metric categories");
-  for (const p of avg) {
-    assert.match(p.title, / ranked most in the middle for /);
-    assert.equal(p.metric.direction, "middle", "most-average prompts score by middle distance, not high/low");
-    assert.ok(p.answers.length >= 18);
-  }
+  assert.equal(all.some(p => p.variant === "most-average"), false, "most-middle prompts should be gone");
+  assert.equal(all.some(p => /most in the middle|most average/i.test(p.title)), false, "no most-middle wording remains");
   const day = days.find(d => d.date === "2026-12-25");
   const pti = day.prompts.filter(p => p.metric.id === "city-price-to-income");
   const highest = pti.find(p => !p.variant);

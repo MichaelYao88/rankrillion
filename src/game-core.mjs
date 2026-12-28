@@ -328,6 +328,32 @@ export function matchAnswer(prompt, rawInput, places) {
 // arrays). `baseTables` is the optional per-metric base-table registry
 // ({ city: { metricId: ["ISO3|name", ...] }, country: { metricId: ["ISO3", ...] } });
 // when it is absent we never blame the frame and always use the dataset wording.
+// Real countries/territories a player may reasonably expect in the country
+// table but which are absent from the 196-country snapshot. Typing one grants
+// a small time bonus and an honest note instead of a generic rejection.
+export const MISSING_COUNTRIES = [
+  { name: "Taiwan", aliases: ["Republic of China", "ROC", "Chinese Taipei", "Formosa"] },
+  { name: "Hong Kong", aliases: ["Hong Kong SAR"] },
+  { name: "Macau", aliases: ["Macao", "Macau SAR"] },
+  { name: "Puerto Rico", aliases: [] },
+  { name: "Greenland", aliases: [] },
+  { name: "Western Sahara", aliases: [] },
+  { name: "Northern Cyprus", aliases: ["North Cyprus"] },
+  { name: "Somaliland", aliases: [] },
+  { name: "Cook Islands", aliases: [] },
+  { name: "Niue", aliases: [] },
+];
+
+export function missingCountryName(rawInput) {
+  const q = normalizeText(rawInput).replace(/^the\s+/, "");
+  if (!q) return null;
+  for (const country of MISSING_COUNTRIES) {
+    if (normalizeText(country.name) === q) return country.name;
+    if ((country.aliases || []).some(a => normalizeText(a) === q)) return country.name;
+  }
+  return null;
+}
+
 export function rejectionMessage(prompt, rawInput, places, baseTables) {
   const q = normalizeText(rawInput).replace(/^the\s+/, "");
   if (!q || !places || !prompt) return null;

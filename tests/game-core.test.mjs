@@ -8,7 +8,7 @@ import {
   tierCutoffs, matchAnswer, scoreResults, tierOfResult, formatShare, bestCategory, bestTopic, topicName, nextDivePrompt, utcDateString,
   msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit, levenshtein, similarity,
   KM_PER_POINT, MAX_DISTANCE_KM, distanceKm, formatDistance, rejectionMessage,
-  eligibleSuggestions,
+  eligibleSuggestions, missingCountryName,
   sampleAnswers, sampleAnswerView,
 } from "../src/game-core.mjs";
 import { PROMPT_LIMIT_MS, CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, roundVehicleTimeline, vehicleAtTime, cumulativeKm } from "../src/game-core.mjs";
@@ -673,6 +673,16 @@ test("eligibleSuggestions deduplicates and honors the match-length floor", () =>
   const hits = eligibleSuggestions(prompt, "new york");
   assert.equal(hits.length, 1);
   assert.equal(hits[0].name, "New York City");
+});
+
+test("missingCountryName recognizes countries absent from the dataset, e.g. Taiwan", () => {
+  assert.equal(missingCountryName("Taiwan"), "Taiwan");
+  assert.equal(missingCountryName("  taiwan "), "Taiwan");
+  assert.equal(missingCountryName("Republic of China"), "Taiwan");
+  assert.equal(missingCountryName("Chinese Taipei"), "Taiwan");
+  assert.equal(missingCountryName("Greenland"), "Greenland");
+  assert.equal(missingCountryName("France"), null);
+  assert.equal(missingCountryName(""), null);
 });
 
 test("rejectionMessage never says 'isn't a country/city' on frameless prompts", () => {

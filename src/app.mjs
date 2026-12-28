@@ -2,7 +2,7 @@ import {
   TIERS, TIER_BY_ID, MISS_GLYPH, PROMPT_LIMIT_MS, MAX_SCORE,
   normalizeText, baseCityName, matchAnswer, scoreResults, tierOfResult,
   nextDivePrompt, utcDateString, msUntilNextUtcMidnight, timeLeftMs, formatValue, formatUnit,
-  distanceKm, formatDistance, rejectionMessage, eligibleSuggestions,
+  distanceKm, formatDistance, rejectionMessage, eligibleSuggestions, missingCountryName,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
   sampleAnswerView,
@@ -19,6 +19,7 @@ import {
 import { mountReportIssue, APP_VERSION } from "./report-issue.mjs";
 
 const LS_PREFIX = "rankrillion:v7:";
+const MISSING_COUNTRY_BONUS_MS = 10_000;
 let worldMap = null;
 const $ = sel => document.querySelector(sel);
 const app = $("#app");
@@ -207,6 +208,7 @@ function loadState(date) {
         // An intro save is only valid while nothing has been answered yet.
         if (s.phase === "intro" && s.results.some(Boolean)) s.phase = "prompt";
         if (s.phase === "intro") s.promptStartedAt = null;
+        s.promptBonusMs = Number(s.promptBonusMs) || 0;
         return s;
       }
     }
@@ -218,6 +220,7 @@ function loadState(date) {
     phase: "intro",
     results: Array(7).fill(null),
     promptStartedAt: null,
+    promptBonusMs: 0,
     completedAt: null,
   };
 }
@@ -721,6 +724,7 @@ function beginJourney() {
   state.phase = "prompt";
   state.current = 0;
   state.promptStartedAt = Date.now();
+  state.promptBonusMs = 0;
   saveState();
   renderPrompt();
 }
@@ -793,7 +797,11 @@ function renderPrompt() {
   const btn = $("#guessBtn");
   const sug = $("#suggestions");
   const err = $("#formError");
-  const showError = msg => { err.textContent = msg; err.classList.toggle("show", !!msg); };
+  const showError = (msg, kind = "") => {
+    err.textContent = msg;
+    err.classList.toggle("show", !!msg);
+    err.classList.toggle("bonus", !!msg && kind === "bonus");
+  };
 
   form.addEventListener("submit", e => {
     e.preventDefault();
@@ -803,6 +811,11 @@ function renderPrompt() {
     if (outcome && outcome.error === "ambiguous") {
       const names = (outcome.matches || []).slice(0, 3).map(m => m.name).join(" / ");
       showError(`Multiple matches${names ? " — " + names : ""}. Add a country or state.`);
+      return;
+    }
+    if (outcome && outcome.error === "missing-country") {
+      showError(outcome.message, "bonus");
+      input.select();
       return;
     }
     if (outcome && outcome.error === "invalid") {
@@ -851,7 +864,7 @@ function renderSuggestions(prompt, raw, container, input) {
 function startTimer() {
   if (timerHandle) clearInterval(timerHandle);
   resetTick();
-  const limit = PROMPT_LIMIT_MS;
+  const limit = PROMPT_LIMIT_MS + (Number(state.promptBonusMs) || 0);
   if (!state.promptStartedAt) { state.promptStartedAt = Date.now(); saveState(); }
   const deadline = state.promptStartedAt + limit;
   const fill = $("#timerFill");
@@ -887,6 +900,19 @@ function submitGuess(rawValue) {
   const m = matchAnswer(prompt, rawValue, places);
   if (m.status === "ambiguous") { playSfx("error"); return { error: "ambiguous", matches: m.matches }; }
   if (m.status !== "ok") {
+    const missingName = prompt.domain === "country" ? missingCountryName(rawValue) : null;
+    if (missingName) {
+      let awarded = 0;
+      if (!(Number(state.promptBonusMs) > 0)) {
+        state.promptBonusMs = MISSING_COUNTRY_BONUS_MS;
+        awarded = MISSING_COUNTRY_BONUS_MS;
+        saveState();
+        startTimer();
+      }
+      playSfx("click");
+      const message = `${missingName} isn’t in this prompt’s dataset (but should be).${awarded ? " +10 seconds added." : ""}`;
+      return { error: "missing-country", message, bonusMs: awarded };
+    }
     playSfx("error");
     const message = rejectionMessage(prompt, rawValue, places, baseTables);
     return { error: "invalid", message };
@@ -904,6 +930,7 @@ function submitGuess(rawValue) {
   };
   state.phase = "reveal";
   state.promptStartedAt = null;
+  state.promptBonusMs = 0;
   saveState();
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
   playSfx("submit");
@@ -916,6 +943,7 @@ function timeoutPrompt() {
   state.results[state.current] = { status: "timeout", guess: null, tierIdx: null, points: 0 };
   state.phase = "reveal";
   state.promptStartedAt = null;
+  state.promptBonusMs = 0;
   saveState();
   playSfx("timeout");
   renderReveal(false);
@@ -1455,6 +1483,7 @@ function renderReveal(fresh = false) {
       state.current += 1;
       state.phase = "prompt";
       state.promptStartedAt = Date.now();
+      state.promptBonusMs = 0;
       saveState();
       renderPrompt();
     }
@@ -1545,12 +1574,12 @@ function renderResults() {
       <h2 class="section-title">The seven prompts</h2>
       <ol class="results-list">${rows}</ol>
       <div class="results-actions">
-        ${nextHtml}
         ${!isToday ? `<a class="btn btn-ghost" href="./">Today's dive</a>` : ""}
         <a class="btn btn-ghost" href="./how-to-play.html">How to play</a>
       </div>
       <p class="next-countdown" id="nextCountdown"></p>
     </section>
+    ${nextHtml ? `<div class="results-float" id="resultsFloat">${nextHtml}</div>` : ""}
   `;
 
   const shareResultBtn = $("#shareResultBtn");
@@ -1687,7 +1716,8 @@ async function boot() {
     if (state.phase === "prompt") {
       const started = Number(state.promptStartedAt) || Date.now();
       state.promptStartedAt = started;
-      if (Date.now() - started >= PROMPT_LIMIT_MS) {
+      const limitMs = PROMPT_LIMIT_MS + (Number(state.promptBonusMs) || 0);
+      if (Date.now() - started >= limitMs) {
         state.results[state.current] = { status: "timeout", guess: null, tierIdx: null, points: 0 };
         state.phase = "reveal";
         state.promptStartedAt = null;

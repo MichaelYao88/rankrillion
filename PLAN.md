@@ -56,7 +56,8 @@ tourist   = max(immigrant + 1, min(N, ceil(N * 105 / 196)))
 - Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc. Ranks through `tourist` are Tourist; anything worse is NPC.
 - **Tied #1** means there is no single Rankrillion. Every entry with rank ≤ `deep` is Deep Cut.
 - Ties stay together. Examples: `N=196` → `{6, 20, 36, 105}`; `N=55` → `{2, 6, 11, 30}`; `N=1200` → `{37, 123, 221, 643}`; `N=5` → `{2, 3, 4, 5}`.
-- **Most average / Lowest categories:** one future prompt per metric category becomes a “most average” prompt ranked by closeness to the mean, worded “ranked most in the middle for …” (no most-average population/density prompt for cities); “lowest” reverses a normally-high metric (today's puzzle has both highest and lowest price-to-income). Category labels in results become Most average / Lowest for those prompts.
+- **Lowest category:** reverses a normally-high metric (today's puzzle has both highest and lowest price-to-income). Most-average / “ranked most in the middle” prompts were removed because they were hard to parse.
+- **Missing-country bonus:** known countries/territories missing from the dataset (Taiwan, Hong Kong, Macau, Puerto Rico, Greenland, Western Sahara, Northern Cyprus, Somaliland, Cook Islands, Niue) return a note that they aren't in the dataset (but should be) and add +10 seconds once per prompt.
 - The seeded “other players” distribution on results has a lower mean (18,000–23,000 km vs 26,000–31,000 km) to be kinder to players.
 - Per-prompt max 100; daily max **700**. A perfect day is **💎 One in a Rankrillion**.
 - Country prompts need at least 18 eligible answers; city prompts need at least 36. Every prompt needs at least `min(5, eligible)` distinct values. More than 3 tied at the top drops the prompt. Days through 2026-12-25 keep their published prompts (legacy repairs and tier rescores may still update them).
@@ -195,7 +196,7 @@ Key decisions:
 
 ## 10. Tests
 
-- Tier ladder: percentage cutoffs at 196/55/20/5/1200 answers (expanded Deep Cut/Cultural Ambassador, lower Tourist, smaller NPC); unique #1, tied #1, boundaries; Most average and Lowest variant scoring/categories.
+- Tier ladder: percentage cutoffs at 196/55/20/5/1200 answers (expanded Deep Cut/Cultural Ambassador, lower Tourist, smaller NPC); unique #1, tied #1, boundaries; Lowest variant scoring/category; missing-country +10s bonus (e.g. Taiwan).
 - Competition ranking/ties.
 - `normalizeText`/aliases: U.S.A., UK, Türkiye, Côte d’Ivoire, St. Louis, San Jose ambiguity.
 - Share text, scoring, date/timer helpers.
@@ -222,6 +223,7 @@ Key decisions:
 
 | Date | Decision |
 |---|---|
+| 2026-12-29 | Removed all “ranked most in the middle” / Most average prompts and restored standard prompts. Missing countries (starting with Taiwan) now give +10 seconds once per prompt and a note that they should be in the dataset. Results screen shows Play yesterday's puzzle / Unlock unlimited as a floating CTA. |
 | 2026-12-26 | City universe restricted to cities with UN WUP metro population ≥1,000,000 across every city metric and frame; frozen city prompts trimmed/rescored and any prompt below 36 answers regenerated. Today's highest and lowest price-to-income prompts remain (42 big cities each). |
 | 2026-12-29 | Added a new autism-rates prompt via `schedule-swaps.json`: 2027-01-02 `autism|landlocked` → `autism|very-rich`, “Name a very rich country with the highest estimated autism rate.” 22 eligible answers including Germany, Finland, Australia, the United States, Canada and other popular very rich countries. Kept “very rich” (GDP per capita over $50k) rather than adding a redundant “richer” category. |
 | 2026-12-25 | Tier cutoffs re-scaled: Deep Cut #2–6, Cultural Ambassador #7–20, Immigrant #21–36, Tourist #37–105, NPC #106+ (fractions 6/20/36/105 of 196 applied to any field size). Seeded results distribution mean lowered to 18–23k km. Added Most average category (one boring prompt per metric category, 13 total) and Lowest category (today now has lowest price-to-income alongside highest). |
