@@ -1586,12 +1586,12 @@ function renderResults() {
       <h2 class="section-title">The seven prompts</h2>
       <ol class="results-list">${rows}</ol>
       <div class="results-actions">
+        ${nextHtml}
         ${!isToday ? `<a class="btn btn-ghost" href="./">Today's dive</a>` : ""}
         <a class="btn btn-ghost" href="./how-to-play.html">How to play</a>
       </div>
       <p class="next-countdown" id="nextCountdown"></p>
     </section>
-    ${nextHtml ? `<div class="results-float" id="resultsFloat">${nextHtml}</div>` : ""}
   `;
 
   const shareResultBtn = $("#shareResultBtn");

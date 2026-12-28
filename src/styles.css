@@ -992,19 +992,6 @@ body.journey-landed .journey-hud { opacity: 0; }
 .result-top { grid-column: 2 / -1; color: var(--faint); font-size: 0.76rem; overflow-wrap: anywhere; }
 .result-top small { color: var(--faint); }
 .results-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 4px 0 14px; }
-.results-float {
-  position: fixed;
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom, 16px));
-  transform: translateX(-50%);
-  z-index: 60;
-  width: min(calc(100% - 24px), 360px);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-.results-float .btn { pointer-events: auto; width: 100%; box-shadow: 0 4px 0 var(--ink), 0 8px 24px rgba(0, 0, 0, 0.5); }
-body.is-results-view .shell { padding-bottom: 96px; }
 .next-countdown { text-align: center; color: var(--faint); font-size: 0.8rem; margin: 0; font-family: var(--font-mono); }
 
 /* Article pages */
