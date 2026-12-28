@@ -1189,24 +1189,19 @@ function mostAveragePrompt(prompt) {
     const t = tierForRank(rank, uniqueTop, n);
     return [a[0], a[1], a[2], a[3], rank, t.points, t.tierIdx, a[7] || []];
   });
-  const deep = "the value closest to the average goes deeper";
-  const noun = prompt.frame.articleNoun;
-  const ask = `the most average ${lowerFirstTitle(prompt.metric.title)}`;
-  const titleBase = /\b(?:that|who)\b/.test(noun)
-    ? `Name ${noun} and has ${ask}`
-    : /\bwithout\b/.test(noun)
-      ? `Name ${noun} that has ${ask}`
-      : `Name ${noun} with ${ask}`;
+  const deep = "ranked most in the middle goes deeper";
+  const metricPhrase = lowerFirstTitle(prompt.metric.title);
+  const title = `Name ${prompt.frame.articleNoun} ranked most in the middle for ${metricPhrase}.`;
   return {
     ...prompt,
     variant: "most-average",
     baseCategory: prompt.metric.category,
-    title: `${titleBase}.`,
-    topic: `${prompt.metric.title} in ${prompt.frame.label} (most average)`,
-    question: "The value closest to the average goes deeper.",
+    title,
+    topic: `${prompt.metric.title} in ${prompt.frame.label} (most in the middle)`,
+    question: "Closest to the middle of the field goes deeper.",
     eligible: n,
     answers,
-    metric: { ...prompt.metric, category: "Most average", deep },
+    metric: { ...prompt.metric, direction: "middle", category: "Most average", deep },
   };
 }
 
@@ -1265,6 +1260,8 @@ function applyMostAverageVariants(days) {
     day.prompts.forEach((p, idx) => {
       if (p.variant) return;
       if (featuredPairs.has(p.metric.id + "|" + p.frame.id)) return;
+      // Most average population (or density) doesn't make sense for a city.
+      if (p.domain === "city" && (p.metric.id === "city-metro-population" || p.metric.id === "city-population-density")) return;
       const cat = p.metric.category;
       if (!byCategory.has(cat)) byCategory.set(cat, []);
       byCategory.get(cat).push({ day, idx, p });

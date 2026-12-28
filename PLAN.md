@@ -56,7 +56,7 @@ tourist   = max(immigrant + 1, min(N, ceil(N * 105 / 196)))
 - Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc. Ranks through `tourist` are Tourist; anything worse is NPC.
 - **Tied #1** means there is no single Rankrillion. Every entry with rank ≤ `deep` is Deep Cut.
 - Ties stay together. Examples: `N=196` → `{6, 20, 36, 105}`; `N=55` → `{2, 6, 11, 30}`; `N=1200` → `{37, 123, 221, 643}`; `N=5` → `{2, 3, 4, 5}`.
-- **Most average / Lowest categories:** one future prompt per metric category becomes a “most average” prompt ranked by closeness to the mean; “lowest” reverses a normally-high metric (today's puzzle has both highest and lowest price-to-income). Category labels in results become Most average / Lowest for those prompts.
+- **Most average / Lowest categories:** one future prompt per metric category becomes a “most average” prompt ranked by closeness to the mean, worded “ranked most in the middle for …” (no most-average population/density prompt for cities); “lowest” reverses a normally-high metric (today's puzzle has both highest and lowest price-to-income). Category labels in results become Most average / Lowest for those prompts.
 - The seeded “other players” distribution on results has a lower mean (18,000–23,000 km vs 26,000–31,000 km) to be kinder to players.
 - Per-prompt max 100; daily max **700**. A perfect day is **💎 One in a Rankrillion**.
 - Country prompts need at least 18 eligible answers; city prompts need at least 36. Every prompt needs at least `min(5, eligible)` distinct values. More than 3 tied at the top drops the prompt. Days through 2026-12-25 keep their published prompts (legacy repairs and tier rescores may still update them).

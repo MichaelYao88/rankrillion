@@ -379,9 +379,11 @@ test("most-average and lowest category variants are in the schedule", () => {
   const avg = all.filter(p => p.variant === "most-average");
   assert.ok(avg.length >= 10, `expected a most-average prompt in each category, got ${avg.length}`);
   assert.ok(avg.every(p => p.metric.category === "Most average"), "most-average prompts use the Most average category");
+  assert.equal(avg.some(p => p.domain === "city" && /population/.test(p.metric.id)), false, "no most-average population prompt for cities");
   assert.ok(new Set(avg.map(p => p.baseCategory)).size >= 10, "most-average spans many metric categories");
   for (const p of avg) {
-    assert.match(p.title, /with the most average |and has the most average |that has the most average /);
+    assert.match(p.title, / ranked most in the middle for /);
+    assert.equal(p.metric.direction, "middle", "most-average prompts score by middle distance, not high/low");
     assert.ok(p.answers.length >= 18);
   }
   const day = days.find(d => d.date === "2026-12-25");
