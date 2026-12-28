@@ -230,18 +230,17 @@
       "domain": "country",
       "type": "countryAttr",
       "field": "population",
-      "op": "range",
-      "min": 10000000,
-      "max": 50000000,
-      "label": "mid-size countries",
-      "articleNoun": "a mid-size country",
-      "rule": "Population between 10 and 50 million (World Bank, 2024)",
-      "ruleShort": "population 10–50 million",
+      "op": ">=",
+      "label": "mid-sized countries",
+      "articleNoun": "a mid-sized country",
+      "rule": "Population 20 million or more (World Bank, 2024)",
+      "ruleShort": "population ≥ 20 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "tooltip": "Mid-size = population 10–50 million (World Bank, 2024).",
-      "term": "mid-size",
-      "weight": 3
+      "tooltip": "Mid-sized = population 20 million or more (World Bank, 2024).",
+      "term": "mid-sized",
+      "weight": 3,
+      "value": 20000000
     },
     {
       "id": "mid-size-or-larger",
@@ -259,7 +258,7 @@
       "tooltip": "Mid-size or larger = population 10 million or more (World Bank, 2024).",
       "term": "mid-size or larger",
       "weight": 3,
-      "scheduleOnly": true
+      "contextOnly": true
     },
     {
       "id": "mid-size-or-smaller",
@@ -296,6 +295,23 @@
       "weight": 3
     },
     {
+      "id": "medium-countries",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "population",
+      "op": ">",
+      "value": 10000000,
+      "label": "medium countries",
+      "articleNoun": "a medium country",
+      "rule": "Population over 10 million (World Bank, 2024)",
+      "ruleShort": "population > 10 million",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "tooltip": "Medium = population over 10 million (World Bank, 2024).",
+      "term": "medium",
+      "weight": 3
+    },
+    {
       "id": "big-countries",
       "domain": "country",
       "type": "countryAttr",
@@ -310,8 +326,24 @@
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "tooltip": "Large = population over 50 million (World Bank, 2024).",
       "term": "large",
-      "weight": 3,
-      "scheduleOnly": true
+      "weight": 3
+    },
+    {
+      "id": "medium-large",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "population",
+      "op": ">",
+      "value": 30000000,
+      "label": "medium-large countries",
+      "articleNoun": "a medium-large country",
+      "rule": "Population over 30 million (World Bank, 2024)",
+      "ruleShort": "population > 30 million",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "tooltip": "Medium-large = population over 30 million (World Bank, 2024).",
+      "term": "medium-large",
+      "weight": 3
     },
     {
       "id": "giant-countries",
@@ -329,24 +361,6 @@
       "tooltip": "Giant = population over 100 million (World Bank, 2024).",
       "term": "giant",
       "weight": 3
-    },
-    {
-      "id": "large-countries",
-      "domain": "country",
-      "type": "countryAttr",
-      "field": "population",
-      "op": ">",
-      "value": 40000000,
-      "label": "large countries",
-      "articleNoun": "a large country",
-      "rule": "Population over 40 million (World Bank, 2024)",
-      "ruleShort": "population > 40 million",
-      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "tooltip": "Large = population over 40 million (World Bank, 2024).",
-      "term": "large",
-      "weight": 3,
-      "outputOnly": true
     },
     {
       "id": "monarchies",
@@ -786,6 +800,75 @@
       "club": "eurasia",
       "label": "Eurasian countries",
       "articleNoun": "a Eurasian country"
+    },
+    {
+      "id": "g20",
+      "domain": "country",
+      "type": "club",
+      "club": "g20",
+      "label": "G20 countries",
+      "articleNoun": "a G20 country",
+      "weight": 3
+    },
+    {
+      "id": "g7",
+      "domain": "country",
+      "type": "club",
+      "club": "g7",
+      "label": "G7 countries",
+      "articleNoun": "a G7 country",
+      "weight": 3
+    },
+    {
+      "id": "fifa-qualified",
+      "domain": "country",
+      "type": "club",
+      "club": "fifa-qualified",
+      "label": "FIFA World Cup qualified countries",
+      "articleNoun": "a country that qualified for the 2026 FIFA World Cup",
+      "weight": 3
+    },
+    {
+      "id": "not-fifa-qualified",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "fifa-qualified",
+      "label": "countries that did not qualify for the 2026 FIFA World Cup",
+      "articleNoun": "a country that did not qualify for the 2026 FIFA World Cup",
+      "rule": "Countries not among the 2026 FIFA World Cup qualified teams (196-country table)",
+      "ruleShort": "did not qualify for the 2026 FIFA World Cup",
+      "source": "Wikipedia, 2026 FIFA World Cup qualification",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
+      "weight": 3
+    },
+    {
+      "id": "tropical",
+      "domain": "country",
+      "type": "countryAttr",
+      "field": "capitalLat",
+      "op": "range",
+      "min": -23.44,
+      "max": 23.44,
+      "label": "tropical countries",
+      "articleNoun": "a tropical country",
+      "rule": "Capital city lies between the Tropics of Cancer and Capricorn (23.44°N to 23.44°S)",
+      "ruleShort": "capital in the tropics",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "weight": 3
+    },
+    {
+      "id": "not-tropical",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "tropical",
+      "label": "non-tropical countries",
+      "articleNoun": "a non-tropical country",
+      "rule": "Capital city lies outside the Tropics of Cancer and Capricorn",
+      "ruleShort": "capital outside the tropics",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "weight": 3
     }
   ],
   "city": [
@@ -1336,6 +1419,60 @@
       "countryFrame": "eurasia",
       "label": "Eurasian cities",
       "articleNoun": "a Eurasian city"
+    },
+    {
+      "id": "in-g20",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "g20",
+      "label": "cities in G20 countries",
+      "articleNoun": "a city in a G20 country",
+      "weight": 3
+    },
+    {
+      "id": "in-g7",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "g7",
+      "label": "cities in G7 countries",
+      "articleNoun": "a city in a G7 country",
+      "weight": 3
+    },
+    {
+      "id": "in-fifa-qualified",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "fifa-qualified",
+      "label": "cities in countries that qualified for the 2026 FIFA World Cup",
+      "articleNoun": "a city in a country that qualified for the 2026 FIFA World Cup",
+      "weight": 3
+    },
+    {
+      "id": "in-not-fifa-qualified",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "not-fifa-qualified",
+      "label": "cities in countries that did not qualify for the 2026 FIFA World Cup",
+      "articleNoun": "a city in a country that did not qualify for the 2026 FIFA World Cup",
+      "weight": 3
+    },
+    {
+      "id": "in-tropical",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "tropical",
+      "label": "cities in tropical countries",
+      "articleNoun": "a city in a tropical country",
+      "weight": 3
+    },
+    {
+      "id": "in-not-tropical",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "not-tropical",
+      "label": "cities in non-tropical countries",
+      "articleNoun": "a city in a non-tropical country",
+      "weight": 3
     }
   ]
 }

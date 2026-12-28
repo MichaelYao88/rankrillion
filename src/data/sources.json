@@ -143,8 +143,8 @@
     {
       "id": "mid-size-countries",
       "domain": "country",
-      "label": "mid-size countries",
-      "rule": "Population between 10 and 50 million (World Bank, 2024)",
+      "label": "mid-sized countries",
+      "rule": "Population 20 million or more (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "contextOnly": false
@@ -177,28 +177,37 @@
       "contextOnly": false
     },
     {
+      "id": "medium-countries",
+      "domain": "country",
+      "label": "medium countries",
+      "rule": "Population over 10 million (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
+    },
+    {
       "id": "big-countries",
       "domain": "country",
       "label": "large countries",
       "rule": "Population over 50 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "contextOnly": true
+      "contextOnly": false
+    },
+    {
+      "id": "medium-large",
+      "domain": "country",
+      "label": "medium-large countries",
+      "rule": "Population over 30 million (World Bank, 2024)",
+      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "contextOnly": false
     },
     {
       "id": "giant-countries",
       "domain": "country",
       "label": "giant countries",
       "rule": "Population over 100 million (World Bank, 2024)",
-      "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
-      "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
-      "contextOnly": false
-    },
-    {
-      "id": "large-countries",
-      "domain": "country",
-      "label": "large countries",
-      "rule": "Population over 40 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "contextOnly": false
@@ -606,6 +615,60 @@
       "rule": "Countries in Europe or Asia, including transcontinental countries (93)",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "g20",
+      "domain": "country",
+      "label": "G20 countries",
+      "rule": "G20 member countries (19 sovereign members; the EU and African Union are also members)",
+      "source": "G20, member countries",
+      "sourceUrl": "https://en.wikipedia.org/wiki/G20",
+      "contextOnly": false
+    },
+    {
+      "id": "g7",
+      "domain": "country",
+      "label": "G7 countries",
+      "rule": "G7 member countries (7)",
+      "source": "G7, member countries",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Group_of_Seven",
+      "contextOnly": false
+    },
+    {
+      "id": "fifa-qualified",
+      "domain": "country",
+      "label": "FIFA World Cup qualified countries",
+      "rule": "Countries that qualified for the 2026 FIFA World Cup (46 in the 196-country table; England and Scotland map to the United Kingdom, and Curaçao is not in the table)",
+      "source": "Wikipedia, 2026 FIFA World Cup qualification",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
+      "contextOnly": false
+    },
+    {
+      "id": "not-fifa-qualified",
+      "domain": "country",
+      "label": "countries that did not qualify for the 2026 FIFA World Cup",
+      "rule": "Countries not among the 2026 FIFA World Cup qualified teams (196-country table)",
+      "source": "Wikipedia, 2026 FIFA World Cup qualification",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
+      "contextOnly": false
+    },
+    {
+      "id": "tropical",
+      "domain": "country",
+      "label": "tropical countries",
+      "rule": "Capital city lies between the Tropics of Cancer and Capricorn (23.44°N to 23.44°S)",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "contextOnly": false
+    },
+    {
+      "id": "not-tropical",
+      "domain": "country",
+      "label": "non-tropical countries",
+      "rule": "Capital city lies outside the Tropics of Cancer and Capricorn",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
       "contextOnly": false
     },
     {
@@ -1146,6 +1209,60 @@
       "rule": "Countries in Europe or Asia, including transcontinental countries (93)",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
+      "contextOnly": false
+    },
+    {
+      "id": "in-g20",
+      "domain": "city",
+      "label": "cities in G20 countries",
+      "rule": "G20 member countries (19 sovereign members; the EU and African Union are also members)",
+      "source": "G20, member countries",
+      "sourceUrl": "https://en.wikipedia.org/wiki/G20",
+      "contextOnly": false
+    },
+    {
+      "id": "in-g7",
+      "domain": "city",
+      "label": "cities in G7 countries",
+      "rule": "G7 member countries (7)",
+      "source": "G7, member countries",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Group_of_Seven",
+      "contextOnly": false
+    },
+    {
+      "id": "in-fifa-qualified",
+      "domain": "city",
+      "label": "cities in countries that qualified for the 2026 FIFA World Cup",
+      "rule": "Countries that qualified for the 2026 FIFA World Cup (46 in the 196-country table; England and Scotland map to the United Kingdom, and Curaçao is not in the table)",
+      "source": "Wikipedia, 2026 FIFA World Cup qualification",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
+      "contextOnly": false
+    },
+    {
+      "id": "in-not-fifa-qualified",
+      "domain": "city",
+      "label": "cities in countries that did not qualify for the 2026 FIFA World Cup",
+      "rule": "Countries not among the 2026 FIFA World Cup qualified teams (196-country table)",
+      "source": "Wikipedia, 2026 FIFA World Cup qualification",
+      "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
+      "contextOnly": false
+    },
+    {
+      "id": "in-tropical",
+      "domain": "city",
+      "label": "cities in tropical countries",
+      "rule": "Capital city lies between the Tropics of Cancer and Capricorn (23.44°N to 23.44°S)",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "contextOnly": false
+    },
+    {
+      "id": "in-not-tropical",
+      "domain": "city",
+      "label": "cities in non-tropical countries",
+      "rule": "Capital city lies outside the Tropics of Cancer and Capricorn",
+      "source": "rankd national capitals coordinate table (Wikidata P625)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
       "contextOnly": false
     }
   ],

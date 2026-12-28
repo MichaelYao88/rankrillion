@@ -233,58 +233,113 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
     assert.equal(p.metric.direction, "low");
     assert.equal(p.answers.some(a => a[3] === 0), false, "McDonald's prompt must only include countries with at least one");
   }
-  for (const frameId of ["large-countries", "mid-size-or-smaller"]) {
+  for (const frameId of ["big-countries", "mid-size-or-smaller"]) {
     assert.ok(mcd.some(p => p.frame.id === frameId), `featured McDonald's prompt missing frame ${frameId}`);
   }
+  // medium-large is one of the featured McDonald's pairs in content/featured.json,
+  // but another McDonald's frame's top-3 can block it from the 30-day schedule.
+  assert.ok(readJson("content/featured.json").pairs.some(p => p.frame === "medium-large"));
   const sized = all.filter(p => p.frame.tooltip && p.frame.term);
   assert.ok(sized.length >= 10, `expected size-tooltip prompts, got ${sized.length}`);
   for (const p of sized) {
     assert.ok(p.title.toLowerCase().includes(p.frame.term.toLowerCase()), `${p.title} should include tooltip term ${p.frame.term}`);
     assert.match(p.frame.tooltip, /World Bank, 2024/);
   }
-  // The legacy mid-size-or-larger / >50M frames may remain only in frozen
-  // archive days; future days use the single large (>40M) frame.
-  const future = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts);
+  // Frozen archive days may retain old wording; future days use the current
+  // population ladder: medium >10M, mid-sized ≥20M, medium-large >30M, large >50M.
+  const future = days.filter(d => d.date > "2026-12-29").flatMap(d => d.prompts);
   // giant-countries (population > 100M) has fewer than 18 members, so it is
   // intentionally unschedulable under the 18-answer minimum.
-  for (const frameId of ["mid-size-countries", "mid-size-or-smaller", "large-countries", "small-countries"]) {
+  for (const frameId of ["small-countries", "medium-countries", "mid-size-countries", "medium-large", "big-countries"]) {
     assert.ok(future.some(p => p.frame.id === frameId), `size frame ${frameId} should appear in future days`);
   }
+  assert.ok(all.some(p => p.frame.id === "mid-size-or-smaller"), "mid-size-or-smaller frame should appear in the schedule");
   assert.equal(future.some(p => p.frame.id === "mid-size-or-larger"), false, "future days must not use the retired mid-size-or-larger frame");
-  assert.equal(future.some(p => p.frame.id === "big-countries"), false, "future days must not use the legacy >50M big-countries frame");
   assert.equal(future.some(p => /mid-size or larger/i.test(p.title)), false, "future days must not say mid-size or larger");
   // Microstates were retired and repaired out of every day.
   const allDays = days.flatMap(d => d.prompts);
   assert.equal(allDays.some(p => p.frame.id === "microstates"), false, "microstates must not appear in any day");
 });
 
-test("large countries uses the >40M frame and adds the 40–50M countries", () => {
+test("population ladder uses medium >10M, mid-sized ≥20M, medium-large >30M and large >50M", () => {
   const frames = readJson("content/frames.json");
-  const large = frames.country.find(f => f.id === "large-countries");
-  assert.equal(large.value, 40000000);
-  assert.equal(large.rule, "Population over 40 million (World Bank, 2024)");
-  const largePrompts = days.filter(d => d.date > "2026-12-25").flatMap(d => d.prompts).filter(p => p.frame.id === "large-countries");
-  assert.ok(largePrompts.length >= 5, `expected several future large-country prompts, got ${largePrompts.length}`);
-  for (const p of largePrompts) {
-    assert.match(p.title, /^Name a large country with /, p.title);
-    assert.equal(p.frame.rule, "Population over 40 million (World Bank, 2024)");
-    assert.match(p.frame.tooltip, /over 40 million/);
+  const get = id => frames.country.find(f => f.id === id);
+  assert.equal(get("medium-countries").value, 10000000);
+  assert.equal(get("mid-size-countries").value, 20000000);
+  assert.equal(get("medium-large").value, 30000000);
+  assert.equal(get("big-countries").value, 50000000);
+  const future = days.filter(d => d.date > "2026-12-29").flatMap(d => d.prompts);
+  const medium = future.find(p => p.frame.id === "medium-countries");
+  assert.ok(medium);
+  assert.match(medium.title, /^Name a medium country with /);
+  assert.equal(medium.frame.rule, "Population over 10 million (World Bank, 2024)");
+  const mid = future.find(p => p.frame.id === "mid-size-countries");
+  assert.ok(mid);
+  assert.match(mid.title, /^Name a mid-sized country with /);
+  assert.equal(mid.frame.rule, "Population 20 million or more (World Bank, 2024)");
+  assert.ok(mid.answers.some(a => ["POL", "CAN", "AUS"].includes(a[1])), "20M+ should include Canada/Australia/Poland");
+  const midLarge = future.find(p => p.frame.id === "medium-large");
+  assert.ok(midLarge);
+  assert.match(midLarge.title, /^Name a medium-large country with /);
+  assert.equal(midLarge.frame.rule, "Population over 30 million (World Bank, 2024)");
+  const large = future.find(p => p.frame.id === "big-countries");
+  assert.ok(large);
+  assert.match(large.title, /^Name a large country with /);
+  assert.equal(large.frame.rule, "Population over 50 million (World Bank, 2024)");
+  assert.equal(large.eligible <= 31, true);
+});
+
+test("new group and climate filters are in the schedule and in their prompts", () => {
+  const frames = readJson("content/frames.json");
+  const clubs = readJson("content/clubs.json");
+  const futureDays = days.filter(d => d.date > "2026-12-29");
+  const future = futureDays.flatMap(d => d.prompts);
+  for (const frameId of ["g20", "fifa-qualified", "not-fifa-qualified", "tropical", "not-tropical", "in-g20", "in-g7", "in-fifa-qualified", "in-not-fifa-qualified", "in-tropical", "in-not-tropical"]) {
+    assert.ok(frames.country.some(f => f.id === frameId) || frames.city.some(f => f.id === frameId), `missing frame ${frameId}`);
+    assert.ok(future.some(p => p.frame.id === frameId), `filter ${frameId} should appear in future days`);
   }
-  const autismDay = days.find(d => d.date === "2027-01-06");
-  const autism = autismDay.prompts.find(p => p.metric.id === "autism");
-  assert.ok(autism, "2027-01-06 autism prompt exists");
-  assert.equal(autism.frame.id, "large-countries");
-  assert.match(autism.title, /^Name a large country with the highest estimated autism rate\.$/);
-  assert.equal(autism.eligible, 38);
-  const isos = new Set(autism.answers.map(a => a[1]));
-  for (const iso3 of ["ESP", "DZA", "IRQ", "ARG", "AFG", "CAN", "YEM"]) {
-    assert.ok(isos.has(iso3), `${iso3} should be included in the >40M large frame`);
+  const g20Iso = new Set(clubs.g20.members);
+  const fifaIso = new Set(clubs["fifa-qualified"].members);
+  const countries = readJson("content/countries.json").countries;
+  const latByIso = new Map(countries.map(c => [c.iso3, c.capitalLat]));
+  for (const p of future) {
+    if (p.frame.id === "g20") {
+      assert.ok(p.title.startsWith("Name a G20 country with "), p.title);
+      for (const a of p.answers) assert.ok(g20Iso.has(a[1]), `${a[0]} should be a G20 country`);
+    }
+    if (p.frame.id === "in-g20") {
+      assert.ok(p.title.startsWith("Name a city in a G20 country with "), p.title);
+      for (const a of p.answers) assert.ok(g20Iso.has(a[1]), `${a[0]} should be in a G20 country`);
+    }
+    if (p.frame.id === "fifa-qualified") {
+      assert.ok(/^Name a country that qualified for the 2026 FIFA World Cup and has /.test(p.title), p.title);
+      for (const a of p.answers) assert.ok(fifaIso.has(a[1]), `${a[0]} should be a 2026 World Cup qualifier`);
+    }
+    if (p.frame.id === "not-fifa-qualified") {
+      assert.ok(/^Name a country that did not qualify for the 2026 FIFA World Cup and has /.test(p.title), p.title);
+      for (const a of p.answers) assert.equal(fifaIso.has(a[1]), false, `${a[0]} should not be a 2026 World Cup qualifier`);
+    }
+    if (p.frame.id === "in-fifa-qualified") {
+      for (const a of p.answers) assert.ok(fifaIso.has(a[1]), `${a[0]} should be in a 2026 World Cup qualifier`);
+    }
+    if (p.frame.id === "in-not-fifa-qualified") {
+      for (const a of p.answers) assert.equal(fifaIso.has(a[1]), false, `${a[0]} should not be in a 2026 World Cup qualifier`);
+    }
+    if (p.frame.id === "tropical" || p.frame.id === "in-tropical") {
+      assert.match(p.title, /tropical country/);
+      for (const a of p.answers) {
+        const lat = latByIso.get(a[1]);
+        assert.ok(lat >= -23.44 && lat <= 23.44, `${a[0]} (${lat}) should have a tropical capital`);
+      }
+    }
+    if (p.frame.id === "not-tropical" || p.frame.id === "in-not-tropical") {
+      assert.match(p.title, /non-tropical country/);
+      for (const a of p.answers) {
+        const lat = latByIso.get(a[1]);
+        assert.ok(lat > 23.44 || lat < -23.44, `${a[0]} (${lat}) should have a non-tropical capital`);
+      }
+    }
   }
-  assert.equal(isos.has("POL"), false, "Poland (36.6M) is below the >40M threshold");
-  assert.equal(isos.has("MAR"), false, "Morocco (38.1M) is below the >40M threshold");
-  const mcd = days.find(d => d.date === "2027-01-03").prompts.find(p => p.metric.id === "mcdonalds-restaurants-2024");
-  assert.equal(mcd.frame.id, "large-countries");
-  assert.match(mcd.title, /^Name a large country with the fewest McDonald's restaurants/);
 });
 
 test("combined South, Southeast and East Asian region frames are in rotation", () => {

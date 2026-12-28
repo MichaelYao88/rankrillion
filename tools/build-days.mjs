@@ -62,7 +62,7 @@ const minEligibleFor = domain => MIN_ELIGIBLE_BY_DOMAIN[domain] || 18;
 const MAX_ELIGIBLE = 1500;
 const MIN_CITY_POPULATION = 1_000_000;
 // Days through this date are already published and kept verbatim.
-const FROZEN_THROUGH = "2026-12-25";
+const FROZEN_THROUGH = "2026-12-29";
 const METRIC_GAP = 4;
 const FRAME_GAP = 3;
 const SENSITIVE_PER_DAY = 2;
@@ -807,7 +807,7 @@ function metricBaseTop(domain, metric, ds, scopeFrameId) {
   return new Set(ranked.filter(e => e.rank === 1).map(e => e.iso3 + "|" + normalizeText(e.name)));
 }
 
-function buildCandidatesForDomain(domain, { includeOutputOnly = false, onlyFrameId = null } = {}) {
+function buildCandidatesForDomain(domain) {
   const metricList = metricsCfg[domain] || [];
   const frameList = framesCfg[domain] || [];
   const out = [];
@@ -847,8 +847,6 @@ function buildCandidatesForDomain(domain, { includeOutputOnly = false, onlyFrame
     const perSignature = new Map();
     for (const frame of frameList) {
       if (frame.contextOnly) continue;
-      if (frame.outputOnly && !includeOutputOnly) continue;
-      if (onlyFrameId && frame.id !== onlyFrameId) continue;
       if (frame.swapOnly && !swapAllowedPairs.has(metric.id + "|" + frame.id)) continue;
       if (frameAvoidMetrics(frame.id, domain).has(metric.id)) continue;
       if (scopeFrameId && frame.id !== scopeFrameId) continue;
@@ -1284,79 +1282,6 @@ function buildLowestCandidate(metricId, frameId, askOverride) {
   };
 }
 
-// The existing 30-day schedule was generated with the legacy population-size
-// frames (mid-size-or-larger ≥10M and big-countries >50M). Those definitions stay
-// in frames.json marked scheduleOnly so the seeded schedule does not reshuffle when
-// the public "large" frame changes. Future-facing prompts that landed on either
-// legacy frame are upgraded here to the current single "large countries" frame
-// (>40M). If a day held both legacy frames, the later one falls back to another
-// valid frame for the same metric so a day never repeats a frame.
-const LEGACY_LARGE_FRAME_IDS = new Set(["big-countries", "mid-size-or-larger"]);
-
-function upgradeLegacyLargePrompts(days, largeByMetric, countryCandidates) {
-  const altByMetric = new Map();
-  for (const c of countryCandidates) {
-    if (c.domain !== "country" || c.frame.scheduleOnly || c.frame.outputOnly) continue;
-    if (!altByMetric.has(c.metricId)) altByMetric.set(c.metricId, []);
-    altByMetric.get(c.metricId).push(c);
-  }
-  const pending = [];
-  for (const day of days) {
-    if (day.date <= FROZEN_THROUGH) continue;
-    day.prompts.forEach((p, idx) => {
-      if (LEGACY_LARGE_FRAME_IDS.has(p.frame.id)) pending.push({ day, idx, p });
-    });
-  }
-  const render = (entry, cand) => {
-    const replaced = makePrompt(entry.day.date, entry.idx, cand);
-    if (entry.p.variant || cand.variant) {
-      replaced.variant = cand.variant || entry.p.variant;
-      replaced.baseCategory = cand.baseCategory || entry.p.baseCategory;
-    }
-    return replaced;
-  };
-  // Prefer prompts that actually said "mid-size or larger" for the upgraded
-  // large frame, then assign others when pair/frame cooldowns allow.
-  const priority = entry => (entry.p.frame.id === "mid-size-or-larger" ? 0 : 1);
-  const order = [...pending].sort((a, b) =>
-    priority(a) - priority(b) || a.day.day - b.day.day || a.idx - b.idx);
-  const largeChosen = new Set();
-  const chosenMetrics = new Set();
-  const largeDays = [];
-  const daysWithLarge = new Set();
-  for (const entry of order) {
-    const cand = largeByMetric.get(entry.p.metric.id);
-    if (!cand) continue;
-    if (chosenMetrics.has(entry.p.metric.id) || daysWithLarge.has(entry.day.date)) continue;
-    if (largeDays.some(d => Math.abs(entry.day.day - d) < FRAME_GAP)) continue;
-    largeChosen.add(entry);
-    chosenMetrics.add(entry.p.metric.id);
-    daysWithLarge.add(entry.day.date);
-    largeDays.push(entry.day.day);
-  }
-  for (const entry of pending) {
-    if (largeChosen.has(entry)) {
-      entry.day.prompts[entry.idx] = render(entry, largeByMetric.get(entry.p.metric.id));
-    }
-  }
-  for (const entry of pending) {
-    if (largeChosen.has(entry)) continue;
-    const old = entry.day.prompts[entry.idx];
-    let placed = false;
-    for (const cand of altByMetric.get(entry.p.metric.id) || []) {
-      entry.day.prompts[entry.idx] = render(entry, cand);
-      try {
-        validateSwappedSchedule(days);
-        placed = true;
-        break;
-      } catch {
-        entry.day.prompts[entry.idx] = old;
-      }
-    }
-    if (!placed) throw new Error(`large-frame upgrade: no fallback candidate for ${entry.day.date} ${entry.p.metric.id}`);
-  }
-}
-
 function applySwaps(days, countryResult, cityResult) {
   const swaps = (swapsCfg.swaps || []);
   if (!swaps.length) return;
@@ -1447,10 +1372,6 @@ function repairLegacyPrompts(days, countryResult, cityResult) {
 function buildAll() {
   const countryResult = buildCandidatesForDomain("country");
   const cityResult = buildCandidatesForDomain("city");
-  const largeCountryResult = buildCandidatesForDomain("country", { includeOutputOnly: true, onlyFrameId: "large-countries" });
-  const largeByMetric = new Map(largeCountryResult.candidates
-    .filter(c => c.frameId === "large-countries")
-    .map(c => [c.metricId, c]));
 
   console.log("Country metric candidates:", countryResult.candidates.length);
   for (const d of countryResult.diagnostics) console.log(` country ${d.metricId}: ${d.count} (${d.frames.slice(0, 6).join(", ")}${d.frames.length > 6 ? ", …" : ""})`);
@@ -1522,7 +1443,6 @@ function buildAll() {
     });
   }
   applySwaps(days, countryResult, cityResult);
-  upgradeLegacyLargePrompts(days, largeByMetric, countryResult.candidates);
   validateSwappedSchedule(days);
 
   const schedule = {
@@ -1535,7 +1455,7 @@ function buildAll() {
   const sources = {
     snapshot: catalog.source,
     frames: [...framesCfg.country, ...framesCfg.city].map(f => ({
-      id: f.id, domain: f.domain, label: f.label, rule: f.rule, source: f.source, sourceUrl: f.sourceUrl, contextOnly: !!(f.contextOnly || f.scheduleOnly),
+      id: f.id, domain: f.domain, label: f.label, rule: f.rule, source: f.source, sourceUrl: f.sourceUrl, contextOnly: !!f.contextOnly,
     })),
     metrics: [...(metricsCfg.country || []), ...(metricsCfg.city || [])].map(m => {
       const ds = datasets[m.id];

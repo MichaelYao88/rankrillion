@@ -160,9 +160,11 @@ test("frames are well formed and uniquely identified", () => {
   }
   const sizeFrames = {
     "small-countries": /under 10 million/,
-    "mid-size-countries": /10–50 million/,
+    "medium-countries": /over 10 million/,
+    "mid-size-countries": /20 million or more/,
     "mid-size-or-smaller": /50 million or less/,
-    "large-countries": /over 40 million/,
+    "medium-large": /over 30 million/,
+    "big-countries": /over 50 million/,
     "giant-countries": /over 100 million/,
   };
   for (const [id, expected] of Object.entries(sizeFrames)) {
@@ -175,33 +177,77 @@ test("frames are well formed and uniquely identified", () => {
   }
   const small = frames.country.find(x => x.id === "small-countries");
   assert.equal(small.value, 10000000);
+  const medium = frames.country.find(x => x.id === "medium-countries");
+  assert.equal(medium.op, ">");
+  assert.equal(medium.value, 10000000);
+  assert.equal(medium.articleNoun, "a medium country");
   const mid = frames.country.find(x => x.id === "mid-size-countries");
-  assert.equal(mid.op, "range");
-  assert.equal(mid.min, 10000000);
-  assert.equal(mid.max, 50000000);
-  // Legacy scheduling frames stay in the config so the seeded schedule is stable,
-  // but they are hidden from sources and upgraded out of future days.
+  assert.equal(mid.op, ">=");
+  assert.equal(mid.value, 20000000);
+  assert.equal(mid.articleNoun, "a mid-sized country");
+  assert.equal(mid.term, "mid-sized");
+  const mediumLarge = frames.country.find(x => x.id === "medium-large");
+  assert.equal(mediumLarge.op, ">");
+  assert.equal(mediumLarge.value, 30000000);
+  assert.equal(mediumLarge.articleNoun, "a medium-large country");
+  assert.equal(mediumLarge.term, "medium-large");
+  const big = frames.country.find(x => x.id === "big-countries");
+  assert.equal(big.op, ">");
+  assert.equal(big.value, 50000000);
+  assert.equal(big.articleNoun, "a large country");
+  assert.equal(big.term, "large");
+  assert.equal(frames.country.find(x => x.id === "large-countries"), undefined, "the temporary >40M large frame should be gone");
   const legacyMid = frames.country.find(x => x.id === "mid-size-or-larger");
   assert.equal(legacyMid.op, ">=");
   assert.equal(legacyMid.value, 10000000);
-  assert.equal(legacyMid.scheduleOnly, true);
-  const legacyBig = frames.country.find(x => x.id === "big-countries");
-  assert.equal(legacyBig.value, 50000000);
-  assert.equal(legacyBig.scheduleOnly, true);
-  const large = frames.country.find(x => x.id === "large-countries");
-  assert.equal(large.op, ">");
-  assert.equal(large.value, 40000000);
-  assert.equal(large.articleNoun, "a large country");
-  assert.equal(large.term, "large");
-  assert.equal(large.outputOnly, true);
+  assert.equal(legacyMid.contextOnly, true, "the old mid-size-or-larger frame is kept only for the frozen archive");
   assert.equal(frames.country.find(x => x.id === "mid-size-or-smaller").op, "<=");
   assert.equal(frames.country.find(x => x.id === "mid-size-or-smaller").value, 50000000);
   const featured = readJson("content/featured.json");
   assert.ok(featured.minDay >= 2);
-  assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "mid-size-or-larger"));
+  assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "medium-large"));
   assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "big-countries"));
-  assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "large-countries"));
   assert.ok(featured.pairs.some(p => p.metric === "mcdonalds-restaurants-2024" && p.frame === "mid-size-or-smaller"));
+  assert.equal(featured.pairs.some(p => p.frame === "mid-size-or-larger" || p.frame === "large-countries"), false);
+
+  // Group / climate filters: FIFA World Cup qualified vs not, tropical vs not,
+  // G20 and G7 countries, plus their city joins.
+  const g20 = clubs.g20.members;
+  assert.equal(g20.length, 19);
+  assert.ok(g20.includes("USA") && g20.includes("IND") && g20.includes("ZAF") && g20.includes("BRA"));
+  assert.equal(g20.includes("CHE"), false);
+  const g7 = clubs.g7.members;
+  assert.deepEqual([...g7].sort(), ["CAN", "DEU", "FRA", "GBR", "ITA", "JPN", "USA"]);
+  const fifa = clubs["fifa-qualified"].members;
+  assert.equal(fifa.length, 46);
+  for (const iso of ["CAN", "MEX", "USA", "GBR", "JPN", "ARG", "BRA", "MAR", "NZL", "IRQ"]) {
+    assert.ok(fifa.includes(iso), `FIFA qualified should include ${iso}`);
+  }
+  for (const iso of ["ITA", "CHN", "NGA", "CHL", "POL", "DNK"]) {
+    assert.equal(fifa.includes(iso), false, `FIFA qualified should exclude ${iso}`);
+  }
+  assert.equal(new Set(fifa).size, fifa.length);
+  const tropical = frames.country.find(x => x.id === "tropical");
+  assert.equal(tropical.type, "countryAttr");
+  assert.equal(tropical.field, "capitalLat");
+  assert.equal(tropical.op, "range");
+  assert.equal(tropical.min, -23.44);
+  assert.equal(tropical.max, 23.44);
+  assert.equal(frames.country.find(x => x.id === "not-tropical").notFrame, "tropical");
+  assert.equal(frames.country.find(x => x.id === "not-fifa-qualified").notFrame, "fifa-qualified");
+  for (const [id, countryFrame] of [
+    ["in-g20", "g20"],
+    ["in-g7", "g7"],
+    ["in-fifa-qualified", "fifa-qualified"],
+    ["in-not-fifa-qualified", "not-fifa-qualified"],
+    ["in-tropical", "tropical"],
+    ["in-not-tropical", "not-tropical"],
+  ]) {
+    const f = frames.city.find(x => x.id === id);
+    assert.ok(f, `missing city join ${id}`);
+    assert.equal(f.type, "cityCountry");
+    assert.equal(f.countryFrame, countryFrame);
+  }
   for (const base of ["europe", "asia", "africa", "north-america", "south-america", "oceania"]) {
     const f = frames.country.find(x => x.id === "outside-" + base);
     assert.ok(f, `missing outside frame ${base}`);

@@ -68,5 +68,26 @@
     "source": "Wikipedia, List of countries by traffic direction",
     "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic",
     "members": ["ATG", "AUS", "BHS", "BGD", "BRB", "BTN", "BWA", "BRN", "CYP", "DMA", "TLS", "SWZ", "FJI", "GMB", "GHA", "GRD", "GUY", "IND", "IDN", "IRL", "JAM", "JPN", "KEN", "KIR", "LSO", "MWI", "MYS", "MDV", "MLT", "MUS", "MOZ", "NAM", "NRU", "NPL", "NZL", "PAK", "PNG", "LKA", "KNA", "LCA", "VCT", "WSM", "SYC", "SLE", "SGP", "SLB", "ZAF", "SUR", "TZA", "THA", "TON", "TTO", "TUV", "UGA", "GBR", "VUT", "ZMB", "ZWE"]
+  },
+  "g20": {
+    "label": "G20 countries",
+    "rule": "G20 member countries (19 sovereign members; the EU and African Union are also members)",
+    "source": "G20, member countries",
+    "sourceUrl": "https://en.wikipedia.org/wiki/G20",
+    "members": ["ARG", "AUS", "BRA", "CAN", "CHN", "FRA", "DEU", "IND", "IDN", "ITA", "JPN", "MEX", "RUS", "SAU", "ZAF", "KOR", "TUR", "GBR", "USA"]
+  },
+  "g7": {
+    "label": "G7 countries",
+    "rule": "G7 member countries (7)",
+    "source": "G7, member countries",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Group_of_Seven",
+    "members": ["CAN", "FRA", "DEU", "ITA", "JPN", "GBR", "USA"]
+  },
+  "fifa-qualified": {
+    "label": "FIFA World Cup qualified countries",
+    "rule": "Countries that qualified for the 2026 FIFA World Cup (46 in the 196-country table; England and Scotland map to the United Kingdom, and Curaçao is not in the table)",
+    "source": "Wikipedia, 2026 FIFA World Cup qualification",
+    "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
+    "members": ["CAN", "MEX", "USA", "JPN", "NZL", "IRN", "ARG", "UZB", "JOR", "KOR", "AUS", "BRA", "ECU", "PRY", "URY", "COL", "MAR", "TUN", "EGY", "DZA", "GHA", "CPV", "QAT", "SAU", "SEN", "ZAF", "CIV", "GBR", "FRA", "HRV", "PRT", "NOR", "DEU", "NLD", "CHE", "ESP", "AUT", "BEL", "PAN", "HTI", "BIH", "SWE", "TUR", "CZE", "COD", "IRQ"]
   }
 }
