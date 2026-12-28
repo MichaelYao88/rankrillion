@@ -223,6 +223,7 @@ Key decisions:
 | Date | Decision |
 |---|---|
 | 2026-12-26 | City universe restricted to cities with UN WUP metro population ≥1,000,000 across every city metric and frame; frozen city prompts trimmed/rescored and any prompt below 36 answers regenerated. Today's highest and lowest price-to-income prompts remain (42 big cities each). |
+| 2026-12-29 | Added a new autism-rates prompt via `schedule-swaps.json`: 2027-01-02 `autism|landlocked` → `autism|very-rich`, “Name a very rich country with the highest estimated autism rate.” 22 eligible answers including Germany, Finland, Australia, the United States, Canada and other popular very rich countries. |
 | 2026-12-25 | Tier cutoffs re-scaled: Deep Cut #2–6, Cultural Ambassador #7–20, Immigrant #21–36, Tourist #37–105, NPC #106+ (fractions 6/20/36/105 of 196 applied to any field size). Seeded results distribution mean lowered to 18–23k km. Added Most average category (one boring prompt per metric category, 13 total) and Lowest category (today now has lowest price-to-income alongside highest). |
 | 2026-12-25 | Partner-violence prompt on 2026-12-25 moved to a new Eurasia frame (Europe+Asia incl. transcontinental), with Finland curated as a sample answer (`samplePicks`). Touch devices no longer autofocus the entry field so the keyboard doesn't cover the prompt. |
 | 2026-12-25 | Repaired legacy prompts below city 36 (and retired microstates) out of published days; added combined West+South, South+Southeast and East+Southeast Asian country/city frames. |
