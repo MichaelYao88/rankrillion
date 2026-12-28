@@ -235,6 +235,16 @@ test("frames are well formed and uniquely identified", () => {
   assert.equal(tropical.max, 23.44);
   assert.equal(frames.country.find(x => x.id === "not-tropical").notFrame, "tropical");
   assert.equal(frames.country.find(x => x.id === "not-fifa-qualified").notFrame, "fifa-qualified");
+  const deathPenalty = clubs["death-penalty"].members;
+  assert.equal(deathPenalty.length, 76);
+  for (const iso of ["USA", "CHN", "SAU", "IRN", "JPN", "SGP", "NGA", "EGY", "BLR"]) {
+    assert.ok(deathPenalty.includes(iso), `death penalty countries should include ${iso}`);
+  }
+  for (const iso of ["GBR", "FRA", "CAN", "AUS", "DEU", "ITA", "ESP"]) {
+    assert.equal(deathPenalty.includes(iso), false, `death penalty countries should exclude ${iso}`);
+  }
+  assert.equal(new Set(deathPenalty).size, deathPenalty.length);
+  assert.equal(frames.country.find(x => x.id === "not-death-penalty").notFrame, "death-penalty");
   for (const [id, countryFrame] of [
     ["in-g20", "g20"],
     ["in-g7", "g7"],
@@ -242,6 +252,8 @@ test("frames are well formed and uniquely identified", () => {
     ["in-not-fifa-qualified", "not-fifa-qualified"],
     ["in-tropical", "tropical"],
     ["in-not-tropical", "not-tropical"],
+    ["in-death-penalty", "death-penalty"],
+    ["in-not-death-penalty", "not-death-penalty"],
   ]) {
     const f = frames.city.find(x => x.id === id);
     assert.ok(f, `missing city join ${id}`);

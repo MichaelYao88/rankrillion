@@ -672,6 +672,24 @@
       "contextOnly": false
     },
     {
+      "id": "death-penalty",
+      "domain": "country",
+      "label": "death penalty countries",
+      "rule": "Countries that retain the death penalty in law for ordinary crimes (Amnesty International categories: retentionist in practice or in law, 2026; 76 in the 196-country table; Taiwan is not in the table)",
+      "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",
+      "contextOnly": false
+    },
+    {
+      "id": "not-death-penalty",
+      "domain": "country",
+      "label": "countries that do not retain the death penalty for ordinary crimes",
+      "rule": "Countries not in the 2026 death-penalty retentionist set (countries outside the 196-country table excluded)",
+      "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",
+      "contextOnly": false
+    },
+    {
       "id": "cities",
       "domain": "city",
       "label": "cities worldwide",
@@ -1263,6 +1281,24 @@
       "rule": "Capital city lies outside the Tropics of Cancer and Capricorn",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
+      "contextOnly": false
+    },
+    {
+      "id": "in-death-penalty",
+      "domain": "city",
+      "label": "cities in death penalty countries",
+      "rule": "Countries that retain the death penalty in law for ordinary crimes (Amnesty International categories: retentionist in practice or in law, 2026; 76 in the 196-country table; Taiwan is not in the table)",
+      "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",
+      "contextOnly": false
+    },
+    {
+      "id": "in-not-death-penalty",
+      "domain": "city",
+      "label": "cities in countries that do not retain the death penalty for ordinary crimes",
+      "rule": "Countries not in the 2026 death-penalty retentionist set (countries outside the 196-country table excluded)",
+      "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",
       "contextOnly": false
     }
   ],

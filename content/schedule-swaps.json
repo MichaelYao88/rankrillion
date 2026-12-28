@@ -1,11 +1,73 @@
 {
   "note": "Curated per-day swaps applied after the deterministic schedule is built. Each swap replaces one generated prompt with another valid candidate (same domain) on that date; the result is checked against the normal cooldown, pair, sensitive-count and top-3 rules. Entries dated on or before the frozen cutoff document swaps already baked into published days; future-dated entries are applied to generated days.",
   "swaps": [
-    { "date": "2026-12-24", "out": {"metric": "equaldex-legal", "frame": "landlocked"}, "in": {"metric": "sex-workers", "frame": "europe"} },
-    { "date": "2026-12-25", "out": {"metric": "wb-aged-65", "frame": "mid-size-countries"}, "in": {"metric": "europe-box-office-2024", "frame": "former-communist"} },
-    { "date": "2026-12-25", "out": {"metric": "city-sunshine-hours", "frame": "cities"}, "in": {"metric": "city-price-to-income", "frame": "in-english-speaking"} },
-    { "date": "2026-12-28", "out": {"metric": "eiu-democracy-2024", "frame": "mid-size-countries"}, "in": {"metric": "eiu-democracy-2024", "frame": "rich", "direction": "low", "ask": "the lowest democracy score"} },
-    { "date": "2027-01-01", "out": {"metric": "autism", "frame": "medium-large"}, "in": {"metric": "wb-alcohol", "frame": "lower-income"} },
-    { "date": "2027-01-02", "out": {"metric": "wb-birth-rate", "frame": "middle-income"}, "in": {"metric": "autism", "frame": "richer"} }
+    {
+      "date": "2026-12-24",
+      "out": {
+        "metric": "equaldex-legal",
+        "frame": "landlocked"
+      },
+      "in": {
+        "metric": "sex-workers",
+        "frame": "europe"
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "out": {
+        "metric": "wb-aged-65",
+        "frame": "mid-size-countries"
+      },
+      "in": {
+        "metric": "europe-box-office-2024",
+        "frame": "former-communist"
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "out": {
+        "metric": "city-sunshine-hours",
+        "frame": "cities"
+      },
+      "in": {
+        "metric": "city-price-to-income",
+        "frame": "in-english-speaking"
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "out": {
+        "metric": "eiu-democracy-2024",
+        "frame": "mid-size-countries"
+      },
+      "in": {
+        "metric": "eiu-democracy-2024",
+        "frame": "rich",
+        "direction": "low",
+        "ask": "the lowest democracy score"
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "out": {
+        "metric": "autism",
+        "frame": "nato"
+      },
+      "in": {
+        "metric": "wpr-stabbing-deaths-2023",
+        "frame": "eastern-hemisphere"
+      }
+    },
+    {
+      "date": "2027-01-02",
+      "out": {
+        "metric": "wb-life-expectancy",
+        "frame": "former-communist"
+      },
+      "in": {
+        "metric": "autism",
+        "frame": "richer"
+      }
+    }
   ]
 }

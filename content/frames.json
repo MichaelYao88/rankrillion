@@ -869,6 +869,28 @@
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
       "weight": 3
+    },
+    {
+      "id": "death-penalty",
+      "domain": "country",
+      "type": "club",
+      "club": "death-penalty",
+      "label": "death penalty countries",
+      "articleNoun": "a country that retains the death penalty",
+      "weight": 3
+    },
+    {
+      "id": "not-death-penalty",
+      "domain": "country",
+      "type": "countryNot",
+      "notFrame": "death-penalty",
+      "label": "countries that do not retain the death penalty for ordinary crimes",
+      "articleNoun": "a country that does not retain the death penalty for ordinary crimes",
+      "rule": "Countries not in the 2026 death-penalty retentionist set (countries outside the 196-country table excluded)",
+      "ruleShort": "no death penalty for ordinary crimes",
+      "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",
+      "weight": 3
     }
   ],
   "city": [
@@ -1472,6 +1494,24 @@
       "countryFrame": "not-tropical",
       "label": "cities in non-tropical countries",
       "articleNoun": "a city in a non-tropical country",
+      "weight": 3
+    },
+    {
+      "id": "in-death-penalty",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "death-penalty",
+      "label": "cities in death penalty countries",
+      "articleNoun": "a city in a country that retains the death penalty",
+      "weight": 3
+    },
+    {
+      "id": "in-not-death-penalty",
+      "domain": "city",
+      "type": "cityCountry",
+      "countryFrame": "not-death-penalty",
+      "label": "cities in countries that do not retain the death penalty for ordinary crimes",
+      "articleNoun": "a city in a country that does not retain the death penalty for ordinary crimes",
       "weight": 3
     }
   ]

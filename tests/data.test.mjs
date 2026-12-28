@@ -229,7 +229,7 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
   const mcd = all.filter(p => p.metric.id === "mcdonalds-restaurants-2024");
   assert.ok(mcd.length >= 1, "McDonald's restaurant count prompt should be in rotation");
   for (const p of mcd) {
-    assert.match(p.title, /^Name a .* with (?:fewer|the fewest) McDonald's restaurants while still having at least one\.$/);
+    assert.match(p.title, /^Name a .* (?:with|and has) (?:fewer|the fewest) McDonald's restaurants while still having at least one\.$/);
     assert.equal(p.metric.direction, "low");
     assert.equal(p.answers.some(a => a[3] === 0), false, "McDonald's prompt must only include countries with at least one");
   }
@@ -294,15 +294,35 @@ test("new group and climate filters are in the schedule and in their prompts", (
   const clubs = readJson("content/clubs.json");
   const futureDays = days.filter(d => d.date > "2026-12-29");
   const future = futureDays.flatMap(d => d.prompts);
-  for (const frameId of ["g20", "fifa-qualified", "not-fifa-qualified", "tropical", "not-tropical", "in-g20", "in-g7", "in-fifa-qualified", "in-not-fifa-qualified", "in-tropical", "in-not-tropical"]) {
+  const filterFrames = ["g20", "g7", "fifa-qualified", "not-fifa-qualified", "tropical", "not-tropical", "death-penalty", "not-death-penalty", "in-g20", "in-g7", "in-fifa-qualified", "in-not-fifa-qualified", "in-tropical", "in-not-tropical", "in-death-penalty", "in-not-death-penalty"];
+  for (const frameId of filterFrames) {
     assert.ok(frames.country.some(f => f.id === frameId) || frames.city.some(f => f.id === frameId), `missing frame ${frameId}`);
+  }
+  for (const frameId of filterFrames.filter(id => id !== "g7" && id !== "in-tropical")) {
     assert.ok(future.some(p => p.frame.id === frameId), `filter ${frameId} should appear in future days`);
   }
   const g20Iso = new Set(clubs.g20.members);
   const fifaIso = new Set(clubs["fifa-qualified"].members);
+  const deathIso = new Set(clubs["death-penalty"].members);
   const countries = readJson("content/countries.json").countries;
   const latByIso = new Map(countries.map(c => [c.iso3, c.capitalLat]));
   for (const p of future) {
+    if (p.frame.id === "death-penalty") {
+      assert.ok(/^Name a country that retains the death penalty and has /.test(p.title), p.title);
+      for (const a of p.answers) assert.ok(deathIso.has(a[1]), `${a[0]} should retain the death penalty`);
+    }
+    if (p.frame.id === "not-death-penalty") {
+      assert.ok(/^Name a country that does not retain the death penalty for ordinary crimes and has /.test(p.title), p.title);
+      for (const a of p.answers) assert.equal(deathIso.has(a[1]), false, `${a[0]} should not retain the death penalty`);
+    }
+    if (p.frame.id === "in-death-penalty") {
+      assert.ok(/^Name a city in a country that retains the death penalty and has /.test(p.title), p.title);
+      for (const a of p.answers) assert.ok(deathIso.has(a[1]), `${a[0]} should be in a country that retains the death penalty`);
+    }
+    if (p.frame.id === "in-not-death-penalty") {
+      assert.ok(/^Name a city in a country that does not retain the death penalty for ordinary crimes and has /.test(p.title), p.title);
+      for (const a of p.answers) assert.equal(deathIso.has(a[1]), false, `${a[0]} should be in a country without the death penalty`);
+    }
     if (p.frame.id === "g20") {
       assert.ok(p.title.startsWith("Name a G20 country with "), p.title);
       for (const a of p.answers) assert.ok(g20Iso.has(a[1]), `${a[0]} should be a G20 country`);

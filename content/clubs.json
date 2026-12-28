@@ -89,5 +89,12 @@
     "source": "Wikipedia, 2026 FIFA World Cup qualification",
     "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
     "members": ["CAN", "MEX", "USA", "JPN", "NZL", "IRN", "ARG", "UZB", "JOR", "KOR", "AUS", "BRA", "ECU", "PRY", "URY", "COL", "MAR", "TUN", "EGY", "DZA", "GHA", "CPV", "QAT", "SAU", "SEN", "ZAF", "CIV", "GBR", "FRA", "HRV", "PRT", "NOR", "DEU", "NLD", "CHE", "ESP", "AUT", "BEL", "PAN", "HTI", "BIH", "SWE", "TUR", "CZE", "COD", "IRQ"]
+  },
+  "death-penalty": {
+    "label": "death penalty countries",
+    "rule": "Countries that retain the death penalty in law for ordinary crimes (Amnesty International categories: retentionist in practice or in law, 2026; 76 in the 196-country table; Taiwan is not in the table)",
+    "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",
+    "members": ["BWA", "COM", "COD", "EGY", "ETH", "GMB", "LSO", "LBY", "NGA", "SOM", "SSD", "SDN", "UGA", "ATG", "BHS", "BRB", "BLZ", "CUB", "DMA", "GUY", "JAM", "KNA", "LCA", "VCT", "TTO", "USA", "AFG", "BHR", "BGD", "MMR", "CHN", "IND", "IDN", "IRN", "IRQ", "ISR", "JPN", "JOR", "KWT", "MYS", "PRK", "OMN", "PAK", "PSE", "QAT", "SAU", "SGP", "SYR", "THA", "ARE", "VNM", "YEM", "BLR", "DZA", "CMR", "ERI", "SWZ", "GHA", "KEN", "LBR", "MWI", "MLI", "MRT", "MAR", "NER", "TZA", "TUN", "GRD", "BRN", "LAO", "MDV", "KOR", "LKA", "TJK", "RUS", "TON"]
   }
 }
