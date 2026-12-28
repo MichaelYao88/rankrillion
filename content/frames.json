@@ -47,6 +47,24 @@
       ]
     },
     {
+      "id": "richer",
+      "domain": "country",
+      "type": "countryMetric",
+      "datasetId": "wb-gdp-pcap-2024",
+      "op": ">",
+      "value": 35000,
+      "label": "richer countries",
+      "articleNoun": "a richer country",
+      "rule": "GDP per capita over $35,000 (World Bank, 2024)",
+      "ruleShort": "GDP per capita > $35,000",
+      "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
+      "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
+      "avoidMetrics": [
+        "wb-gdp-pcap-2024"
+      ],
+      "swapOnly": true
+    },
+    {
       "id": "middle-income",
       "domain": "country",
       "type": "countryMetric",

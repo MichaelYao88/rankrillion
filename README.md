@@ -106,7 +106,7 @@ npm run check
 - Edit `content/frames.json` or `content/metrics.json`.
 - Run `node tools/sync-rankd.mjs --rankd ../rankd` if you added a dataset ID.
 - Run `node tools/build-days.mjs --write --force` and `npm run check`.
-- To swap a prompt on a specific day without changing the deterministic schedule, add an entry to `content/schedule-swaps.json` (`date`, `out` metric/frame, `in` metric/frame). The build applies swaps after scheduling and re-checks the cooldown, pair, sensitive-count and top-3 rules; the day files are still generated, so `npm run check:days` stays happy. Example: the 2027-01-02 autism prompt is swapped from `autism|landlocked` to `autism|very-rich` — “Name a very rich country with the highest estimated autism rate.” — 22 eligible countries including Germany, Finland, Australia, the United States, Canada and other popular very rich countries.
+- To swap a prompt on a specific day without changing the deterministic schedule, add an entry to `content/schedule-swaps.json` (`date`, `out` metric/frame, `in` metric/frame). The build applies swaps after scheduling and re-checks the cooldown, pair, sensitive-count and top-3 rules; the day files are still generated, so `npm run check:days` stays happy. Example: the 2027-01-02 autism prompt is swapped from `autism|landlocked` to `autism|richer` — “Name a richer country with the highest estimated autism rate.” — using the swap-only `richer` frame (GDP per capita over $35,000; 32 eligible autism countries). That excludes worldwide #1 Brunei ($33,153) while keeping Germany, Finland, Australia and other popular rich countries. Swap-only frames are built for the explicit swap and never offered to the scheduler.
 
 Frames can be:
 

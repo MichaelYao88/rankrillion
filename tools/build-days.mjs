@@ -36,6 +36,10 @@ const FEATURED_MIN_DAY = Math.max(1, Number(featuredCfg.minDay) || 1);
 const swapsCfg = fs.existsSync(path.join(root, "content", "schedule-swaps.json"))
   ? readJson("content/schedule-swaps.json")
   : { swaps: [] };
+// Swap-target pairs are built as candidates so a curated swap can use a
+// swap-only frame (e.g. richer = GDP > $35k), but they are never offered to
+// the scheduler on their own.
+const swapAllowedPairs = new Set((swapsCfg.swaps || []).map(s => s.in.metric + "|" + s.in.frame));
 
 const countries = countriesFile.countries;
 const countryByIso = new Map(countries.map(c => [c.iso3, c]));
@@ -661,6 +665,7 @@ function makeCandidate(domain, metric, frame, rawEntries) {
     frameId: frame.id,
     pairKey: metric.id + "|" + frame.id,
     featured: featuredPairs.has(metric.id + "|" + frame.id),
+    swapOnly: !!frame.swapOnly && swapAllowedPairs.has(metric.id + "|" + frame.id),
     metric,
     frame,
     eligible: kept.length,
@@ -842,6 +847,7 @@ function buildCandidatesForDomain(domain) {
     const perSignature = new Map();
     for (const frame of frameList) {
       if (frame.contextOnly) continue;
+      if (frame.swapOnly && !swapAllowedPairs.has(metric.id + "|" + frame.id)) continue;
       if (frameAvoidMetrics(frame.id, domain).has(metric.id)) continue;
       if (scopeFrameId && frame.id !== scopeFrameId) continue;
       let rawEntries = [];
@@ -1219,7 +1225,10 @@ function applySwaps(days, countryResult, cityResult) {
 // rules (city prompts below 36 eligible answers, or retired frames such as
 // microstates). The rest of each frozen day stays untouched.
 function repairLegacyPrompts(days, countryResult, cityResult) {
-  const byDomain = { country: countryResult.candidates, city: cityResult.candidates };
+  const byDomain = {
+    country: countryResult.candidates.filter(c => !c.swapOnly),
+    city: cityResult.candidates.filter(c => !c.swapOnly),
+  };
   for (const day of days) {
     for (let idx = 0; idx < day.prompts.length; idx++) {
       const p = day.prompts[idx];
@@ -1309,8 +1318,12 @@ function buildAll() {
       topSignature: p.answers.slice(0, 3).map(a => a[1] + "|" + normalizeText(a[0])).join("|"),
     })));
 
-  const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1, pinned: pinnedFor("country") });
-  const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city", { scarcity: true, pinned: pinnedFor("city") });
+  const scheduleCandidates = {
+    country: countryResult.candidates.filter(c => !c.swapOnly),
+    city: cityResult.candidates.filter(c => !c.swapOnly),
+  };
+  const countryPlan = scheduleDomain(scheduleCandidates.country, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1, pinned: pinnedFor("country") });
+  const cityPlan = scheduleDomain(scheduleCandidates.city, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city", { scarcity: true, pinned: pinnedFor("city") });
 
   const days = [];
   for (let i = 0; i < DAY_COUNT; i++) {
