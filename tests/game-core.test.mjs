@@ -32,9 +32,9 @@ test("normalizeText folds case, accents, punctuation, st and dotted abbreviation
 
 test("tier ladder matches the agreed ranks and points", () => {
   const expected = [
-    [1, 0, 100], [2, 1, 85], [6, 1, 85], [7, 2, 60], [20, 2, 60],
-    [21, 3, 30], [36, 3, 30], [37, 4, 15], [70, 4, 15],
-    [105, 4, 15], [106, 5, 10], [300, 5, 10],
+    [1, 0, 100], [2, 1, 85], [10, 1, 85], [11, 2, 60], [24, 2, 60],
+    [25, 3, 30], [40, 3, 30], [41, 4, 15], [75, 4, 15],
+    [109, 4, 15], [110, 5, 10], [300, 5, 10],
   ];
   for (const [rank, tierIdx, points] of expected) {
     const got = tierForRank(rank, true, 196);
@@ -48,22 +48,22 @@ test("tier ladder matches the agreed ranks and points", () => {
 });
 
 test("tier cutoffs scale by percentage from the 196-country baseline", () => {
-  assert.deepEqual(tierCutoffs(196), { deep: 6, ishow: 20, immigrant: 36, tourist: 105 });
-  assert.deepEqual(tierCutoffs(1200), { deep: 37, ishow: 123, immigrant: 221, tourist: 643 });
-  assert.deepEqual(tierCutoffs(100), { deep: 4, ishow: 11, immigrant: 19, tourist: 54 });
-  assert.deepEqual(tierCutoffs(55), { deep: 2, ishow: 6, immigrant: 11, tourist: 30 });
-  assert.deepEqual(tierCutoffs(20), { deep: 2, ishow: 3, immigrant: 4, tourist: 11 });
+  assert.deepEqual(tierCutoffs(196), { deep: 10, ishow: 24, immigrant: 40, tourist: 109 });
+  assert.deepEqual(tierCutoffs(1200), { deep: 62, ishow: 147, immigrant: 245, tourist: 668 });
+  assert.deepEqual(tierCutoffs(100), { deep: 6, ishow: 13, immigrant: 21, tourist: 56 });
+  assert.deepEqual(tierCutoffs(55), { deep: 3, ishow: 7, immigrant: 12, tourist: 31 });
+  assert.deepEqual(tierCutoffs(20), { deep: 2, ishow: 3, immigrant: 5, tourist: 12 });
   assert.deepEqual(tierCutoffs(5), { deep: 2, ishow: 3, immigrant: 4, tourist: 5 });
-  assert.equal(tierForRank(37, true, 1200).id, "deepcut");
-  assert.equal(tierForRank(38, true, 1200).id, "ishowspeed");
-  assert.equal(tierForRank(123, true, 1200).id, "ishowspeed");
-  assert.equal(tierForRank(124, true, 1200).id, "immigrant");
-  assert.equal(tierForRank(221, true, 1200).id, "immigrant");
-  assert.equal(tierForRank(222, true, 1200).id, "tourist");
-  assert.equal(tierForRank(643, true, 1200).id, "tourist");
-  assert.equal(tierForRank(644, true, 1200).id, "npc");
-  assert.equal(tierForRank(11, true, 20).id, "tourist");
-  assert.equal(tierForRank(12, true, 20).id, "npc");
+  assert.equal(tierForRank(62, true, 1200).id, "deepcut");
+  assert.equal(tierForRank(63, true, 1200).id, "ishowspeed");
+  assert.equal(tierForRank(147, true, 1200).id, "ishowspeed");
+  assert.equal(tierForRank(148, true, 1200).id, "immigrant");
+  assert.equal(tierForRank(245, true, 1200).id, "immigrant");
+  assert.equal(tierForRank(246, true, 1200).id, "tourist");
+  assert.equal(tierForRank(668, true, 1200).id, "tourist");
+  assert.equal(tierForRank(669, true, 1200).id, "npc");
+  assert.equal(tierForRank(12, true, 20).id, "tourist");
+  assert.equal(tierForRank(13, true, 20).id, "npc");
   assert.equal(tierForRank(2, true, 5).id, "deepcut");
   assert.equal(tierForRank(3, true, 5).id, "ishowspeed");
   assert.equal(tierForRank(4, true, 5).id, "immigrant");
@@ -71,12 +71,12 @@ test("tier cutoffs scale by percentage from the 196-country baseline", () => {
 });
 
 test("NPC starts immediately after the expanded Tourist range", () => {
-  assert.equal(tierForRank(105, true, 196).id, "tourist");
-  assert.equal(tierForRank(106, true, 196).id, "npc");
-  assert.equal(tierForRank(643, true, 1200).id, "tourist");
-  assert.equal(tierForRank(644, true, 1200).id, "npc");
-  assert.equal(tierForRank(30, true, 55).id, "tourist");
-  assert.equal(tierForRank(31, true, 55).id, "npc");
+  assert.equal(tierForRank(109, true, 196).id, "tourist");
+  assert.equal(tierForRank(110, true, 196).id, "npc");
+  assert.equal(tierForRank(668, true, 1200).id, "tourist");
+  assert.equal(tierForRank(669, true, 1200).id, "npc");
+  assert.equal(tierForRank(31, true, 55).id, "tourist");
+  assert.equal(tierForRank(32, true, 55).id, "npc");
   for (const n of [20, 55, 100, 196, 500, 1200]) {
     const boundary = tierCutoffs(n).tourist;
     assert.equal(tierForRank(boundary, true, n).id, "tourist", `n=${n} rank ${boundary}`);
@@ -87,11 +87,11 @@ test("NPC starts immediately after the expanded Tourist range", () => {
 test("tied #1 removes One in a Rankrillion and puts ranks through the Deep Cut cutoff in Deep Cut", () => {
   assert.equal(tierForRank(1, false, 196).id, "deepcut");
   assert.equal(tierForRank(1, false, 196).points, 85);
-  assert.equal(tierForRank(6, false, 196).id, "deepcut");
-  assert.equal(tierForRank(7, false, 196).id, "ishowspeed");
+  assert.equal(tierForRank(10, false, 196).id, "deepcut");
+  assert.equal(tierForRank(11, false, 196).id, "ishowspeed");
   assert.equal(tierForRank(1, false, 55).id, "deepcut");
-  assert.equal(tierForRank(2, false, 55).id, "deepcut");
-  assert.equal(tierForRank(3, false, 55).id, "ishowspeed");
+  assert.equal(tierForRank(3, false, 55).id, "deepcut");
+  assert.equal(tierForRank(4, false, 55).id, "ishowspeed");
 });
 
 const samplePrompt = {
@@ -680,9 +680,22 @@ test("missingCountryName recognizes countries absent from the dataset, e.g. Taiw
   assert.equal(missingCountryName("  taiwan "), "Taiwan");
   assert.equal(missingCountryName("Republic of China"), "Taiwan");
   assert.equal(missingCountryName("Chinese Taipei"), "Taiwan");
+  assert.equal(missingCountryName("Taiwann"), "Taiwan");
   assert.equal(missingCountryName("Greenland"), "Greenland");
+  assert.equal(missingCountryName("Greenlnd"), "Greenland");
   assert.equal(missingCountryName("France"), null);
   assert.equal(missingCountryName(""), null);
+});
+
+test("spell-check corrects typos of answer aliases too (e.g. Englnd -> England/UK)", () => {
+  const p = {
+    domain: "country",
+    answers: [answer("United Kingdom", "GBR", "🇬🇧", 10, 1, 100, 0, ["UK", "Britain", "England"])],
+  };
+  const m = matchAnswer(p, "Englnd");
+  assert.equal(m.status, "ok");
+  assert.equal(m.answer[1], "GBR");
+  assert.equal(m.corrected, true);
 });
 
 test("rejectionMessage never says 'isn't a country/city' on frameless prompts", () => {

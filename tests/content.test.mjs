@@ -276,6 +276,8 @@ test("places registry and alias files are sane", () => {
   }
   assert.ok(countryAliases.USA.includes("USA"));
   assert.ok(countryAliases.TUR.includes("Türkiye"));
+  assert.ok(countryAliases.GBR.includes("England"), "England should alias to the UK");
+  assert.ok(countryAliases.GBR.includes("Scotland"));
 });
 
 test("places.json lists each canonical city once (FIX 1 dedup)", () => {

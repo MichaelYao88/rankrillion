@@ -72,6 +72,18 @@ test("prompts meet the answer minimums: countries at least 18, cities at least 3
   }
 });
 
+test("country answers carry current aliases, including England for the UK", () => {
+  for (const day of days) {
+    for (const p of day.prompts) {
+      if (p.domain !== "country") continue;
+      for (const a of p.answers) {
+        if (a[1] !== "GBR") continue;
+        assert.ok((a[7] || []).includes("England"), `${p.id} GBR answer should include England alias`);
+      }
+    }
+  }
+});
+
 test("answers follow competition ranking, the tier ladder, and tie rules", () => {
   for (const day of days) {
     for (const p of day.prompts) {

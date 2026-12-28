@@ -8,21 +8,21 @@ Live site: **https://rankrillion.com/**
 
 ## How scoring works
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the rank column below, while larger city/frame fields scale the Deep Cut / Cultural Ambassador / Immigrant / Tourist cutoffs proportionally. Exact cutoffs are computed per prompt and frozen.
+Cuts are **percentage-based**, anchored to the original 196-country ladder: a 196-answer field gives the rank column below, while larger fields scale all four cutoffs proportionally. Deep Cut is ~2% wider; Cultural Ambassador, Immigrant and Tourist keep their band widths; NPC is ~2% smaller. Exact cutoffs are computed per prompt and frozen.
 
 | Tier | 196-country reference | General cutoff | Points |
 |---|---|---|---:|
 | 💎 **One in a Rankrillion** | #1 | unique #1 only | 100 |
-| ⛏️ **Deep Cut** | #2–6 | top ~3.06% | 85 |
-| 🎥 **Cultural Ambassador** | #7–20 | top ~10.2% | 60 |
-| 🛂 **Immigrant** | #21–36 | top ~18.37% | 30 |
-| 🧳 **Tourist** | #37–105 | top ~53.57% | 15 |
-| 🧍 **NPC** | #106+ | bottom ~46% | 10 |
+| ⛏️ **Deep Cut** | #2–10 | top ~5.1% | 85 |
+| 🎥 **Cultural Ambassador** | #11–24 | top ~12.2% | 60 |
+| 🛂 **Immigrant** | #25–40 | top ~20.4% | 30 |
+| 🧳 **Tourist** | #41–109 | top ~55.6% | 15 |
+| 🧍 **NPC** | #110+ | bottom ~44% | 10 |
 
 - Ties use competition ranking and stay together.
 - If #1 is tied, there is no One in a Rankrillion for that prompt; every entry through the Deep Cut cutoff gets Deep Cut.
 - Maximum per day is **700** — seven One in a Rankrillions.
-- Examples: a 1,200-answer field cuts at ranks 37 / 123 / 221 / 643. A 55-answer field cuts at ranks 2 / 6 / 11 / 30.
+- Examples: a 1,200-answer field cuts at ranks 62 / 147 / 245 / 668. A 55-answer field cuts at ranks 3 / 7 / 12 / 31.
 
 ## What's in a day
 
@@ -38,7 +38,8 @@ Cuts are **percentage-based**, anchored to the original 196-country ladder: a 19
 - No accounts, no backend, no trackers. Progress is saved in `localStorage` (`rankrillion:v7:<date>`).
 - **Real big cities only:** city tables keep only cities whose UN WUP metro population is at least 1,000,000; sub-1M cities are dropped from the running. Administrative regions, provinces, prefectures, districts, counties, townships, cantonments and arrondissements are also dropped. The 4,620-row WHO PM2.5 table is resolved onto the core city tables (keeping the highest reading where service-area rows collapse), so labels like “Riyadh Region” disappear instead of masquerading as cities.
 - **One city, one name:** the same real city appears under many spellings across datasets (“New York City” vs “New York, NY”/“New York”, “Quebec City” vs “Quebec”, “Taipei” vs “Taipei City”, “Guadalajara” vs “Guadalajara, Mexico”). Each resolves to a single canonical city with one display name and every other spelling as an alias, so any spelling of the same place scores. Different-state US cities stay distinct (“Portland, OR” ≠ “Portland, ME”), as do metro-area labels like “New York, NY-NJ-PA”. The canonical identity lives in `content/city-duplicates.json`.
-- **Fuzzy spelling:** answers still match on exact name and alias first; if neither hits, a normalized Levenshtein similarity ≥ 0.80 (e.g. “Soth Africa” → “South Africa”, “Philidelphia” → “Philadelphia”) is accepted and flagged in the reveal verdict. Inputs under four characters, gibberish, and a known place that isn’t eligible for the prompt are never fuzzy-corrected.
+- **Aliases and spell check:** common names resolve (e.g. England/Scotland/Wales/Northern Ireland → UK), the entry field enables the browser spell checker, and answers match on exact name or alias first; otherwise a normalized Levenshtein similarity ≥ 0.80 (e.g. “Soth Africa” → “South Africa”, “Englnd” → England/UK) is accepted and flagged in the reveal verdict. Inputs under four characters, gibberish, and a known place that isn’t eligible for the prompt are never fuzzy-corrected.
+- On city prompts, the answer-type word **city** is highlighted, and if the title also says *country* the frame word is coloured separately so the answer type is clear.
 
 ## Repo layout
 

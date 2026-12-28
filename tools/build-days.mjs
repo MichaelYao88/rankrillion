@@ -1145,6 +1145,14 @@ function rescorePrompt(prompt) {
 }
 
 // Trim a frozen city prompt to the >=1M population universe and re-rank it.
+function refreshCountryAliases(prompt) {
+  if (prompt.domain !== "country") return prompt;
+  return {
+    ...prompt,
+    answers: prompt.answers.map(a => [a[0], a[1], a[2], a[3], a[4], a[5], a[6], countryAnswerAliases(a[1])]),
+  };
+}
+
 function filterCityPrompt(prompt) {
   if (prompt.domain !== "city") return prompt;
   const kept = prompt.answers.filter(a => cityMeetsPopulation(a[1], a[0]));
@@ -1391,7 +1399,7 @@ function buildAll() {
   // re-score against current tier cutoffs, then repair any prompt that no
   // longer meets the current minimums before seeding the scheduler.
   for (const day of frozenDays) {
-    day.prompts = day.prompts.map(filterCityPrompt).map(rescorePrompt);
+    day.prompts = day.prompts.map(filterCityPrompt).map(refreshCountryAliases).map(rescorePrompt);
   }
   repairLegacyPrompts(frozenDays, countryResult, cityResult);
   const pinnedFor = domain => frozenDays.map(d => d.prompts

@@ -2,11 +2,11 @@
 
 export const TIERS = [
   { id: "rankrillion", name: "One in a Rankrillion", glyph: "💎", points: 100, blurb: "The unique #1 answer.", icon: "./assets/art/tier-rankrillion.png", destImg: "./assets/art/dest-rankrillion.png", destName: "Bioluminescent Paradise Lagoon" },
-  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~3% (ranks 2–6 in a 196-country field).", icon: "./assets/art/tier-deepcut.png", destImg: "./assets/art/dest-deepcut.png", destName: "Hidden Canyon Temple" },
-  { id: "ishowspeed", name: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~10% (ranks 7–20 in a 196-country field).", icon: "./assets/art/tier-ishowspeed.png", destImg: "./assets/art/dest-ishowspeed.png", destName: "Neon World-Tour Festival" },
-  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~18% (ranks 21–36 in a 196-country field).", icon: "./assets/art/tier-immigrant.png", destImg: "./assets/art/dest-immigrant.png", destName: "Harbor Metropolis" },
-  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Ranks 37–105 in a 196-country field (top ~54%).", icon: "./assets/art/tier-tourist.png", destImg: "./assets/art/dest-tourist.png", destName: "Crowded Resort Beach" },
-  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "Below the Tourist range (rank 106+ in a 196-country field).", icon: "./assets/art/tier-npc.png", destImg: "./assets/art/dest-npc.png", destName: "Airport Parking Lot" },
+  { id: "deepcut", name: "Deep Cut", glyph: "⛏️", points: 85, blurb: "Top ~4.6% (ranks 2–10 in a 196-country field).", icon: "./assets/art/tier-deepcut.png", destImg: "./assets/art/dest-deepcut.png", destName: "Hidden Canyon Temple" },
+  { id: "ishowspeed", name: "Cultural Ambassador", glyph: "🎥", points: 60, blurb: "Top ~12% (ranks 11–24 in a 196-country field).", icon: "./assets/art/tier-ishowspeed.png", destImg: "./assets/art/dest-ishowspeed.png", destName: "Neon World-Tour Festival" },
+  { id: "immigrant", name: "Immigrant", glyph: "🛂", points: 30, blurb: "Top ~20% (ranks 25–40 in a 196-country field).", icon: "./assets/art/tier-immigrant.png", destImg: "./assets/art/dest-immigrant.png", destName: "Harbor Metropolis" },
+  { id: "tourist", name: "Tourist", glyph: "🧳", points: 15, blurb: "Ranks 41–109 in a 196-country field (top ~56%).", icon: "./assets/art/tier-tourist.png", destImg: "./assets/art/dest-tourist.png", destName: "Crowded Resort Beach" },
+  { id: "npc", name: "NPC", glyph: "🧍", points: 10, blurb: "Below the Tourist range (rank 110+ in a 196-country field).", icon: "./assets/art/tier-npc.png", destImg: "./assets/art/dest-npc.png", destName: "Airport Parking Lot" },
 ];
 
 export const TIER_BY_ID = new Map(TIERS.map(t => [t.id, t]));
@@ -151,18 +151,19 @@ export function formatDistance(points, { compact = false } = {}) {
 }
 
 // Percentage cuts are anchored to the original 196-country ladder:
-// unique #1 + ranks 2-6 Deep Cut (top 3.06%), ranks 7-20 Cultural Ambassador
-// (top 10.2%), ranks 21-36 Immigrant (top 18.37%), ranks 37-105 Tourist
-// (top 53.57%); ranks 106+ are NPC. Small fields keep at least one answer per tier where possible.
+// unique #1 + ranks 2-10 Deep Cut, ranks 11-24 Cultural Ambassador,
+// ranks 25-40 Immigrant, ranks 41-109 Tourist; ranks 110+ are NPC. Small fields keep at least one answer per tier where possible.
 export function tierCutoffs(total) {
   const n = Math.max(0, Number(total) || 0);
   const pct = k => Math.ceil((n * k) / BASELINE_FIELD);
-  // Cumulative 196-country cutoffs: Deep Cut #2–6, Cultural Ambassador #7–20,
-  // Immigrant #21–36, Tourist #37–105, NPC #106+.
-  const deep = Math.max(2, pct(6));
-  const ishow = Math.max(deep + 1, pct(20));
-  const immigrant = Math.max(ishow + 1, pct(36));
-  const tourist = Math.max(immigrant + 1, Math.min(n, pct(105)));
+  // Cumulative 196-country cutoffs: Deep Cut #2–10, Cultural Ambassador #11–24,
+  // Immigrant #25–40, Tourist #41–109, NPC #110+. Ambassador (14 ranks),
+  // Immigrant (16) and Tourist (69) keep their prior band widths while NPC
+  // shrinks by ~2% of the field.
+  const deep = Math.max(2, pct(10));
+  const ishow = Math.max(deep + 1, pct(24));
+  const immigrant = Math.max(ishow + 1, pct(40));
+  const tourist = Math.max(immigrant + 1, Math.min(n, pct(109)));
   return { deep, ishow, immigrant, tourist };
 }
 
@@ -351,7 +352,19 @@ export function missingCountryName(rawInput) {
     if (normalizeText(country.name) === q) return country.name;
     if ((country.aliases || []).some(a => normalizeText(a) === q)) return country.name;
   }
-  return null;
+  if (q.length < FUZZY_MIN_LEN) return null;
+  // Spell-check obvious typos of missing-country names/aliases too.
+  let bestName = null;
+  let bestSim = 0;
+  let tied = false;
+  for (const country of MISSING_COUNTRIES) {
+    for (const candidate of [country.name, ...(country.aliases || [])]) {
+      const s = similarity(candidate, q);
+      if (s > bestSim + FUZZY_EPSILON) { bestSim = s; bestName = country.name; tied = false; }
+      else if (s >= bestSim - FUZZY_EPSILON && bestName && bestName !== country.name) tied = true;
+    }
+  }
+  return !tied && bestName && bestSim >= FUZZY_THRESHOLD ? bestName : null;
 }
 
 export function rejectionMessage(prompt, rawInput, places, baseTables) {

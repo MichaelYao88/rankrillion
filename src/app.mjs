@@ -660,14 +660,26 @@ function termTipHtml(term, tip) {
 // Wrap the first occurrence of the frame's size term (e.g. “large” or
 // “mid-size or larger”) in a hoverable/focusable tooltip. Text is escaped
 // before and after the injected span.
+function emphasizeTitleHtml(html, prompt) {
+  if (!prompt || prompt.domain !== "city") return html;
+  let out = html;
+  // When a city prompt mentions a country as the frame, colour the two words
+  // differently so the answer type ("city") is unmistakable.
+  if (/\bcountry\b/i.test(out)) out = out.replace(/\bcountry\b/i, '<span class="prompt-frame-word">$&</span>');
+  if (/\bcity\b/i.test(out)) out = out.replace(/\bcity\b/i, '<span class="prompt-answer-word">$&</span>');
+  return out;
+}
+
 function titleHtml(prompt) {
   const title = String(prompt && prompt.title || "");
   const term = prompt && prompt.frame && prompt.frame.term;
   const tip = prompt && prompt.frame && prompt.frame.tooltip;
-  if (!term || !tip) return esc(title);
-  const at = title.toLowerCase().indexOf(String(term).toLowerCase());
-  if (at < 0) return esc(title);
-  return esc(title.slice(0, at)) + termTipHtml(title.slice(at, at + String(term).length), tip) + esc(title.slice(at + String(term).length));
+  let html = esc(title);
+  if (term && tip) {
+    const at = title.toLowerCase().indexOf(String(term).toLowerCase());
+    if (at >= 0) html = esc(title.slice(0, at)) + termTipHtml(title.slice(at, at + String(term).length), tip) + esc(title.slice(at + String(term).length));
+  }
+  return emphasizeTitleHtml(html, prompt);
 }
 
 function frameLabelHtml(frame) {
@@ -783,7 +795,7 @@ function renderPrompt() {
         <label for="guessInput" class="sr-only">Your ${isCity ? "city" : "country"}</label>
         <div class="input-wrap">
           <input id="guessInput" name="guess" type="text" maxlength="80"
-            placeholder="Type ${isCity ? "a city" : "a country"}…" spellcheck="false" autocapitalize="words" />
+            placeholder="Type ${isCity ? "a city" : "a country"}…" spellcheck="true" autocapitalize="words" />
           <div id="suggestions" class="suggestions" role="listbox" hidden></div>
         </div>
         <button type="submit" class="btn btn-primary" id="guessBtn">Lock it in</button>

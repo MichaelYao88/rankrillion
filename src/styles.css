@@ -434,6 +434,8 @@ body.journey-active .site-footer { opacity: 0; pointer-events: none; }
   text-shadow: 2px 2px 0 rgba(4, 10, 20, 0.8);
 }
 .prompt-title.small { font-size: clamp(0.95rem, 2.4vw, 1.2rem); }
+.prompt-answer-word { color: var(--gold-soft); text-shadow: 0 0 10px rgba(246, 196, 83, 0.45); }
+.prompt-frame-word { color: var(--teal); }
 .prompt-question { margin: 0 0 18px; color: var(--ice); font-size: 1.03rem; font-weight: 600; }
 
 .definition-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }

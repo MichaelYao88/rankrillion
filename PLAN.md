@@ -33,29 +33,29 @@ This file records what we agreed to build, how it works, and what is still open.
 
 Eligible entries are sorted by the metric in the stated direction, then ranked with competition ranking (ties share a rank, the next rank skips accordingly).
 
-Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the ladder below; larger fields scale all four cutoffs proportionally.
+Cuts are **percentage-based**, anchored to the original 196-country ladder. A 196-answer field gives the ladder below; larger fields scale all four cutoffs proportionally. Deep Cut widens by ~2% of the field; Cultural Ambassador, Immigrant and Tourist keep their prior band widths; NPC shrinks by ~2%.
 
 | Tier | 196-answer reference | General cutoff | Points |
 |---|---|---|---:|
 | **One in a Rankrillion** 💎 | #1 | unique #1 only | 100 |
-| **Deep Cut** ⛏️ | #2–6 | top ~3.06% | 85 |
-| **Cultural Ambassador** 🎥 | #7–20 | top ~10.2% | 60 |
-| **Immigrant** 🛂 | #21–36 | top ~18.37% | 30 |
-| **Tourist** 🧳 | #37–105 | top ~53.57% | 15 |
-| **NPC** 🧍 | #106+ | bottom ~46% | 10 |
+| **Deep Cut** ⛏️ | #2–10 | top ~5.1% | 85 |
+| **Cultural Ambassador** 🎥 | #11–24 | top ~12.2% | 60 |
+| **Immigrant** 🛂 | #25–40 | top ~20.4% | 30 |
+| **Tourist** 🧳 | #41–109 | top ~55.6% | 15 |
+| **NPC** 🧍 | #110+ | bottom ~44% | 10 |
 
 Cutoff formula for a field of `N` eligible answers:
 
 ```text
-deep      = max(2, ceil(N * 6 / 196))
-ishow     = max(deep + 1, ceil(N * 20 / 196))
-immigrant = max(ishow + 1, ceil(N * 36 / 196))
-tourist   = max(immigrant + 1, min(N, ceil(N * 105 / 196)))
+deep      = max(2, ceil(N * 10 / 196))
+ishow     = max(deep + 1, ceil(N * 24 / 196))
+immigrant = max(ishow + 1, ceil(N * 40 / 196))
+tourist   = max(immigrant + 1, min(N, ceil(N * 109 / 196)))
 ```
 
 - Unique #1 is One in a Rankrillion (100); ranks 2 through `deep` are Deep Cut (85), etc. Ranks through `tourist` are Tourist; anything worse is NPC.
 - **Tied #1** means there is no single Rankrillion. Every entry with rank ≤ `deep` is Deep Cut.
-- Ties stay together. Examples: `N=196` → `{6, 20, 36, 105}`; `N=55` → `{2, 6, 11, 30}`; `N=1200` → `{37, 123, 221, 643}`; `N=5` → `{2, 3, 4, 5}`.
+- Ties stay together. Examples: `N=196` → `{10, 24, 40, 109}`; `N=55` → `{3, 7, 12, 31}`; `N=1200` → `{62, 147, 245, 668}`; `N=5` → `{2, 3, 4, 5}`.
 - **Lowest category:** reverses a normally-high metric (today's puzzle has both highest and lowest price-to-income). Most-average / “ranked most in the middle” prompts were removed because they were hard to parse.
 - **Missing-country bonus:** known countries/territories missing from the dataset (Taiwan, Hong Kong, Macau, Puerto Rico, Greenland, Western Sahara, Northern Cyprus, Somaliland, Cook Islands, Niue) return a note that they aren't in the dataset (but should be) and add +10 seconds once per prompt.
 - The seeded “other players” distribution on results has a lower mean (18,000–23,000 km vs 26,000–31,000 km) to be kinder to players.
@@ -223,6 +223,7 @@ Key decisions:
 
 | Date | Decision |
 |---|---|
+| 2026-12-29 | Deep Cut widened ~2% (10/196), Cultural Ambassador 24/196, Immigrant 40/196, Tourist 109/196, NPC 110+; cutoff fractions 10/24/40/109 applied to any field size. UK aliases now include England/Scotland/Wales/Northern Ireland and country answers refresh aliases on rebuild. Entry field enables browser spellcheck; fuzzy spell-check covers aliases and missing countries. City prompts highlight “city” (and colour “country” separately when both appear). |
 | 2026-12-29 | Added curated Lowest prompt on 2026-12-28: “Name a rich country with the lowest democracy score.” (Saudi Arabia leads; rich-frame lowest variant via schedule-swaps direction:low). |
 | 2026-12-29 | Removed all “ranked most in the middle” / Most average prompts and restored standard prompts. Missing countries (starting with Taiwan) now give +10 seconds once per prompt and a note that they should be in the dataset. Results screen shows Play yesterday's puzzle / Unlock unlimited as a floating CTA. |
 | 2026-12-26 | City universe restricted to cities with UN WUP metro population ≥1,000,000 across every city metric and frame; frozen city prompts trimmed/rescored and any prompt below 36 answers regenerated. Today's highest and lowest price-to-income prompts remain (42 big cities each). |
