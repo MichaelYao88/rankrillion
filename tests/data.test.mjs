@@ -457,20 +457,22 @@ test("city homicide merges Wikipedia worldwide with UNODC 2023 city rates; the m
   }
 });
 
-test("2027-01-02 autism prompt uses very-rich countries including Germany, Finland and Australia", () => {
+test("2027-01-02 autism prompt uses rich countries including Germany, Finland and Australia", () => {
   const day = days.find(d => d.date === "2027-01-02");
   assert.ok(day, "2027-01-02 exists");
   const p = day.prompts.find(x => x.metric.id === "autism");
   assert.ok(p, "autism prompt exists on 2027-01-02");
-  assert.equal(p.frame.id, "very-rich");
-  assert.match(p.title, /^Name a very rich country with the highest estimated autism rate\.$/);
+  assert.equal(p.frame.id, "rich");
+  assert.match(p.title, /^Name a rich country with the highest estimated autism rate\.$/);
   assert.ok(p.eligible >= 18, `needs at least 18 eligible answers, got ${p.eligible}`);
+  assert.equal(p.eligible, 54);
   for (const iso3 of ["DEU", "FIN", "AUS"]) {
     assert.ok(p.answers.some(a => a[1] === iso3), `${iso3} should be eligible`);
   }
-  assert.ok(p.answers.some(a => a[1] === "USA"), "USA should be eligible");
-  assert.ok(p.answers.some(a => a[1] === "CAN"), "Canada should be eligible");
-  assert.equal(p.answers.some(a => a[1] === "BRN"), false, "worldwide #1 Brunei is outside the very-rich frame");
+  for (const iso3 of ["USA", "CAN", "JPN", "KOR", "FRA", "GBR", "ITA", "ESP"]) {
+    assert.ok(p.answers.some(a => a[1] === iso3), `${iso3} should be eligible in the rich frame`);
+  }
+  assert.ok(p.answers.some(a => a[1] === "BRN"), "worldwide #1 Brunei is in the rich frame");
   assert.equal(day.prompts.some(x => x.metric.id === "autism" && x.frame.id === "landlocked"), false);
 });
 

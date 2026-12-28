@@ -36,6 +36,9 @@ const FEATURED_MIN_DAY = Math.max(1, Number(featuredCfg.minDay) || 1);
 const swapsCfg = fs.existsSync(path.join(root, "content", "schedule-swaps.json"))
   ? readJson("content/schedule-swaps.json")
   : { swaps: [] };
+// Swap-target pairs are built as candidates so a curated swap can use them,
+// but they are never offered to the scheduler on their own.
+const swapAllowedPairs = new Set((swapsCfg.swaps || []).map(s => s.in.metric + "|" + s.in.frame));
 
 const countries = countriesFile.countries;
 const countryByIso = new Map(countries.map(c => [c.iso3, c]));
@@ -654,13 +657,17 @@ function makeCandidate(domain, metric, frame, rawEntries) {
       : `Name ${noun} with ${ask}`;
   const title = `${titleBase}.`;
   const topic = `${metric.title} in ${frame.label}`;
+  const pair = metric.id + "|" + frame.id;
+  const featured = featuredPairs.has(pair);
+  const swapOnly = !featured && swapAllowedPairs.has(pair);
   const topSignature = kept.slice(0, 3).map(e => e.iso3 + "|" + normalizeText(e.name)).join("|");
   return {
     domain,
     metricId: metric.id,
     frameId: frame.id,
-    pairKey: metric.id + "|" + frame.id,
-    featured: featuredPairs.has(metric.id + "|" + frame.id),
+    pairKey: pair,
+    featured,
+    swapOnly,
     metric,
     frame,
     eligible: kept.length,
@@ -906,7 +913,8 @@ function buildCandidatesForDomain(domain) {
       // size slices that intentionally reuse the base metric.
       const isBaseFrame = !!frame.frameless || (dataScoped && frame.id === scopeFrameId);
       const isFeatured = featuredPairs.has(metric.id + "|" + frame.id);
-      if (!isBaseFrame && !isFeatured && disincludeTop.size) {
+      const isSwapAllowed = swapAllowedPairs.has(metric.id + "|" + frame.id);
+      if (!isBaseFrame && !isFeatured && !isSwapAllowed && disincludeTop.size) {
         const frameIds = new Set(rawEntries.map(e => e.iso3 + "|" + normalizeText(e.name)));
         if ([...disincludeTop].some(id => frameIds.has(id))) continue;
       }
@@ -932,9 +940,9 @@ function buildCandidatesForDomain(domain) {
       const framed = metricCands.filter(c => c.frameId !== baseFrameId);
       const excludes = framed.filter(c => !c.answers.some(a => a[4] === 1 && baseTop.has(answerIdentity(a))));
       const keeps = framed.filter(c => !excludes.includes(c));
-      const featuredKeeps = keeps.filter(c => c.featured);
+      const curatedKeeps = keeps.filter(c => c.featured || c.swapOnly);
       if (excludes.length) {
-        metricCands = metricCands.filter(c => c.frameId === baseFrameId || excludes.includes(c) || featuredKeeps.includes(c));
+        metricCands = metricCands.filter(c => c.frameId === baseFrameId || excludes.includes(c) || curatedKeeps.includes(c));
       }
     }
     out.push(...metricCands);
@@ -1321,7 +1329,10 @@ function applySwaps(days, countryResult, cityResult) {
 // rules (city prompts below 36 eligible answers, or retired frames such as
 // microstates). The rest of each frozen day stays untouched.
 function repairLegacyPrompts(days, countryResult, cityResult) {
-  const byDomain = { country: countryResult.candidates, city: cityResult.candidates };
+  const byDomain = {
+    country: countryResult.candidates.filter(c => !c.swapOnly),
+    city: cityResult.candidates.filter(c => !c.swapOnly),
+  };
   for (const day of days) {
     for (let idx = 0; idx < day.prompts.length; idx++) {
       const p = day.prompts[idx];
@@ -1411,8 +1422,12 @@ function buildAll() {
       topSignature: p.answers.slice(0, 3).map(a => a[1] + "|" + normalizeText(a[0])).join("|"),
     })));
 
-  const countryPlan = scheduleDomain(countryResult.candidates, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1, pinned: pinnedFor("country") });
-  const cityPlan = scheduleDomain(cityResult.candidates, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city", { scarcity: true, pinned: pinnedFor("city") });
+  const scheduleCandidates = {
+    country: countryResult.candidates.filter(c => !c.swapOnly),
+    city: cityResult.candidates.filter(c => !c.swapOnly),
+  };
+  const countryPlan = scheduleDomain(scheduleCandidates.country, COUNTRY_PER_DAY, SCHEDULE_SEED, "country", { minSensitive: SENSITIVE_PER_DAY, maxSensitive: SENSITIVE_PER_DAY + 1, pinned: pinnedFor("country") });
+  const cityPlan = scheduleDomain(scheduleCandidates.city, CITY_PER_DAY, SCHEDULE_SEED + 99991, "city", { scarcity: true, pinned: pinnedFor("city") });
 
   const days = [];
   for (let i = 0; i < DAY_COUNT; i++) {

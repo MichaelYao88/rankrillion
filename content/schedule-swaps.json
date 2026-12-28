@@ -4,6 +4,6 @@
     { "date": "2026-12-24", "out": { "metric": "equaldex-legal", "frame": "landlocked" }, "in": { "metric": "sex-workers", "frame": "europe" } },
     { "date": "2026-12-25", "out": { "metric": "wb-aged-65", "frame": "mid-size-countries" }, "in": { "metric": "europe-box-office-2024", "frame": "former-communist" } },
     { "date": "2026-12-25", "out": { "metric": "city-sunshine-hours", "frame": "cities" }, "in": { "metric": "city-price-to-income", "frame": "in-english-speaking" } },
-    { "date": "2027-01-02", "out": { "metric": "autism", "frame": "landlocked" }, "in": { "metric": "autism", "frame": "very-rich" } }
+    { "date": "2027-01-02", "out": { "metric": "autism", "frame": "landlocked" }, "in": { "metric": "autism", "frame": "rich" } }
   ]
 }
