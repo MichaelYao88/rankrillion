@@ -223,6 +223,7 @@ Key decisions:
 
 | Date | Decision |
 |---|---|
+| 2026-12-29 | Added curated Lowest prompt on 2026-12-28: “Name a rich country with the lowest democracy score.” (Saudi Arabia leads; rich-frame lowest variant via schedule-swaps direction:low). |
 | 2026-12-29 | Removed all “ranked most in the middle” / Most average prompts and restored standard prompts. Missing countries (starting with Taiwan) now give +10 seconds once per prompt and a note that they should be in the dataset. Results screen shows Play yesterday's puzzle / Unlock unlimited as a floating CTA. |
 | 2026-12-26 | City universe restricted to cities with UN WUP metro population ≥1,000,000 across every city metric and frame; frozen city prompts trimmed/rescored and any prompt below 36 answers regenerated. Today's highest and lowest price-to-income prompts remain (42 big cities each). |
 | 2026-12-29 | Added a new autism-rates prompt via `schedule-swaps.json`: 2027-01-02 `autism|landlocked` → `autism|richer`, “Name a richer country with the highest estimated autism rate.” New swap-only `richer` frame: GDP per capita over $40,000 (World Bank, 2024), 27 eligible autism answers including Germany, Finland, Australia, Canada, Sweden, the United States and other popular rich countries. The $40k cut excludes worldwide #1 Brunei ($33,153), Japan, South Korea and Spain; swap-only frames are never offered to the normal scheduler. |

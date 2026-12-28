@@ -1195,6 +1195,85 @@ function lowestPrompt(prompt, askText) {
   };
 }
 
+function buildLowestCandidate(metricId, frameId, askOverride) {
+  const mcfg = [...(metricsCfg.country || []), ...(metricsCfg.city || [])].find(m => m.id === metricId);
+  if (!mcfg) throw new Error(`curated lowest: unknown metric ${metricId}`);
+  const ds = datasets[metricId];
+  if (!ds) throw new Error(`curated lowest: missing dataset ${metricId}`);
+  const domain = ds.domain;
+  const frameDefs = domain === "country" ? countryFrameDefs : cityFrameDefs;
+  const frame = frameDefs.get(frameId);
+  if (!frame) throw new Error(`curated lowest: unknown frame ${frameId}`);
+  const rawEntries = [];
+  if (domain === "country") {
+    const members = countryFrameMembers(frameId);
+    for (const [iso3, value] of ds.rows) {
+      if (!members.has(iso3)) continue;
+      const c = countryByIso.get(iso3);
+      if (!c) continue;
+      rawEntries.push({ iso3, name: c.name, emoji: c.emoji, value, aliases: countryAnswerAliases(iso3) });
+    }
+  } else {
+    const test = cityFrameTest(frameId);
+    const groups = new Map();
+    for (const [name, iso3, emoji, value] of ds.rows) {
+      if (!cityMeetsPopulation(iso3, name)) continue;
+      const idn = cityIdentity(iso3, name);
+      if (!test(iso3, idn.key)) continue;
+      if (!groups.has(idn.key)) groups.set(idn.key, []);
+      groups.get(idn.key).push({ name: cityRegistry.get(idn.key)?.name || idn.ident, iso3, emoji: emoji || countryByIso.get(iso3)?.emoji || "", value, raw: name });
+    }
+    for (const [key, rows] of groups) {
+      const canonicalSpelling = rows.find(r => r.raw === rows[0].name);
+      const winner = canonicalSpelling || rows.reduce((best, r) => (r.raw.length > best.raw.length ? r : best), rows[0]);
+      rawEntries.push({
+        iso3: winner.iso3, name: winner.name, emoji: winner.emoji, value: winner.value,
+        aliases: cityRegistry.get(key) ? cityAliasesFor(cityRegistry.get(key)) : [],
+      });
+    }
+  }
+  const sorted = rawEntries.slice().sort((a, b) => (a.value - b.value) || (a.iso3 + "|" + a.name).localeCompare(b.iso3 + "|" + b.name));
+  const n = sorted.length;
+  if (n < minEligibleFor(domain) || n > MAX_ELIGIBLE) throw new Error(`curated lowest: ${metricId}|${frameId} has ${n} eligible answers`);
+  let prevVal = null, prevRank = 0;
+  const ranked = sorted.map((e, i) => {
+    let rank;
+    if (i > 0 && e.value === prevVal) rank = prevRank;
+    else { rank = i + 1; prevRank = rank; prevVal = e.value; }
+    return { ...e, rank };
+  });
+  const uniqueTop = ranked.filter(e => e.rank === 1).length === 1;
+  if (ranked.filter(e => e.rank === 1).length > 3) throw new Error(`curated lowest: ${metricId}|${frameId} top tie too wide`);
+  if (new Set(ranked.map(e => e.value)).size < Math.min(5, n)) throw new Error(`curated lowest: ${metricId}|${frameId} too few distinct values`);
+  const answers = ranked.map(e => {
+    const t = tierForRank(e.rank, uniqueTop, n);
+    return [e.name, e.iso3, e.emoji, e.value, e.rank, t.points, t.tierIdx, e.aliases || []];
+  });
+  const ask = askOverride || `the lowest ${lowerFirstTitle(mcfg.title)}`;
+  const deep = `${ask} go deeper`;
+  const noun = frame.articleNoun;
+  const titleBase = /\b(?:that|who)\b/.test(noun)
+    ? `Name ${noun} and has ${ask}`
+    : /\bwithout\b/.test(noun)
+      ? `Name ${noun} that has ${ask}`
+      : `Name ${noun} with ${ask}`;
+  const metric = {
+    id: mcfg.id, title: mcfg.title, stat: ds.stat, unit: ds.unit, year: ds.year,
+    source: ds.src, sourceUrl: ds.url, caveat: ds.caveat || "", decimals: ds.dec,
+    direction: "low", deep, category: "Lowest", sensitive: !!mcfg.sensitive,
+  };
+  const fobj = {
+    id: frame.id, label: frame.label, articleNoun: frame.articleNoun, rule: frame.rule,
+    ruleShort: frame.ruleShort, frameless: !!frame.frameless, tooltip: frame.tooltip || "",
+    term: frame.term || "", source: frame.source, sourceUrl: frame.sourceUrl,
+  };
+  return {
+    domain, metric, frame: fobj, eligible: n, answers,
+    title: `${titleBase}.`, topic: `${mcfg.title} in ${frame.label} (lowest)`, question: `${sentenceCase(deep)}.`,
+    variant: "lowest", baseCategory: mcfg.category || "Other",
+  };
+}
+
 function applySwaps(days, countryResult, cityResult) {
   const swaps = (swapsCfg.swaps || []);
   if (!swaps.length) return;
@@ -1212,10 +1291,17 @@ function applySwaps(days, countryResult, cityResult) {
     if (!day) throw new Error(`schedule-swaps: unknown date ${s.date}`);
     const idx = day.prompts.findIndex(p => p.metric.id === s.out.metric && (!s.out.frame || p.frame.id === s.out.frame));
     if (idx < 0) throw new Error(`schedule-swaps: ${s.date} has no ${s.out.metric}${s.out.frame ? "|" + s.out.frame : ""}`);
-    const cand = byMetricFrame.get(s.in.metric + "|" + s.in.frame);
+    const cand = s.in.direction === "low"
+      ? buildLowestCandidate(s.in.metric, s.in.frame, s.in.ask)
+      : byMetricFrame.get(s.in.metric + "|" + s.in.frame);
     if (!cand) throw new Error(`schedule-swaps: no candidate ${s.in.metric}|${s.in.frame}; available: ${framesFor(s.in.metric).join(", ")}`);
     if (cand.domain !== day.prompts[idx].domain) throw new Error(`schedule-swaps: ${s.in.metric} is ${cand.domain}, cannot replace ${day.prompts[idx].domain}`);
-    day.prompts[idx] = makePrompt(day.date, idx, cand);
+    const swappedPrompt = makePrompt(day.date, idx, cand);
+    if (cand.variant) {
+      swappedPrompt.variant = cand.variant;
+      swappedPrompt.baseCategory = cand.baseCategory;
+    }
+    day.prompts[idx] = swappedPrompt;
     console.log(`swap ${s.date}: ${s.out.metric}${s.out.frame ? "|" + s.out.frame : ""} -> ${s.in.metric}|${s.in.frame}`);
   }
   validateSwappedSchedule(days);

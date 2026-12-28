@@ -388,6 +388,14 @@ test("most-middle prompts are removed; lowest price-to-income remains alongside 
   assert.match(lowest.title, /lowest price-to-income/);
   assert.equal(lowest.metric.direction, "low");
   assert.equal(lowest.answers[0][3], Math.min(...lowest.answers.map(a => a[3])));
+  const demDay = days.find(d => d.date === "2026-12-28");
+  const dem = demDay.prompts.find(p => p.metric.id === "eiu-democracy-2024");
+  assert.ok(dem, "curated democracy prompt exists on 2026-12-28");
+  assert.equal(dem.variant, "lowest");
+  assert.equal(dem.frame.id, "rich");
+  assert.match(dem.title, /^Name a rich country with the lowest democracy score\.$/);
+  assert.equal(dem.metric.direction, "low");
+  assert.equal(dem.answers[0][3], Math.min(...dem.answers.map(a => a[3])));
 });
 
 test("2026-12-25 partner-violence prompt uses the Eurasian frame with Finland as a sample answer", () => {
