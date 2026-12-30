@@ -71,6 +71,7 @@ tools/
   validate.mjs           structural checks
 tests/                   node:test suite
 .github/workflows/       CI + GitHub Pages deploy
+.opencode/skills/rankrillion-build/SKILL.md   project skill with Rankrillion build/scheduling rules
 ```
 
 ## Local development
