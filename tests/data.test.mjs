@@ -263,10 +263,13 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
   assert.equal(allDays.some(p => p.frame.id === "microstates"), false, "microstates must not appear in any day");
 });
 
-test("population ladder uses medium >10M, mid-sized ≥20M, medium-large >30M and large >50M", () => {
+test("population ladder uses medium 10–20M, mid-sized ≥20M, medium-large >30M and large >50M", () => {
   const frames = readJson("content/frames.json");
   const get = id => frames.country.find(f => f.id === id);
-  assert.equal(get("medium-countries").value, 10000000);
+  const mediumFrame = get("medium-countries");
+  assert.equal(mediumFrame.op, "range");
+  assert.equal(mediumFrame.min, 10000000);
+  assert.equal(mediumFrame.max, 20000000);
   assert.equal(get("mid-size-countries").value, 20000000);
   assert.equal(get("medium-large").value, 30000000);
   assert.equal(get("big-countries").value, 50000000);
@@ -274,7 +277,16 @@ test("population ladder uses medium >10M, mid-sized ≥20M, medium-large >30M an
   const medium = future.find(p => p.frame.id === "medium-countries");
   assert.ok(medium);
   assert.match(medium.title, /^Name a medium country with /);
-  assert.equal(medium.frame.rule, "Population over 10 million (World Bank, 2024)");
+  assert.equal(medium.frame.rule, "Population between 10 and 20 million (World Bank, 2024)");
+  const countries = readJson("content/countries.json").countries;
+  const popByIso = new Map(countries.map(c => [c.iso3, c.population]));
+  for (const a of medium.answers) {
+    const pop = popByIso.get(a[1]);
+    assert.ok(pop >= 10000000 && pop <= 20000000, `${a[0]} (${pop}) should be in the 10–20M medium range`);
+  }
+  const mediumIsos = new Set(medium.answers.map(a => a[1]));
+  for (const iso of ["USA", "CHN", "IND"]) assert.equal(mediumIsos.has(iso), false, `${iso} is too large for medium`);
+  for (const iso of ["NLD", "PRT", "GRC"]) assert.ok(mediumIsos.has(iso), `${iso} should be in the medium range`);
   const mid = future.find(p => p.frame.id === "mid-size-countries");
   assert.ok(mid);
   assert.match(mid.title, /^Name a mid-sized country with /);

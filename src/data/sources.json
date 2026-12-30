@@ -180,7 +180,7 @@
       "id": "medium-countries",
       "domain": "country",
       "label": "medium countries",
-      "rule": "Population over 10 million (World Bank, 2024)",
+      "rule": "Population between 10 and 20 million (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "contextOnly": false

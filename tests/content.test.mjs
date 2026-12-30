@@ -160,7 +160,7 @@ test("frames are well formed and uniquely identified", () => {
   }
   const sizeFrames = {
     "small-countries": /under 10 million/,
-    "medium-countries": /over 10 million/,
+    "medium-countries": /between 10 and 20 million/,
     "mid-size-countries": /20 million or more/,
     "mid-size-or-smaller": /50 million or less/,
     "medium-large": /over 30 million/,
@@ -178,8 +178,10 @@ test("frames are well formed and uniquely identified", () => {
   const small = frames.country.find(x => x.id === "small-countries");
   assert.equal(small.value, 10000000);
   const medium = frames.country.find(x => x.id === "medium-countries");
-  assert.equal(medium.op, ">");
-  assert.equal(medium.value, 10000000);
+  assert.equal(medium.op, "range");
+  assert.equal(medium.min, 10000000);
+  assert.equal(medium.max, 20000000);
+  assert.equal(medium.value, undefined);
   assert.equal(medium.articleNoun, "a medium country");
   const mid = frames.country.find(x => x.id === "mid-size-countries");
   assert.equal(mid.op, ">=");

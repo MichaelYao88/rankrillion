@@ -50,8 +50,8 @@
     {
       "date": "2027-01-02",
       "out": {
-        "metric": "wb-urban",
-        "frame": "latin-america"
+        "metric": "statcounter-ios-share-2026",
+        "frame": "eu"
       },
       "in": {
         "metric": "autism",
@@ -62,22 +62,33 @@
       "date": "2027-01-04",
       "out": {
         "metric": "autism",
-        "frame": "western-asia"
+        "frame": "english-speaking"
       },
       "in": {
-        "metric": "maternal-mortality",
-        "frame": "french-speaking"
+        "metric": "wb-gdp-pcap-2024",
+        "frame": "medium-countries"
       }
     },
     {
       "date": "2027-01-19",
       "out": {
-        "metric": "wb-women-parliament",
-        "frame": "middle-income"
+        "metric": "wb-women-work",
+        "frame": "arab-league"
       },
       "in": {
         "metric": "top-wine",
         "frame": "outside-europe"
+      }
+    },
+    {
+      "date": "2027-01-20",
+      "out": {
+        "metric": "gdp-growth-2020",
+        "frame": "lower-income"
+      },
+      "in": {
+        "metric": "fao-beef-2023",
+        "frame": "eastern-hemisphere"
       }
     }
   ]
