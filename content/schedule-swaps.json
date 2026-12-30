@@ -48,25 +48,36 @@
       }
     },
     {
-      "date": "2027-01-01",
-      "out": {
-        "metric": "autism",
-        "frame": "nato"
-      },
-      "in": {
-        "metric": "wpr-stabbing-deaths-2023",
-        "frame": "eastern-hemisphere"
-      }
-    },
-    {
       "date": "2027-01-02",
       "out": {
-        "metric": "wb-life-expectancy",
-        "frame": "former-communist"
+        "metric": "wb-urban",
+        "frame": "latin-america"
       },
       "in": {
         "metric": "autism",
         "frame": "richer"
+      }
+    },
+    {
+      "date": "2027-01-04",
+      "out": {
+        "metric": "autism",
+        "frame": "western-asia"
+      },
+      "in": {
+        "metric": "maternal-mortality",
+        "frame": "french-speaking"
+      }
+    },
+    {
+      "date": "2027-01-19",
+      "out": {
+        "metric": "wb-women-parliament",
+        "frame": "middle-income"
+      },
+      "in": {
+        "metric": "top-wine",
+        "frame": "outside-europe"
       }
     }
   ]

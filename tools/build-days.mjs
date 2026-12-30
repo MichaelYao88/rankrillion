@@ -55,8 +55,8 @@ for (const [groupId, group] of Object.entries(groups)) {
 
 const START_DATE = "2026-12-22";
 const DAY_COUNT = 30;
-const COUNTRY_PER_DAY = 4;
-const CITY_PER_DAY = 3;
+const COUNTRY_PER_DAY = 5;
+const CITY_PER_DAY = 2;
 const MIN_ELIGIBLE_BY_DOMAIN = { country: 18, city: 36 };
 const minEligibleFor = domain => MIN_ELIGIBLE_BY_DOMAIN[domain] || 18;
 const MAX_ELIGIBLE = 1500;
@@ -1097,7 +1097,12 @@ function validateSwappedSchedule(days) {
   const variantKey = p => p.variant || "standard";
   for (const day of days) {
     const country = day.prompts.filter(p => p.domain === "country").length;
-    if (day.prompts.length !== 7 || country !== 4) throw new Error(`swapped day ${day.date} must stay 4 country + 3 city`);
+    const city = day.prompts.filter(p => p.domain === "city").length;
+    const expectedCountry = day.date <= FROZEN_THROUGH ? 4 : COUNTRY_PER_DAY;
+    const expectedCity = day.date <= FROZEN_THROUGH ? 3 : CITY_PER_DAY;
+    if (day.prompts.length !== 7 || country !== expectedCountry || city !== expectedCity) {
+      throw new Error(`swapped day ${day.date} must stay ${expectedCountry} country + ${expectedCity} city`);
+    }
     const metrics = new Set(day.prompts.map(p => p.metric.id + "|" + variantKey(p)));
     const frames = new Set(day.prompts.map(p => p.frame.id + "|" + variantKey(p)));
     if (metrics.size !== 7) throw new Error(`swapped day ${day.date} repeats a metric`);

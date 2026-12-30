@@ -30,13 +30,15 @@ test("schedule and day files agree and cover 30 consecutive UTC days", () => {
   });
 });
 
-test("every day has 7 prompts: 4 country and 3 city, with no repeated frame or metric", () => {
+test("every day has 7 prompts: 5 country and 2 city from 2026-12-30 (frozen archive keeps 4+3), with no repeated frame or metric", () => {
   for (const day of days) {
     assert.equal(day.prompts.length, 7, day.date);
     const countryCount = day.prompts.filter(p => p.domain === "country").length;
     const cityCount = day.prompts.filter(p => p.domain === "city").length;
-    assert.equal(countryCount, 4, `${day.date} country count`);
-    assert.equal(cityCount, 3, `${day.date} city count`);
+    const frozen = day.date <= "2026-12-29";
+    assert.equal(countryCount, frozen ? 4 : 5, `${day.date} country count`);
+    assert.equal(cityCount, frozen ? 3 : 2, `${day.date} city count`);
+    assert.ok(cityCount <= 2 || frozen, `${day.date} has more than 2 city prompts`);
     const variantKey = p => p.variant || "standard";
     const metrics = day.prompts.map(p => p.metric.id + "|" + variantKey(p));
     const frames = day.prompts.map(p => p.frame.id + "|" + variantKey(p));
@@ -298,7 +300,7 @@ test("new group and climate filters are in the schedule and in their prompts", (
   for (const frameId of filterFrames) {
     assert.ok(frames.country.some(f => f.id === frameId) || frames.city.some(f => f.id === frameId), `missing frame ${frameId}`);
   }
-  for (const frameId of filterFrames.filter(id => id !== "g7" && id !== "in-tropical")) {
+  for (const frameId of filterFrames.filter(id => id !== "g7" && id !== "in-not-tropical")) {
     assert.ok(future.some(p => p.frame.id === frameId), `filter ${frameId} should appear in future days`);
   }
   const g20Iso = new Set(clubs.g20.members);
@@ -308,19 +310,19 @@ test("new group and climate filters are in the schedule and in their prompts", (
   const latByIso = new Map(countries.map(c => [c.iso3, c.capitalLat]));
   for (const p of future) {
     if (p.frame.id === "death-penalty") {
-      assert.ok(/^Name a country that retains the death penalty and has /.test(p.title), p.title);
+      assert.ok(/^Name a death penalty country with /.test(p.title), p.title);
       for (const a of p.answers) assert.ok(deathIso.has(a[1]), `${a[0]} should retain the death penalty`);
     }
     if (p.frame.id === "not-death-penalty") {
-      assert.ok(/^Name a country that does not retain the death penalty for ordinary crimes and has /.test(p.title), p.title);
+      assert.ok(/^Name a non-death-penalty country with /.test(p.title), p.title);
       for (const a of p.answers) assert.equal(deathIso.has(a[1]), false, `${a[0]} should not retain the death penalty`);
     }
     if (p.frame.id === "in-death-penalty") {
-      assert.ok(/^Name a city in a country that retains the death penalty and has /.test(p.title), p.title);
+      assert.ok(/^Name a city in a death penalty country with /.test(p.title), p.title);
       for (const a of p.answers) assert.ok(deathIso.has(a[1]), `${a[0]} should be in a country that retains the death penalty`);
     }
     if (p.frame.id === "in-not-death-penalty") {
-      assert.ok(/^Name a city in a country that does not retain the death penalty for ordinary crimes and has /.test(p.title), p.title);
+      assert.ok(/^Name a city in a non-death-penalty country with /.test(p.title), p.title);
       for (const a of p.answers) assert.equal(deathIso.has(a[1]), false, `${a[0]} should be in a country without the death penalty`);
     }
     if (p.frame.id === "g20") {

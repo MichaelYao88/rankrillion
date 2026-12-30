@@ -683,7 +683,7 @@
     {
       "id": "not-death-penalty",
       "domain": "country",
-      "label": "countries that do not retain the death penalty for ordinary crimes",
+      "label": "non-death-penalty countries",
       "rule": "Countries not in the 2026 death-penalty retentionist set (countries outside the 196-country table excluded)",
       "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
       "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",
@@ -1295,7 +1295,7 @@
     {
       "id": "in-not-death-penalty",
       "domain": "city",
-      "label": "cities in countries that do not retain the death penalty for ordinary crimes",
+      "label": "cities in non-death-penalty countries",
       "rule": "Countries not in the 2026 death-penalty retentionist set (countries outside the 196-country table excluded)",
       "source": "Wikipedia, Capital punishment by country (Amnesty International classification, 2026)",
       "sourceUrl": "https://en.wikipedia.org/wiki/Capital_punishment_by_country",

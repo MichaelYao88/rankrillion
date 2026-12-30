@@ -8,7 +8,7 @@ This file records what we agreed to build, how it works, and what is still open.
 
 ## 1. Core loop
 
-- **7 prompts per day**, the same for everyone worldwide: 4 country + 3 city, shuffled.
+- **7 prompts per day**, the same for everyone worldwide: 5 country + 2 city (city capped at 2), shuffled. Frozen archive days before 2026-12-30 keep their original 4 country + 3 city line-up.
 - **45-second timer** per prompt. Only an eligible country or city is accepted.
 - **Invalid answers are blocked, not scored.** An error appears, the score and attempt are unchanged, and the clock keeps running. You can retry until time runs out. (Different from Krillion’s one-shot rule by design.)
 - A prompt is a **frame** (who qualifies, optional) + a **metric** (what ranks them) + a **direction** (higher or lower goes deeper).
@@ -67,7 +67,7 @@ Share glyphs: 💎 · ⛏️ · 🎥 · 🛂 · 🧳 · 🧍 · ⬛ (timeout).
 
 ## 3. Daily composition and schedule
 
-- 7 prompts/day: 4 country + 3 city.
+- 7 prompts/day: 5 country + 2 city for days after 2026-12-29 (city capped at 2); frozen archive days through 2026-12-29 keep 4 country + 3 city.
 - No frame or metric repeats within a day.
 - A `(metric, frame)` pair never repeats within the frozen schedule.
 - Same metric at least **4 days** apart; same frame at least **3 days** apart.
@@ -261,3 +261,4 @@ Key decisions:
 | 2026-12-29 | Unified "mid-size or larger" prompt wording into "large country" and redefined large countries as population over 40 million (38 countries; adds Spain, Algeria, Iraq, Argentina, Afghanistan, Canada and Yemen over the old >50M cut). Legacy schedule-only frames keep the seeded 30-day plan stable; future days were upgraded (2026-12-27 McDonald's becomes very-rich, 2027-01-06 top-wine becomes middle-income to avoid duplicate frames/pairs). The Future preview shows each prompt's #1 answer, and the reveal shows the #1 answer alongside the 2–5 and 6–9 sample answers. |
 | 2026-12-29 | Revised size ladder: large restored to >50M, new medium-large = >30M (replaces the >40M large move), new medium = >10M, mid-sized redefined to ≥20M, small <10M, giant >100M, mid-size or smaller ≤50M; old mid-size-or-larger kept context-only for the frozen archive. Added filters: FIFA World Cup 2026 qualified vs not, tropical vs not (capital within ±23.44° latitude), G20, G7, and city joins (e.g. city in a G20 country). Days through 2026-12-29 are frozen; future days regenerated (2027-01-01/02 swaps keep the richer autism prompt on Jan 2). |
 | 2026-12-29 | Added death penalty filters: `death-penalty` (76 table countries retaining the death penalty in law for ordinary crimes, Amnesty International/Wikipedia 2026) vs `not-death-penalty`, with city joins `in-death-penalty` and `in-not-death-penalty`; future days regenerated and the 2027-01-02 autism prompt preserved via updated swaps. |
+| 2026-12-30 | Shortened death-penalty prompt wording to “death penalty country” / “non-death-penalty country” and city forms; capped city prompts at 2 per day (5 country + 2 city) for days after 2026-12-29, regenerating future days and preserving the 2027-01-02 autism prompt with updated swaps. Frozen archive days before 2026-12-30 keep their original 4+3 line-up. |
