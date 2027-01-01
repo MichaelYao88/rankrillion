@@ -22,7 +22,7 @@ Project root: `C:\Users\Crims\code\rankrillion`. This is the Rankrillion repo on
 
 ## Prompt copy and filters
 
-- Prompt titles use `Name a/an … with …` (or `and has …` when the frame's `articleNoun` contains `that`/`who`), and end with a period.
+- Prompt titles use plain, casual language: `Name a/an …` followed by `with …`, `where …` or `that …`, and end with a period. The `phrase` field in `content/metrics.json` supplies this wording. The precise metric and source remain in the reward screen's source box. Archived days also receive updated wording, while their answers and scores stay frozen.
 - Avoid verbose filter phrasing when a short label works. For death penalty prompts use:
   - `Name a death penalty country with …`
   - `Name a non-death-penalty country with …`
@@ -82,7 +82,7 @@ All size frames use World Bank 2024 population and must include a `tooltip` + `t
   1. edit frames/clubs/featured;
   2. run `node tools/build-days.mjs --write --force`;
   3. if a `schedule-swaps.json` entry errors because its `out` prompt moved, either remove the old out entry temporarily to inspect the new generated day and then rewrite the swap with a valid `out`/`in` pair, or adjust via a valid replacement;
-  4. preserve curated items: e.g. **2027-01-02 autism** must stay `Name a richer country with the highest estimated autism rate.` via `autism|richer`; keep frozen historical swaps (12-24, 12-25, 12-28) intact;
+  4. preserve curated items: e.g. **2027-01-02 autism** must stay `Name a wealthy country where autism is the most common.` via `autism|richer`; keep frozen historical swaps (12-24, 12-25, 12-28) intact;
   5. verify swap validation (pair, cooldown, sensitive count, top-3, 5+2 composition) passes.
 - Don't hand-edit generated `src/data/days/*.json` as a substitute for config changes; regenerate with the build tool. Keep `src/data/schedule.json`, `sources.json`, `schedule-swaps.json` consistent.
 

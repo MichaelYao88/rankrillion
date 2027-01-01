@@ -2,130 +2,145 @@
   "country": [
     {
       "id": "top-potatoes",
-      "title": "Potato consumption",
+      "title": "Potatoes",
       "category": "Food",
       "direction": "high",
-      "deep": "the most potato consumption per person goes deeper",
-      "ask": "the most potato consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most potatoes",
+      "phrase": "where people eat the most potatoes"
     },
     {
       "id": "rice",
-      "title": "Rice consumption",
+      "title": "Rice",
       "category": "Food",
       "direction": "high",
-      "deep": "the most rice consumption per person goes deeper",
-      "ask": "the most rice consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most rice",
+      "phrase": "where people eat the most rice"
     },
     {
       "id": "tomatoes",
-      "title": "Tomato consumption",
+      "title": "Tomatoes",
       "category": "Food",
       "direction": "high",
-      "deep": "the most tomato consumption per person goes deeper",
-      "ask": "the most tomato consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most tomatoes",
+      "phrase": "where people eat the most tomatoes"
     },
     {
       "id": "onions",
-      "title": "Onion consumption",
+      "title": "Onions",
       "category": "Food",
       "direction": "high",
-      "deep": "the most onion consumption per person goes deeper",
-      "ask": "the most onion consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most onions",
+      "phrase": "where people eat the most onions"
     },
     {
       "id": "top-wine",
-      "title": "Wine consumption",
+      "title": "Wine",
       "category": "Food",
       "direction": "high",
-      "deep": "the most wine consumption per person goes deeper",
-      "ask": "the most wine consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people drink the most wine",
+      "phrase": "where people drink the most wine"
     },
     {
       "id": "top-tea",
-      "title": "Tea consumption",
+      "title": "Tea",
       "category": "Food",
       "direction": "high",
-      "deep": "the most tea consumption per person goes deeper",
-      "ask": "the most tea consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people drink the most tea",
+      "phrase": "where people drink the most tea"
     },
     {
       "id": "fao-coffee-supply-2023",
-      "title": "Coffee consumption",
+      "title": "Coffee",
       "category": "Food",
       "direction": "high",
-      "deep": "the most coffee consumption per person goes deeper",
-      "ask": "the most coffee consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people drink the most coffee",
+      "phrase": "where people drink the most coffee"
     },
     {
       "id": "fao-garlic",
-      "title": "Garlic consumption",
+      "title": "Garlic",
       "category": "Food",
       "direction": "high",
-      "deep": "the most garlic consumption per person goes deeper",
-      "ask": "the most garlic consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most garlic",
+      "phrase": "where people eat the most garlic"
     },
     {
       "id": "fao-beef-2023",
-      "title": "Beef consumption",
+      "title": "Beef",
       "category": "Food",
       "direction": "high",
-      "deep": "the most beef consumption per person goes deeper",
-      "ask": "the most beef consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most beef",
+      "phrase": "where people eat the most beef"
     },
     {
       "id": "fao-poultry-2023",
-      "title": "Poultry consumption",
+      "title": "Chicken and turkey",
       "category": "Food",
       "direction": "high",
-      "deep": "the most poultry consumption per person goes deeper",
-      "ask": "the most poultry consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most chicken and turkey",
+      "phrase": "where people eat the most chicken and turkey"
     },
     {
       "id": "fao-fish-supply-2023",
-      "title": "Fish consumption",
+      "title": "Fish and seafood",
       "category": "Food",
       "direction": "high",
-      "deep": "the most fish and seafood consumption per person goes deeper",
-      "ask": "the most fish and seafood consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most fish and seafood",
+      "phrase": "where people eat the most fish and seafood"
     },
     {
       "id": "fao-pork-supply-2023",
-      "title": "Pork consumption",
+      "title": "Pork",
       "category": "Food",
       "direction": "high",
-      "deep": "the most pork consumption per person goes deeper",
-      "ask": "the most pork consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most pork",
+      "phrase": "where people eat the most pork"
     },
     {
       "id": "fao-sheep-supply-2023",
-      "title": "Sheep and goat meat consumption",
+      "title": "Lamb and goat meat",
       "category": "Food",
       "direction": "high",
-      "deep": "the most sheep and goat meat consumption per person goes deeper",
-      "ask": "the most sheep and goat meat consumption per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people eat the most lamb and goat meat",
+      "phrase": "where people eat the most lamb and goat meat"
     },
     {
       "id": "cows-per-person",
-      "title": "Cows per person",
+      "title": "Cows",
       "category": "Food",
       "direction": "high",
-      "deep": "the most cows per person goes deeper",
-      "ask": "the most cows per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most cows for its population",
+      "phrase": "with the most cows for its population"
     },
     {
       "id": "mcdonalds-per-million-2024",
-      "title": "McDonald's density",
+      "title": "McDonald's",
       "category": "Food",
       "direction": "high",
-      "deep": "the most McDonald's restaurants per person goes deeper",
-      "ask": "the most McDonald's restaurants per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most McDonald's for its population",
+      "phrase": "with the most McDonald's for its population"
     },
     {
       "id": "mcdonalds-restaurants-2024",
-      "title": "McDonald's restaurants",
+      "title": "Rare McDonald's",
       "category": "Food",
       "direction": "low",
-      "deep": "the fewest McDonald's restaurants while still having at least one goes deeper",
+      "deep": "The closer your answer is to #1, the farther you travel",
       "ask": "the fewest McDonald's restaurants while still having at least one",
       "stat": "Estimated number of McDonald's restaurants",
       "unit": "restaurants",
@@ -137,846 +152,948 @@
         "mode": "perMillionTimesPopulation"
       },
       "extraCaveat": "Estimated as the 2024 per-million rate times 2024 World Bank population, rounded to the nearest restaurant. Only countries in the market table with at least one estimated McDonald's are eligible; this is an estimate, not a directly reported count.",
-      "weight": 12
+      "weight": 12,
+      "phrase": "with the fewest McDonald's restaurants while still having at least one"
     },
     {
       "id": "wiki-kfc-outlets",
-      "title": "KFC density",
+      "title": "KFC",
       "category": "Food",
       "direction": "high",
-      "deep": "the most KFC outlets per person goes deeper",
-      "ask": "the most KFC outlets per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most KFCs for its population",
+      "phrase": "with the most KFCs for its population"
     },
     {
       "id": "wb-life-expectancy",
-      "title": "Life expectancy",
+      "title": "Long lives",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest life expectancy goes deeper",
-      "ask": "the highest life expectancy"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people live the longest",
+      "phrase": "where people live the longest"
     },
     {
       "id": "wb-fertility",
-      "title": "Fertility rate",
+      "title": "Big families",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest fertility rate goes deeper",
-      "ask": "the highest fertility rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where women have the most children",
+      "phrase": "where women have the most children"
     },
     {
       "id": "wb-teen-births",
-      "title": "Teen births",
+      "title": "Teen moms",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest teen birth rate goes deeper",
-      "ask": "the highest teen birth rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most teen moms",
+      "phrase": "with the most teen moms"
     },
     {
       "id": "owid-obesity",
       "title": "Obesity",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest adult obesity rate goes deeper",
-      "ask": "the highest adult obesity rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most obese people",
+      "phrase": "with the most obese people"
     },
     {
       "id": "wb-birth-rate",
-      "title": "Birth rate",
+      "title": "Newborns",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest birth rate goes deeper",
-      "ask": "the highest birth rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most babies are born",
+      "phrase": "where the most babies are born"
     },
     {
       "id": "un-wpp-median-age-2023",
-      "title": "Median age",
+      "title": "Older people",
       "category": "People",
       "direction": "high",
-      "deep": "the highest median age goes deeper",
-      "ask": "the highest median age"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the oldest population",
+      "phrase": "with the oldest population"
     },
     {
       "id": "wb-aged-65",
-      "title": "Share aged 65+",
+      "title": "People over 65",
       "category": "People",
       "direction": "high",
-      "deep": "the largest share of people aged 65+ goes deeper",
-      "ask": "the largest share of people aged 65+"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most people aged 65 or older",
+      "phrase": "with the most people aged 65 or older"
     },
     {
       "id": "wb-life-gap",
-      "title": "Life expectancy gap",
+      "title": "Women living longer than men",
       "category": "Health",
       "direction": "high",
-      "deep": "the widest gap between women's and men's life expectancy goes deeper",
-      "ask": "the widest gap between women's and men's life expectancy"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where women outlive men by the most years",
+      "phrase": "where women outlive men by the most years"
     },
     {
       "id": "who-road-deaths",
       "title": "Road deaths",
       "category": "Health",
       "direction": "high",
-      "deep": "the most road deaths per person goes deeper",
-      "ask": "the most road deaths per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the deadliest roads",
+      "phrase": "with the deadliest roads"
     },
     {
       "id": "wb-tobacco",
-      "title": "Tobacco use",
+      "title": "Smoking",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest tobacco use rate goes deeper",
-      "ask": "the highest tobacco use rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people smoke and use tobacco the most",
+      "phrase": "where people smoke and use tobacco the most"
     },
     {
       "id": "height-boys-19",
-      "title": "Height of 19-year-old boys",
+      "title": "Tall guys",
       "category": "People",
       "direction": "high",
-      "deep": "the tallest 19-year-old boys goes deeper",
-      "ask": "the tallest 19-year-old boys"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the tallest young men",
+      "phrase": "with the tallest young men"
     },
     {
       "id": "wb-gdp-pcap-2024",
-      "title": "GDP per capita",
+      "title": "Rich places",
       "category": "Economy",
       "direction": "high",
-      "deep": "the highest GDP per person goes deeper",
-      "ask": "the highest GDP per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people are the richest",
+      "phrase": "where people are the richest"
     },
     {
       "id": "gdp-growth-2020",
-      "title": "Post-COVID GDP growth",
+      "title": "Fast-growing economies",
       "category": "Economy",
       "direction": "high",
-      "deep": "the fastest post-COVID growth goes deeper",
-      "ask": "the fastest post-COVID growth"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the economy grew fastest after 2020",
+      "phrase": "where the economy grew fastest after 2020"
     },
     {
       "id": "undp-hdi-2025",
-      "title": "Human Development Index",
+      "title": "Quality of life",
       "category": "Economy",
       "direction": "high",
-      "deep": "the highest human development goes deeper",
-      "ask": "the highest human development"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the best quality of life",
+      "phrase": "with the best quality of life"
     },
     {
       "id": "wb-gini-latest",
-      "title": "Gini index",
+      "title": "Rich-poor gap",
       "category": "Economy",
       "direction": "high",
-      "deep": "the highest income inequality goes deeper",
-      "ask": "the highest income inequality"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the biggest gap between rich and poor",
+      "phrase": "with the biggest gap between rich and poor"
     },
     {
       "id": "owid-work-hours",
-      "title": "Work hours",
+      "title": "Long work hours",
       "category": "Economy",
       "direction": "high",
-      "deep": "the longest average work weeks goes deeper",
-      "ask": "the longest average work weeks"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people work the longest hours",
+      "phrase": "where people work the longest hours"
     },
     {
       "id": "wb-youth-unemp-2024",
-      "title": "Youth unemployment",
+      "title": "Jobless young people",
       "category": "Economy",
       "direction": "high",
-      "deep": "the highest youth unemployment goes deeper",
-      "ask": "the highest youth unemployment"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where young people struggle most to find jobs",
+      "phrase": "where young people struggle most to find jobs"
     },
     {
       "id": "wb-military",
       "title": "Military spending",
       "category": "Economy",
       "direction": "high",
-      "deep": "the highest military spending goes deeper",
-      "ask": "the highest military spending"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that spends the most on its military",
+      "phrase": "that spends the most on its military"
     },
     {
       "id": "wb-internet",
       "title": "Internet use",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest internet use goes deeper",
-      "ask": "the highest internet use"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most people use the internet",
+      "phrase": "where the most people use the internet"
     },
     {
       "id": "wb-urban",
-      "title": "Urban population",
+      "title": "City life",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest urban population share goes deeper",
-      "ask": "the highest urban population share"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most people live in cities",
+      "phrase": "where the most people live in cities"
     },
     {
       "id": "wb-women-parliament",
-      "title": "Women in parliament",
+      "title": "Women in politics",
       "category": "Society",
       "direction": "high",
-      "deep": "the most women in parliament goes deeper",
-      "ask": "the most women in parliament"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most women in parliament",
+      "phrase": "with the most women in parliament"
     },
     {
       "id": "wb-women-work",
-      "title": "Women in the workforce",
+      "title": "Working women",
       "category": "Society",
       "direction": "high",
-      "deep": "the most women in the workforce goes deeper",
-      "ask": "the most women in the workforce"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most women work",
+      "phrase": "where the most women work"
     },
     {
       "id": "wb-tertiary-women-2024",
-      "title": "Women in university",
+      "title": "Women in college",
       "category": "Society",
       "direction": "high",
-      "deep": "the most women in university goes deeper",
-      "ask": "the most women in university"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where women outnumber men the most in college",
+      "phrase": "where women outnumber men the most in college"
     },
     {
       "id": "stem-women",
-      "title": "Women in STEM",
+      "title": "Women in science",
       "category": "Society",
       "direction": "high",
-      "deep": "the most women in STEM goes deeper",
-      "ask": "the most women in STEM"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most women graduating in science and tech",
+      "phrase": "with the most women graduating in science and tech"
     },
     {
       "id": "education-spending-gdp-2023",
       "title": "Education spending",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest education spending goes deeper",
-      "ask": "the highest education spending"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that spends the most on education",
+      "phrase": "that spends the most on education"
     },
     {
       "id": "forbes-billionaires-2026",
       "title": "Billionaires",
       "category": "Economy",
       "direction": "high",
-      "deep": "the most billionaires goes deeper",
-      "ask": "the most billionaires"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most billionaires",
+      "phrase": "with the most billionaires"
     },
     {
       "id": "wid-wealth-top1",
-      "title": "Top 1% wealth share",
+      "title": "Super-rich wealth",
       "category": "Economy",
       "direction": "high",
-      "deep": "the largest top 1% wealth share goes deeper",
-      "ask": "the largest top 1% wealth share"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the super-rich own the most",
+      "phrase": "where the super-rich own the most"
     },
     {
       "id": "wid-wealth-bottom50",
-      "title": "Bottom 50% wealth share",
+      "title": "Wealth of poorer people",
       "category": "Economy",
       "direction": "high",
-      "deep": "the largest bottom 50% wealth share goes deeper",
-      "ask": "the largest bottom 50% wealth share"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the poorer half of people own the most",
+      "phrase": "where the poorer half of people own the most"
     },
     {
       "id": "eiu-democracy-2024",
-      "title": "Democracy index",
+      "title": "Democracy",
       "category": "Politics",
       "direction": "high",
-      "deep": "the highest democracy scores goes deeper",
-      "ask": "the highest democracy scores"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the strongest democracy",
+      "phrase": "with the strongest democracy"
     },
     {
       "id": "owid-happiness",
-      "title": "Life satisfaction",
+      "title": "Happiness",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest life satisfaction goes deeper",
-      "ask": "the highest life satisfaction"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the happiest people",
+      "phrase": "with the happiest people"
     },
     {
       "id": "gallup-safe-night",
-      "title": "Feeling safe at night",
+      "title": "Safe nights",
       "category": "Society",
       "direction": "high",
-      "deep": "the most people feeling safe at night goes deeper",
-      "ask": "the most people feeling safe at night"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people feel safest walking alone at night",
+      "phrase": "where people feel safest walking alone at night"
     },
     {
       "id": "loneliness-gallup",
       "title": "Loneliness",
       "category": "Society",
       "direction": "high",
-      "deep": "the most loneliness goes deeper",
-      "ask": "the most loneliness"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the loneliest people",
+      "phrase": "with the loneliest people"
     },
     {
       "id": "one-person-households",
-      "title": "One-person households",
+      "title": "Living alone",
       "category": "Society",
       "direction": "high",
-      "deep": "the most one-person households goes deeper",
-      "ask": "the most one-person households"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most people live alone",
+      "phrase": "where the most people live alone"
     },
     {
       "id": "wb-marriage-age-gap",
-      "title": "Marriage age gap",
+      "title": "Marriage age gaps",
       "category": "Society",
       "direction": "high",
-      "deep": "the widest marriage age gap goes deeper",
-      "ask": "the widest marriage age gap"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the biggest age gap between husbands and wives",
+      "phrase": "with the biggest age gap between husbands and wives"
     },
     {
       "id": "henley-passport-2026-04-13",
-      "title": "Passport power",
+      "title": "Travel freedom",
       "category": "Society",
       "direction": "high",
-      "deep": "the most visa-free destinations goes deeper",
-      "ask": "the most visa-free destinations"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the best passport for easy travel",
+      "phrase": "with the best passport for easy travel"
     },
     {
       "id": "english-speakers",
       "title": "English speakers",
       "category": "Society",
       "direction": "high",
-      "deep": "the most English speakers goes deeper",
-      "ask": "the most English speakers"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most English speakers",
+      "phrase": "with the most English speakers"
     },
     {
       "id": "ef-epi-country",
-      "title": "English proficiency",
+      "title": "Speaking English well",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest English proficiency goes deeper",
-      "ask": "the highest English proficiency"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people speak English the best",
+      "phrase": "where people speak English the best"
     },
     {
       "id": "statcounter-ios-share-2026",
-      "title": "iPhone share",
+      "title": "iPhones",
       "category": "Society",
       "direction": "high",
-      "deep": "the largest iPhone share goes deeper",
-      "ask": "the largest iPhone share"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where iPhones are the most popular",
+      "phrase": "where iPhones are the most popular"
     },
     {
       "id": "wpb-prison",
       "title": "Prisoners",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest prison population rate goes deeper",
-      "ask": "the highest prison population rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most people are in prison",
+      "phrase": "where the most people are in prison"
     },
     {
       "id": "space-first",
-      "title": "First citizen in space",
+      "title": "Space travel",
       "category": "Society",
       "direction": "low",
-      "deep": "the earliest first spaceflight goes deeper",
-      "ask": "the earliest first spaceflight"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that got someone into space first",
+      "phrase": "that got someone into space first"
     },
     {
       "id": "co2-territorial",
-      "title": "CO₂ emissions per person",
+      "title": "Climate pollution",
       "category": "Environment",
       "direction": "high",
-      "deep": "the most CO₂ emissions per person goes deeper",
-      "ask": "the most CO₂ emissions per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people cause the most climate pollution",
+      "phrase": "where people cause the most climate pollution"
     },
     {
       "id": "renewables",
-      "title": "Renewable energy",
+      "title": "Green energy",
       "category": "Environment",
       "direction": "high",
-      "deep": "the most renewable energy goes deeper",
-      "ask": "the most renewable energy"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that uses the most green energy",
+      "phrase": "that uses the most green energy"
     },
     {
       "id": "wb-forest",
-      "title": "Forest cover",
+      "title": "Forests",
       "category": "Environment",
       "direction": "high",
-      "deep": "the most forest cover goes deeper",
-      "ask": "the most forest cover"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most forest for its size",
+      "phrase": "with the most forest for its size"
     },
     {
       "id": "cia-coastline",
-      "title": "Coastline length",
+      "title": "Coastlines",
       "category": "Geography",
       "direction": "high",
-      "deep": "the longest coastline goes deeper",
-      "ask": "the longest coastline"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the longest coastline",
+      "phrase": "with the longest coastline"
     },
     {
       "id": "cia-mean-elevation",
-      "title": "Mean elevation",
+      "title": "High land",
       "category": "Geography",
       "direction": "high",
-      "deep": "the highest mean elevation goes deeper",
-      "ask": "the highest mean elevation"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the highest land on average",
+      "phrase": "with the highest land on average"
     },
     {
       "id": "oil-proved-reserves",
-      "title": "Oil reserves",
+      "title": "Oil",
       "category": "Environment",
       "direction": "high",
-      "deep": "the most proven oil reserves goes deeper",
-      "ask": "the most proven oil reserves"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most oil underground",
+      "phrase": "with the most oil underground"
     },
     {
       "id": "gvp-holocene-volcanoes",
       "title": "Volcanoes",
       "category": "Geography",
       "direction": "high",
-      "deep": "the most volcanoes goes deeper",
-      "ask": "the most volcanoes"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most volcanoes",
+      "phrase": "with the most volcanoes"
     },
     {
       "id": "wpr-elephants",
       "title": "Elephants",
       "category": "Environment",
       "direction": "high",
-      "deep": "the most elephants goes deeper",
-      "ask": "the most elephants"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most elephants",
+      "phrase": "with the most elephants"
     },
     {
       "id": "ember-nuclear-share",
-      "title": "Nuclear power share",
+      "title": "Nuclear power",
       "category": "Environment",
       "direction": "high",
-      "deep": "the largest nuclear power share goes deeper",
-      "ask": "the largest nuclear power share"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that gets the most of its electricity from nuclear power",
+      "phrase": "that gets the most of its electricity from nuclear power"
     },
     {
       "id": "wiki-time-zones",
       "title": "Time zones",
       "category": "Geography",
       "direction": "high",
-      "deep": "the most time zones goes deeper",
-      "ask": "the most time zones"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most time zones",
+      "phrase": "with the most time zones"
     },
     {
       "id": "top1-pop-density",
-      "title": "Population density",
+      "title": "Crowded countries",
       "category": "Geography",
       "direction": "high",
-      "deep": "the highest population density goes deeper",
-      "ask": "the highest population density"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that is the most crowded",
+      "phrase": "that is the most crowded"
     },
     {
       "id": "number-world-highest",
-      "title": "Highest point",
+      "title": "Tall mountains",
       "category": "Geography",
       "direction": "high",
-      "deep": "the highest peak goes deeper",
-      "ask": "the highest peak"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the highest peak",
+      "phrase": "with the highest peak"
     },
     {
       "id": "autism",
-      "title": "Estimated autism rate",
+      "title": "Autism",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest estimated autism rate goes deeper",
-      "ask": "the highest estimated autism rate",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where autism is the most common",
+      "sensitive": true,
+      "phrase": "where autism is the most common"
     },
     {
       "id": "equaldex-legal",
-      "title": "LGBT legal rights",
+      "title": "LGBT rights",
       "category": "Society",
       "direction": "high",
-      "deep": "the strongest LGBT legal rights goes deeper",
-      "ask": "the strongest LGBT legal rights",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the best legal rights for LGBT people",
+      "sensitive": true,
+      "phrase": "with the best legal rights for LGBT people"
     },
     {
       "id": "equaldex-opinion",
-      "title": "Positive opinion of LGBT people",
+      "title": "LGBT acceptance",
       "category": "Society",
       "direction": "high",
-      "deep": "the most positive opinion of LGBT people goes deeper",
-      "ask": "the most positive opinion of LGBT people",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people are the most accepting of LGBT people",
+      "sensitive": true,
+      "phrase": "where people are the most accepting of LGBT people"
     },
     {
       "id": "h2-gambling-losses-2022",
-      "title": "Gambling losses",
+      "title": "Gambling",
       "category": "Society",
       "direction": "high",
-      "deep": "the biggest gambling losses per person goes deeper",
-      "ask": "the biggest gambling losses per person",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people lose the most money gambling",
+      "sensitive": true,
+      "phrase": "where people lose the most money gambling"
     },
     {
       "id": "holocaust-jewish-losses",
-      "title": "Jewish population decline",
+      "title": "Jewish population loss",
       "category": "History",
       "direction": "high",
-      "deep": "the largest Jewish population decline goes deeper",
-      "ask": "the largest Jewish population decline",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the Jewish population has shrunk the most since World War II",
+      "sensitive": true,
+      "phrase": "where the Jewish population has shrunk the most since World War II"
     },
     {
       "id": "ihme-drug-deaths",
-      "title": "Drug-use deaths",
+      "title": "Drug deaths",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest drug-use death rate goes deeper",
-      "ask": "the highest drug-use death rate",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most deaths from drugs",
+      "sensitive": true,
+      "phrase": "with the most deaths from drugs"
     },
     {
       "id": "ipsos-bisexual",
-      "title": "Bisexual identification",
+      "title": "Bisexual people",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest share identifying as bisexual goes deeper",
-      "ask": "the highest share identifying as bisexual",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most bisexual people",
+      "sensitive": true,
+      "phrase": "with the most bisexual people"
     },
     {
       "id": "ipsos-gender-2023",
-      "title": "Trans or non-binary identification",
+      "title": "Trans and non-binary people",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest share identifying as trans or non-binary goes deeper",
-      "ask": "the highest share identifying as trans or non-binary",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most trans and non-binary people",
+      "sensitive": true,
+      "phrase": "with the most trans and non-binary people"
     },
     {
       "id": "irreligion-pew-2012",
-      "title": "No religious affiliation",
+      "title": "Non-religious people",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest share of people who report no religion goes deeper",
-      "ask": "the highest share of people who report no religion",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most people who aren't religious",
+      "sensitive": true,
+      "phrase": "with the most people who aren't religious"
     },
     {
       "id": "isaps-procedures-per-capita",
-      "title": "Aesthetic procedures",
+      "title": "Plastic surgery",
       "category": "Society",
       "direction": "high",
-      "deep": "the most aesthetic procedures per person goes deeper",
-      "ask": "the most aesthetic procedures per person",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people get the most plastic surgery",
+      "sensitive": true,
+      "phrase": "where people get the most plastic surgery"
     },
     {
       "id": "maternal-mortality",
-      "title": "Maternal mortality",
+      "title": "Childbirth deaths",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest maternal mortality goes deeper",
-      "ask": "the highest maternal mortality",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where giving birth is the most dangerous",
+      "sensitive": true,
+      "phrase": "where giving birth is the most dangerous"
     },
     {
       "id": "pew-israel-unfavorable",
-      "title": "Unfavorable view of Israel",
+      "title": "Dislike of Israel",
       "category": "Politics",
       "direction": "high",
-      "deep": "the most unfavorable views of Israel goes deeper",
-      "ask": "the most unfavorable views of Israel",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people dislike Israel the most",
+      "sensitive": true,
+      "phrase": "where people dislike Israel the most"
     },
     {
       "id": "radford-serial-killers",
-      "title": "Serial killers per capita",
+      "title": "Serial killers",
       "category": "Crime",
       "direction": "high",
-      "deep": "the most serial killers per person goes deeper",
+      "deep": "The closer your answer is to #1, the farther you travel",
       "ask": "the most serial killers per person",
-      "sensitive": true
+      "sensitive": true,
+      "phrase": "with the most serial killers per person"
     },
     {
       "id": "stretched-length",
-      "title": "Measured stretched penis length",
+      "title": "Penis size",
       "category": "Mature",
       "direction": "high",
-      "deep": "the longest measured stretched penises goes deeper",
-      "ask": "the longest measured stretched penises",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the longest penises",
+      "sensitive": true,
+      "phrase": "with the longest penises"
     },
     {
       "id": "unodc-cannabis",
-      "title": "Cannabis use",
+      "title": "Weed",
       "category": "Health",
       "direction": "high",
-      "deep": "the most cannabis use goes deeper",
-      "ask": "the most cannabis use",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people use the most weed",
+      "sensitive": true,
+      "phrase": "where people use the most weed"
     },
     {
       "id": "unodc-cocaine-destination",
-      "title": "Cocaine use",
+      "title": "Cocaine",
       "category": "Health",
       "direction": "high",
-      "deep": "the most cocaine use goes deeper",
-      "ask": "the most cocaine use",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people use the most cocaine",
+      "sensitive": true,
+      "phrase": "where people use the most cocaine"
     },
     {
       "id": "unodc-homicide",
-      "title": "Murder rate",
+      "title": "Murders",
       "category": "Crime",
       "direction": "high",
-      "deep": "the highest murder rate goes deeper",
-      "ask": "the highest murder rate",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most murders per person",
+      "sensitive": true,
+      "phrase": "with the most murders per person"
     },
     {
       "id": "unodc-homicide-female",
       "title": "Women murdered",
       "category": "Crime",
       "direction": "high",
-      "deep": "the highest rate of women murdered goes deeper",
-      "ask": "the highest rate of women murdered",
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where women are murdered the most",
       "sensitive": true,
       "scopeFrame": "northern-hemisphere",
-      "weight": 4
+      "weight": 4,
+      "phrase": "where women are murdered the most"
     },
     {
       "id": "wb-alcohol",
-      "title": "Alcohol consumption",
+      "title": "Drinking",
       "category": "Health",
       "direction": "high",
-      "deep": "the most alcohol drunk per person goes deeper",
-      "ask": "the most alcohol drunk per person",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people drink the most alcohol",
+      "sensitive": true,
+      "phrase": "where people drink the most alcohol"
     },
     {
       "id": "wb-infant-mortality",
-      "title": "Infant mortality",
+      "title": "Baby deaths",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest infant mortality goes deeper",
-      "ask": "the highest infant mortality",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most babies die",
+      "sensitive": true,
+      "phrase": "where the most babies die"
     },
     {
       "id": "who-abortion-rate",
-      "title": "Abortion rate",
+      "title": "Abortions",
       "category": "Health",
       "direction": "high",
-      "deep": "the most abortions per woman goes deeper",
+      "deep": "The closer your answer is to #1, the farther you travel",
       "ask": "the most abortions per woman",
-      "sensitive": true
+      "sensitive": true,
+      "phrase": "with the most abortions per woman"
     },
     {
       "id": "who-suicide",
-      "title": "Suicide rate",
+      "title": "Suicides",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest suicide rate goes deeper",
-      "ask": "the highest suicide rate",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most suicides per person",
+      "sensitive": true,
+      "phrase": "with the most suicides per person"
     },
     {
       "id": "who-ipv-lifetime",
-      "title": "Partner violence against women",
+      "title": "Abuse by partners",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest share of women experiencing partner violence goes deeper",
-      "ask": "the highest share of women experiencing partner violence",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where the most women suffer abuse from a partner",
+      "sensitive": true,
+      "phrase": "where the most women suffer abuse from a partner"
     },
     {
       "id": "wpr-stabbing-deaths-2023",
       "title": "Stabbing deaths",
       "category": "Crime",
       "direction": "high",
-      "deep": "the highest stabbing death rate goes deeper",
-      "ask": "the highest stabbing death rate",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most deaths from stabbings",
+      "sensitive": true,
+      "phrase": "with the most deaths from stabbings"
     },
     {
       "id": "homeless-rate",
-      "title": "Homelessness rate",
+      "title": "Homelessness",
       "category": "Society",
       "direction": "high",
-      "deep": "the highest homelessness rate goes deeper",
-      "ask": "the highest homelessness rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most homeless people",
+      "phrase": "with the most homeless people"
     },
     {
       "id": "europe-box-office-2024",
-      "title": "Cinema box office",
+      "title": "Movie ticket sales",
       "category": "Economy",
       "direction": "high",
-      "deep": "the highest cinema box office revenue goes deeper",
-      "ask": "the highest cinema box office revenue"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where movies make the most money",
+      "phrase": "where movies make the most money"
     },
     {
       "id": "sex-workers",
-      "title": "Sex worker estimates",
+      "title": "Sex workers",
       "category": "Mature",
       "direction": "high",
-      "deep": "the most sex workers per person goes deeper",
+      "deep": "The closer your answer is to #1, the farther you travel",
       "ask": "the most sex workers per person",
-      "sensitive": true
+      "sensitive": true,
+      "phrase": "with the most sex workers per person"
     }
   ],
   "city": [
     {
       "id": "city-traffic-congestion",
-      "title": "Traffic congestion",
+      "title": "Traffic",
       "category": "Cities",
       "direction": "high",
-      "deep": "the most traffic congestion goes deeper",
-      "ask": "the most traffic congestion"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the worst traffic",
+      "phrase": "with the worst traffic"
     },
     {
       "id": "city-metro-length",
-      "title": "Metro network length",
+      "title": "Subways",
       "category": "Cities",
       "direction": "high",
-      "deep": "the longest metro networks goes deeper",
-      "ask": "the longest metro networks"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the biggest subway system",
+      "phrase": "with the biggest subway system"
     },
     {
       "id": "city-tallest-building",
-      "title": "Tallest building",
+      "title": "Skyscrapers",
       "category": "Cities",
       "direction": "high",
-      "deep": "the tallest buildings goes deeper",
-      "ask": "the tallest buildings"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the tallest building",
+      "phrase": "with the tallest building"
     },
     {
       "id": "city-airport-passengers",
-      "title": "Airport passengers",
+      "title": "Busy airports",
       "category": "Cities",
       "direction": "high",
-      "deep": "the busiest airports goes deeper",
-      "ask": "the busiest airports"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the busiest airport",
+      "phrase": "with the busiest airport"
     },
     {
       "id": "us-metro-median-home-price",
-      "title": "Median home price",
+      "title": "Expensive homes",
       "category": "Housing",
       "direction": "high",
-      "deep": "the highest median home prices goes deeper",
-      "ask": "the highest median home prices"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most expensive homes",
+      "phrase": "with the most expensive homes"
     },
     {
       "id": "city-price-to-income",
-      "title": "Price-to-income",
+      "title": "Unaffordable homes",
       "category": "Housing",
       "direction": "high",
-      "deep": "the highest price-to-income ratios goes deeper",
-      "ask": "the highest price-to-income ratios"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the least affordable homes",
+      "phrase": "with the least affordable homes"
     },
     {
       "id": "city-liveability",
-      "title": "Global liveability",
+      "title": "Great places to live",
       "category": "Cities",
       "direction": "high",
-      "deep": "the highest liveability scores goes deeper",
-      "ask": "the highest liveability scores"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the nicest living conditions",
+      "phrase": "with the nicest living conditions"
     },
     {
       "id": "city-pm25",
-      "title": "PM2.5 air pollution",
+      "title": "Air pollution",
       "extraCaveat": "Trimmed to entries that resolve to a real city in the core city tables; administrative regions, provinces, prefectures, districts, counties and stray monitoring points are dropped. Where multiple WHO service-area rows collapse onto one city, the highest annual mean is kept.",
       "category": "Environment",
       "direction": "high",
-      "deep": "the dirtiest air goes deeper",
-      "ask": "the dirtiest air"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the dirtiest air",
+      "phrase": "with the dirtiest air"
     },
     {
       "id": "us-city-life-expectancy",
-      "title": "Life expectancy",
+      "title": "Long lives",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest life expectancy goes deeper",
-      "ask": "the highest life expectancy"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where people live the longest",
+      "phrase": "where people live the longest"
     },
     {
       "id": "us-city-obesity",
       "title": "Obesity",
       "category": "Health",
       "direction": "high",
-      "deep": "the highest adult obesity rate goes deeper",
-      "ask": "the highest adult obesity rate"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most obese people",
+      "phrase": "with the most obese people"
     },
     {
       "id": "city-metro-population",
-      "title": "Metro population",
+      "title": "Big cities",
       "category": "Cities",
       "direction": "high",
-      "deep": "the biggest metro populations goes deeper",
-      "ask": "the biggest metro populations"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most people",
+      "phrase": "with the most people"
     },
     {
       "id": "city-population-density",
-      "title": "Population density",
+      "title": "Crowded cities",
       "category": "Cities",
       "direction": "high",
-      "deep": "the highest population density goes deeper",
-      "ask": "the highest population density"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that is the most crowded",
+      "phrase": "that is the most crowded"
     },
     {
       "id": "city-elevation",
-      "title": "Elevation",
+      "title": "High-up cities",
       "category": "Geography",
       "direction": "high",
-      "deep": "the highest elevation goes deeper",
-      "ask": "the highest elevation"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "that is the highest above sea level",
+      "phrase": "that is the highest above sea level"
     },
     {
       "id": "city-record-low",
-      "title": "Record low temperature",
+      "title": "Record cold",
       "category": "Weather",
       "direction": "low",
-      "deep": "the coldest record lows goes deeper",
-      "ask": "the coldest record lows"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the coldest temperature ever recorded",
+      "phrase": "with the coldest temperature ever recorded"
     },
     {
       "id": "city-record-high",
-      "title": "Record high temperature",
+      "title": "Record heat",
       "category": "Weather",
       "direction": "high",
-      "deep": "the hottest record highs goes deeper",
-      "ask": "the hottest record highs"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the hottest temperature ever recorded",
+      "phrase": "with the hottest temperature ever recorded"
     },
     {
       "id": "city-annual-rainfall",
-      "title": "Annual rainfall",
+      "title": "Rain",
       "category": "Weather",
       "direction": "high",
-      "deep": "the most rainfall goes deeper",
-      "ask": "the most rainfall"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "where it rains the most",
+      "phrase": "where it rains the most"
     },
     {
       "id": "city-sunshine-hours",
-      "title": "Sunshine hours",
+      "title": "Sunshine",
       "category": "Weather",
       "direction": "high",
-      "deep": "the most sunshine goes deeper",
-      "ask": "the most sunshine"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most sunshine",
+      "phrase": "with the most sunshine"
     },
     {
       "id": "city-snow-days",
-      "title": "Snow days",
+      "title": "Snow",
       "category": "Weather",
       "direction": "high",
-      "deep": "the most snow days goes deeper",
-      "ask": "the most snow days"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most snowy days",
+      "phrase": "with the most snowy days"
     },
     {
       "id": "city-days-above-35",
-      "title": "Days above 35°C",
+      "title": "Hot days",
       "category": "Weather",
       "direction": "high",
-      "deep": "the most days above 35°C goes deeper",
-      "ask": "the most days above 35°C"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most very hot days",
+      "phrase": "with the most very hot days"
     },
     {
       "id": "city-homicide-world",
-      "title": "City murder rate",
+      "title": "Murders",
       "category": "Crime",
       "direction": "high",
-      "deep": "the highest murder rate goes deeper",
-      "ask": "the highest murder rate",
-      "sensitive": true
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most murders per person",
+      "sensitive": true,
+      "phrase": "with the most murders per person"
     },
     {
       "id": "bar-density",
-      "title": "Bars for its size",
+      "title": "Bars",
       "category": "Cities",
       "direction": "high",
-      "deep": "the most bars per person goes deeper",
-      "ask": "the most bars per person"
+      "deep": "The closer your answer is to #1, the farther you travel",
+      "ask": "the most bars for its size",
+      "phrase": "with the most bars for its size"
     }
   ]
 }

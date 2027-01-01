@@ -347,6 +347,14 @@ const countriesOut = {
   count: countries.length,
   countries,
 };
+// Preserve Rankrillion's locally updated datasets across rankd syncs.
+const existingCatalogPath = path.join(root, "content", "catalog.json");
+if (fs.existsSync(existingCatalogPath)) {
+  const previous = loadJson(existingCatalogPath);
+  for (const [id, ds] of Object.entries(previous.datasets || {})) {
+    if (ds.scheduleRows) catalog.datasets[id] = ds;
+  }
+}
 fs.writeFileSync(path.join(root, "content", "catalog.json"), JSON.stringify(catalog));
 fs.writeFileSync(path.join(root, "content", "countries.json"), JSON.stringify(countriesOut, null, 2) + "\n");
 

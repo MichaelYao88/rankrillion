@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TIERS, tierForRank, tierCutoffs, normalizeText, sampleAnswers } from "../src/game-core.mjs";
+import { TIERS, tierForRank, tierCutoffs, normalizeText, sampleAnswers, matchAnswer, eligibleSuggestions, remapCosmeticResults } from "../src/game-core.mjs";
+import { eligibleCountrySet, frameMapHtml } from "../src/frame-map.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = rel => JSON.parse(fs.readFileSync(path.join(root, rel), "utf8"));
@@ -182,7 +183,7 @@ test("prompts use Name-a wording, can be frameless, and include broad outside fr
   assert.ok(frameless.some(p => p.domain === "city" && p.title.startsWith("Name a city with ")));
   for (const p of frameless) {
     assert.equal(p.frame.frameless, true);
-    assert.equal(/^Name (?:a|an) (country|city) (?:with|that has|and has)/.test(p.title), true, p.title);
+    assert.equal(/^Name (?:a|an) (country|city) (?:with|where|that|and has)/.test(p.title), true, p.title);
   }
   for (const p of all) {
     assert.doesNotMatch(p.title, /\(top \d+ excluded\)/i, p.title);
@@ -231,7 +232,7 @@ test("size tooltips, featured McDonald's prompts, and size frames are in the sch
   const mcd = all.filter(p => p.metric.id === "mcdonalds-restaurants-2024");
   assert.ok(mcd.length >= 1, "McDonald's restaurant count prompt should be in rotation");
   for (const p of mcd) {
-    assert.match(p.title, /^Name a .* (?:with|and has) (?:fewer|the fewest) McDonald's restaurants while still having at least one\.$/);
+    assert.match(p.title, /^Name a .* (?:with|that has|and has) (?:fewer|the fewest) McDonald's restaurants while still having at least one\.$/);
     assert.equal(p.metric.direction, "low");
     assert.equal(p.answers.some(a => a[3] === 0), false, "McDonald's prompt must only include countries with at least one");
   }
@@ -276,7 +277,7 @@ test("population ladder uses medium 10–20M, mid-sized ≥20M, medium-large >30
   const future = days.filter(d => d.date > "2026-12-29").flatMap(d => d.prompts);
   const medium = future.find(p => p.frame.id === "medium-countries");
   assert.ok(medium);
-  assert.match(medium.title, /^Name a medium country with /);
+  assert.match(medium.title, /^Name a medium country (?:with|where|that|and) /);
   assert.equal(medium.frame.rule, "Population between 10 and 20 million (World Bank, 2024)");
   const countries = readJson("content/countries.json").countries;
   const popByIso = new Map(countries.map(c => [c.iso3, c.population]));
@@ -289,16 +290,16 @@ test("population ladder uses medium 10–20M, mid-sized ≥20M, medium-large >30
   for (const iso of ["NLD", "PRT", "GRC"]) assert.ok(mediumIsos.has(iso), `${iso} should be in the medium range`);
   const mid = future.find(p => p.frame.id === "mid-size-countries");
   assert.ok(mid);
-  assert.match(mid.title, /^Name a mid-sized country with /);
+  assert.match(mid.title, /^Name a mid-sized country (?:with|where|that|and) /);
   assert.equal(mid.frame.rule, "Population 20 million or more (World Bank, 2024)");
   assert.ok(mid.answers.some(a => ["POL", "CAN", "AUS"].includes(a[1])), "20M+ should include Canada/Australia/Poland");
   const midLarge = future.find(p => p.frame.id === "medium-large");
   assert.ok(midLarge);
-  assert.match(midLarge.title, /^Name a medium-large country with /);
+  assert.match(midLarge.title, /^Name a medium-large country (?:with|where|that|and) /);
   assert.equal(midLarge.frame.rule, "Population over 30 million (World Bank, 2024)");
   const large = future.find(p => p.frame.id === "big-countries");
   assert.ok(large);
-  assert.match(large.title, /^Name a large country with /);
+  assert.match(large.title, /^Name a large country (?:with|where|that|and) /);
   assert.equal(large.frame.rule, "Population over 50 million (World Bank, 2024)");
   assert.equal(large.eligible <= 31, true);
 });
@@ -322,35 +323,35 @@ test("new group and climate filters are in the schedule and in their prompts", (
   const latByIso = new Map(countries.map(c => [c.iso3, c.capitalLat]));
   for (const p of future) {
     if (p.frame.id === "death-penalty") {
-      assert.ok(/^Name a death penalty country with /.test(p.title), p.title);
+      assert.ok(/^Name a death penalty country (?:with|where|that|and) /.test(p.title), p.title);
       for (const a of p.answers) assert.ok(deathIso.has(a[1]), `${a[0]} should retain the death penalty`);
     }
     if (p.frame.id === "not-death-penalty") {
-      assert.ok(/^Name a non-death-penalty country with /.test(p.title), p.title);
+      assert.ok(/^Name a non-death-penalty country (?:with|where|that|and) /.test(p.title), p.title);
       for (const a of p.answers) assert.equal(deathIso.has(a[1]), false, `${a[0]} should not retain the death penalty`);
     }
     if (p.frame.id === "in-death-penalty") {
-      assert.ok(/^Name a city in a death penalty country with /.test(p.title), p.title);
+      assert.ok((/^Name a city in a death penalty country (?:with|where|that|and) /.test(p.title) || p.title.endsWith(", in a death penalty country.")), p.title);
       for (const a of p.answers) assert.ok(deathIso.has(a[1]), `${a[0]} should be in a country that retains the death penalty`);
     }
     if (p.frame.id === "in-not-death-penalty") {
-      assert.ok(/^Name a city in a non-death-penalty country with /.test(p.title), p.title);
+      assert.ok(/^Name a city in a non-death-penalty country (?:with|where|that|and) /.test(p.title), p.title);
       for (const a of p.answers) assert.equal(deathIso.has(a[1]), false, `${a[0]} should be in a country without the death penalty`);
     }
     if (p.frame.id === "g20") {
-      assert.ok(p.title.startsWith("Name a G20 country with "), p.title);
+      assert.ok(p.title.startsWith("Name a G20 country "), p.title);
       for (const a of p.answers) assert.ok(g20Iso.has(a[1]), `${a[0]} should be a G20 country`);
     }
     if (p.frame.id === "in-g20") {
-      assert.ok(p.title.startsWith("Name a city in a G20 country with "), p.title);
+      assert.ok((p.title.startsWith("Name a city in a G20 country ") || p.title.endsWith(", in a G20 country.")), p.title);
       for (const a of p.answers) assert.ok(g20Iso.has(a[1]), `${a[0]} should be in a G20 country`);
     }
     if (p.frame.id === "fifa-qualified") {
-      assert.ok(/^Name a country that qualified for the 2026 FIFA World Cup and has /.test(p.title), p.title);
+      assert.ok(/^Name a 2026 World Cup country (?:with|where|that) /.test(p.title), p.title);
       for (const a of p.answers) assert.ok(fifaIso.has(a[1]), `${a[0]} should be a 2026 World Cup qualifier`);
     }
     if (p.frame.id === "not-fifa-qualified") {
-      assert.ok(/^Name a country that did not qualify for the 2026 FIFA World Cup and has /.test(p.title), p.title);
+      assert.ok(/^Name a country missing from the 2026 World Cup (?:with|where|that) /.test(p.title), p.title);
       for (const a of p.answers) assert.equal(fifaIso.has(a[1]), false, `${a[0]} should not be a 2026 World Cup qualifier`);
     }
     if (p.frame.id === "in-fifa-qualified") {
@@ -367,7 +368,7 @@ test("new group and climate filters are in the schedule and in their prompts", (
       }
     }
     if (p.frame.id === "not-tropical" || p.frame.id === "in-not-tropical") {
-      assert.match(p.title, /non-tropical country/);
+      assert.match(p.title, /country outside the tropics/);
       for (const a of p.answers) {
         const lat = latByIso.get(a[1]);
         assert.ok(lat > 23.44 || lat < -23.44, `${a[0]} (${lat}) should have a non-tropical capital`);
@@ -520,8 +521,8 @@ test("most-middle prompts are removed; lowest price-to-income remains alongside 
   const lowest = pti.find(p => p.variant === "lowest");
   assert.ok(highest, "highest price-to-income prompt stays on 2026-12-25");
   assert.ok(lowest, "lowest price-to-income prompt is added on 2026-12-25");
-  assert.match(highest.title, /highest price-to-income/);
-  assert.match(lowest.title, /lowest price-to-income/);
+  assert.match(highest.title, /least affordable homes/);
+  assert.match(lowest.title, /most affordable homes/);
   assert.equal(lowest.metric.direction, "low");
   assert.equal(lowest.answers[0][3], Math.min(...lowest.answers.map(a => a[3])));
   const demDay = days.find(d => d.date === "2026-12-28");
@@ -529,7 +530,7 @@ test("most-middle prompts are removed; lowest price-to-income remains alongside 
   assert.ok(dem, "curated democracy prompt exists on 2026-12-28");
   assert.equal(dem.variant, "lowest");
   assert.equal(dem.frame.id, "rich");
-  assert.match(dem.title, /^Name a rich country with the lowest democracy score\.$/);
+  assert.match(dem.title, /^Name a rich country with the weakest democracy\.$/);
   assert.equal(dem.metric.direction, "low");
   assert.equal(dem.answers[0][3], Math.min(...dem.answers.map(a => a[3])));
 });
@@ -540,7 +541,7 @@ test("2026-12-25 partner-violence prompt uses the Eurasian frame with Finland as
   const p = day.prompts.find(x => x.metric.id === "who-ipv-lifetime");
   assert.ok(p, "partner-violence prompt exists on 2026-12-25");
   assert.equal(p.frame.id, "eurasia");
-  assert.match(p.title, /^Name a Eurasian country with /);
+  assert.match(p.title, /^Name a country in Europe or Asia where /);
   assert.ok(p.answers.some(a => a[1] === "FIN"), "Finland must be eligible in the Eurasian frame");
   assert.ok(p.samplePicks.includes("FIN"));
   assert.ok(sampleAnswers(p).some(s => s.answer[1] === "FIN"), "Finland must be one of the reveal sample answers");
@@ -601,7 +602,7 @@ test("2027-01-02 autism prompt uses the richer (>$40k) frame including Germany, 
   const p = day.prompts.find(x => x.metric.id === "autism");
   assert.ok(p, "autism prompt exists on 2027-01-02");
   assert.equal(p.frame.id, "richer");
-  assert.match(p.title, /^Name a richer country with the highest estimated autism rate\.$/);
+  assert.match(p.title, /^Name a wealthy country where autism is the most common\.$/);
   assert.equal(p.frame.rule, "GDP per capita over $40,000 (World Bank, 2024)");
   assert.ok(p.eligible >= 18, `needs at least 18 eligible answers, got ${p.eligible}`);
   assert.equal(p.eligible, 27);
@@ -633,4 +634,37 @@ test("curated schedule swaps put the new metrics into the current days", () => {
   const today = days.find(d => d.date === "2026-12-24");
   assert.ok(today.prompts.some(p => p.metric.id === "sex-workers"));
   assert.equal(today.prompts.some(p => p.metric.id === "bar-density"), false, "bar-density was repaired out under the 36-city minimum");
+});
+
+test("plastic surgery prompts include South Korea across answers, autocomplete and maps", () => {
+  const prompts = days.flatMap(d => d.prompts).filter(p => p.metric.id === "isaps-procedures-per-capita");
+  assert.equal(prompts.length, 2);
+  const places = readJson("src/data/places.json");
+  const base = readJson("src/data/base-tables.json");
+  const map = readJson("src/data/world-map.json");
+  assert.ok(base.country["isaps-procedures-per-capita"].includes("KOR"));
+  for (const p of prompts) {
+    const korea = p.answers.find(a => a[1] === "KOR");
+    assert.ok(korea, p.id);
+    assert.equal(korea[3], 38);
+    assert.equal(korea[4], 2);
+    const matched = matchAnswer(p, "South Korea", places);
+    assert.equal(matched.status, "ok");
+    assert.equal(matched.answer[1], "KOR");
+    assert.deepEqual(eligibleSuggestions(p, "South Kor").map(s => s.iso3), ["KOR"]);
+    assert.equal(eligibleSuggestions(p, "Hong Kong").length, 0);
+    assert.notEqual(matchAnswer(p, "Hong Kong", places).status, "ok");
+    assert.ok(eligibleCountrySet(p).has("KOR"));
+    assert.match(frameMapHtml(map, p), new RegExp('data-eligible="' + p.eligible + '"'));
+    assert.equal(sampleAnswers(p)[0].answer[1], "GRC");
+    assert.equal(p.metric.year, "2025");
+    assert.match(p.metric.sourceUrl, /isaps-global-survey_2025/);
+    for (const iso of ["ROU", "SYR"]) assert.ok(p.answers.some(a => a[1] === iso));
+
+    const saved = [{ status: "scored", guess: "France", answerIndex: 3, points: 50, tierIdx: 3 }];
+    assert.equal(remapCosmeticResults({ prompts: [p] }, saved), true);
+    assert.equal(p.answers[saved[0].answerIndex][0], "France");
+    assert.equal(saved[0].points, 50);
+    assert.equal(remapCosmeticResults({ prompts: [p] }, saved), false);
+  }
 });

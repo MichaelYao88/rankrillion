@@ -20,7 +20,7 @@ This file records what we agreed to build, how it works, and what is still open.
   - `Name a large country with the fewest McDonald's restaurants while still having at least one.` (featured size-frame prompt)
   - `Name a country outside Europe with the most one-person households.` (natural frame that excludes the metric's #1 answer)
   - Metric phrasing: per-person figures say “per person” (e.g. “the most sex workers per person”); rates use “the highest … rate”; direction is always a superlative, never “more/bigger/higher”.
-  - The subline is the “X goes deeper” line; frame/metric boxes show exact rules and years.
+  - The subline uses plain language; the reward screen’s source box shows the exact metric, year and source.
 - **Any eligible country or city is a valid answer** and scores by rank. There is no requirement to name #1.
 - **Frameless prompts exist:** the worldwide `all-countries` and `cities` frames are marked `frameless`, hide the Frame box, and read “Name a country/city…” only.
 - **Broad frames** include `outside-europe`, `outside-asia`, `outside-africa`, `outside-north-america`, `outside-south-america`, `outside-oceania` (and city joins of each).
