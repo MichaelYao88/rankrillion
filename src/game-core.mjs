@@ -626,6 +626,7 @@ export function formatUnit(value, prompt) {
   const v = Number(value);
   const num = formatValue(value, prompt?.metric?.decimals);
   if (/^\$|US\$/.test(unit)) return `$${formatValue(v, 0)}`;
+  if (prompt?.metric?.id === "isaps-procedures-per-capita") return formatValue(v, prompt.metric.decimals) + " / 1,000";
   if (unit === "%") return `${num}%`;
   if (unit === "% of GDP") return `${num}% of GDP`;
   if (unit === "% of electricity") return `${num}% of electricity`;
@@ -698,4 +699,24 @@ export function sampleAnswerView(prompt, result) {
   const userInSamples = scoredIdx >= 0 && samples.some(item => item.answerIndex === scoredIdx);
   const userOutside = scoredIdx >= 0 && !userInSamples;
   return { samples, userInSamples, userOutside };
+}
+
+// Reconnect saved cosmetic-procedure answers after the dataset was reordered.
+// Keep the points and tier the player originally earned.
+export function remapCosmeticResults(day, results) {
+  if (!day || !Array.isArray(results)) return false;
+  let changed = false;
+  day.prompts.forEach((prompt, i) => {
+    const result = results[i];
+    if (prompt?.metric?.id !== "isaps-procedures-per-capita" || !result || result.status !== "scored") return;
+    const current = prompt.answers[result.answerIndex];
+    if (result.guess && current?.[0] !== result.guess) {
+      const idx = prompt.answers.findIndex(a => a[0] === result.guess);
+      if (idx >= 0) {
+        result.answerIndex = idx;
+        changed = true;
+      }
+    }
+  });
+  return changed;
 }

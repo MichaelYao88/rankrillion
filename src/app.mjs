@@ -5,7 +5,7 @@ import {
   distanceKm, formatDistance, rejectionMessage, eligibleSuggestions, missingCountryName,
   CUMULATIVE_ZONES, zoneForCumulativeKm, panoramaFractionForKm, journeyDurationMs, cumulativeKm,
   roundVehicleTimeline, vehicleAtTime,
-  sampleAnswerView,
+  sampleAnswerView, remapCosmeticResults,
 } from "./game-core.mjs";
 import {
   play as playSfx, stop as stopSfx, tick as tickSfx, resetTick, playTier,
@@ -691,9 +691,8 @@ function definitionHtml(prompt) {
   return `
     <div class="definition-grid single">
       <div class="def">
-        <span class="def-label">Metric</span>
+        <span class="def-label">Topic</span>
         <strong>${esc(prompt.metric.title)}</strong>
-        <span>${esc(prompt.metric.stat)} (${esc(String(prompt.metric.year))})</span>
       </div>
     </div>
   `;
@@ -1723,6 +1722,7 @@ async function boot() {
     const dayJson = await getJson(`./data/days/${entry.date}.json`);
     day = { ...dayJson, day: entry.day, date: entry.date };
     state = loadState(entry.date);
+    if (remapCosmeticResults(day, state.results)) saveState();
     state.day = entry.day;
     // If the saved state is mid-prompt and the clock ran out while away, mark it timed out.
     if (state.phase === "prompt") {

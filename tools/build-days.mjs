@@ -642,6 +642,35 @@ function sentenceCase(text) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }
 
+// Display-only wording. A phrase starts with "with", "where" or "that".
+function promptTitle(noun, metric) {
+  const phrase = metric.phrase;
+  if (phrase) {
+    // Put city descriptions next to "city" so they don't seem to describe its country.
+    const city = /^(a city|a capital city|a huge city) ((?:in|outside) .+)$/.exec(noun);
+    if (city && (phrase.startsWith('that ') || /\b(?:that|who|where|with|without)\b/.test(noun))) {
+      return "Name " + city[1] + " " + phrase + ", " + city[2] + ".";
+    }
+    const relative = /\b(?:that|who)\b/.test(noun);
+    if (phrase.startsWith("with ")) {
+      const rest = phrase.slice(5);
+      if (relative) return "Name " + noun + " and has " + rest + ".";
+      if (/\b(?:without|with|where)\b/.test(noun)) return "Name " + noun + " that has " + rest + ".";
+      return "Name " + noun + " with " + rest + ".";
+    }
+    if (relative && phrase.startsWith("that ")) return "Name " + noun + " and " + phrase.slice(5) + ".";
+    if (relative && phrase.startsWith("where ")) return "Name " + noun + ", " + phrase + ".";
+    return "Name " + noun + " " + phrase + ".";
+  }
+  const ask = metric.ask || metric.deep.replace(/\s+go(?:es)? deeper$/, "");
+  const titleBase = /\b(?:that|who)\b/.test(noun)
+    ? "Name " + noun + " and has " + ask
+    : /\bwithout\b/.test(noun)
+      ? "Name " + noun + " that has " + ask
+      : "Name " + noun + " with " + ask;
+  return titleBase + ".";
+}
+
 function makeCandidate(domain, metric, frame, rawEntries) {
   const kept = rankEntries(rawEntries, metric.direction);
   const uniqueTop = kept.filter(e => e.rank === 1).length === 1;
@@ -649,14 +678,7 @@ function makeCandidate(domain, metric, frame, rawEntries) {
     const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, kept.length);
     return [e.name, e.iso3, e.emoji, e.value, e.rank, points, tierIdx, e.aliases];
   });
-  const ask = metric.ask || metric.deep.replace(/\s+go(?:es)? deeper$/, "");
-  const noun = frame.articleNoun;
-  const titleBase = /\b(?:that|who)\b/.test(noun)
-    ? `Name ${noun} and has ${ask}`
-    : /\bwithout\b/.test(noun)
-      ? `Name ${noun} that has ${ask}`
-      : `Name ${noun} with ${ask}`;
-  const title = `${titleBase}.`;
+  const title = promptTitle(frame.articleNoun, metric);
   const topic = `${metric.title} in ${frame.label}`;
   const topSignature = kept.slice(0, 3).map(e => e.iso3 + "|" + normalizeText(e.name)).join("|");
   return {
@@ -814,7 +836,8 @@ function buildCandidatesForDomain(domain) {
   const diagnostics = [];
   const baseTopByMetric = new Map();
   for (const mcfg of metricList) {
-    const ds = datasets[mcfg.id];
+    const currentDs = datasets[mcfg.id];
+    const ds = currentDs && currentDs.scheduleRows ? { ...currentDs, rows: currentDs.scheduleRows } : currentDs;
     if (!ds) throw new Error(`missing dataset ${mcfg.id}`);
     if (ds.domain !== domain) throw new Error(`domain mismatch for ${mcfg.id}`);
     const metric = {
@@ -824,6 +847,7 @@ function buildCandidatesForDomain(domain) {
       direction: mcfg.direction || "high",
       deep: mcfg.deep,
       ask: mcfg.ask || "",
+      phrase: mcfg.phrase || "",
       stat: ds.stat,
       unit: ds.unit,
       year: ds.year,
@@ -1262,14 +1286,9 @@ function buildLowestCandidate(metricId, frameId, askOverride) {
     const t = tierForRank(e.rank, uniqueTop, n);
     return [e.name, e.iso3, e.emoji, e.value, e.rank, t.points, t.tierIdx, e.aliases || []];
   });
-  const ask = askOverride || `the lowest ${lowerFirstTitle(mcfg.title)}`;
-  const deep = `${ask} go deeper`;
-  const noun = frame.articleNoun;
-  const titleBase = /\b(?:that|who)\b/.test(noun)
-    ? `Name ${noun} and has ${ask}`
-    : /\bwithout\b/.test(noun)
-      ? `Name ${noun} that has ${ask}`
-      : `Name ${noun} with ${ask}`;
+  const ask = askOverride || "the lowest " + lowerFirstTitle(mcfg.title);
+  const phrase = /^(with|where|that) /.test(ask) ? ask : "with " + ask;
+  const deep = "The closer your answer is to #1, the farther you travel";
   const metric = {
     id: mcfg.id, title: mcfg.title, stat: ds.stat, unit: ds.unit, year: ds.year,
     source: ds.src, sourceUrl: ds.url, caveat: ds.caveat || "", decimals: ds.dec,
@@ -1282,7 +1301,7 @@ function buildLowestCandidate(metricId, frameId, askOverride) {
   };
   return {
     domain, metric, frame: fobj, eligible: n, answers,
-    title: `${titleBase}.`, topic: `${mcfg.title} in ${frame.label} (lowest)`, question: `${sentenceCase(deep)}.`,
+    title: promptTitle(frame.articleNoun, { phrase }), topic: `${mcfg.title} in ${frame.label} (lowest)`, question: `${sentenceCase(deep)}.`,
     variant: "lowest", baseCategory: mcfg.category || "Other",
   };
 }
@@ -1374,6 +1393,65 @@ function repairLegacyPrompts(days, countryResult, cityResult) {
 // ---------------------------------------------------------------------------
 // Build days
 // ---------------------------------------------------------------------------
+// Updated datasets keep the previous rows only for deterministic scheduling.
+// The published prompt itself always uses the current data.
+function refreshUpdatedCountryData(days) {
+  for (const day of days) {
+    if (day.date <= FROZEN_THROUGH) continue;
+    for (let i = 0; i < day.prompts.length; i++) {
+      const p = day.prompts[i];
+      const ds = datasets[p.metric.id];
+      if (p.domain !== "country" || !ds?.scheduleRows || p.variant) continue;
+      const members = countryFrameMembers(p.frame.id);
+      const entries = [];
+      for (const [iso3, value] of ds.rows) {
+        const c = countryByIso.get(iso3);
+        if (c && members.has(iso3)) entries.push({ iso3, name: c.name, emoji: c.emoji, value, aliases: countryAnswerAliases(iso3) });
+      }
+      const ranked = rankEntries(entries, p.metric.direction);
+      const uniqueTop = ranked.filter(e => e.rank === 1).length === 1;
+      const answers = ranked.map(e => {
+        const { tierIdx, points } = scoreForRank(e.rank, uniqueTop, ranked.length);
+        return [e.name, e.iso3, e.emoji, e.value, e.rank, points, tierIdx, e.aliases];
+      });
+      day.prompts[i] = {
+        ...p,
+        metric: { ...p.metric, stat: ds.stat, unit: ds.unit, year: ds.year, source: ds.src, sourceUrl: ds.url, caveat: ds.caveat || "", decimals: ds.dec },
+        eligible: answers.length,
+        answers,
+      };
+    }
+  }
+}
+
+// Refresh only the wording of archived prompts. Keep their answers, ranks and scores.
+const ARCHIVED_LOWEST_PHRASES = {
+  "city-price-to-income": "with the most affordable homes",
+  "eiu-democracy-2024": "with the weakest democracy",
+};
+function refreshArchivedWording(days) {
+  for (const day of days) {
+    if (day.date > FROZEN_THROUGH) continue;
+    for (const p of day.prompts) {
+      const m = (metricsCfg[p.domain] || []).find(x => x.id === p.metric.id);
+      if (!m?.phrase) continue;
+      const defs = p.domain === "country" ? countryFrameDefs : cityFrameDefs;
+      const f = defs.get(p.frame.id);
+      if (f) {
+        p.frame = { ...p.frame, label: f.label, articleNoun: f.articleNoun, tooltip: f.tooltip || "", term: f.term || "" };
+      }
+      const lowest = p.variant === "lowest";
+      const phrase = lowest ? ARCHIVED_LOWEST_PHRASES[m.id] : m.phrase;
+      if (!phrase) continue;
+      const deep = lowest ? "The closer your answer is to #1, the farther you travel" : m.deep;
+      p.title = promptTitle(p.frame.articleNoun, { phrase });
+      p.topic = m.title + " in " + p.frame.label + (lowest ? " (lowest)" : "");
+      p.question = sentenceCase(deep) + ".";
+      p.metric = { ...p.metric, title: m.title, deep };
+    }
+  }
+}
+
 function buildAll() {
   const countryResult = buildCandidatesForDomain("country");
   const cityResult = buildCandidatesForDomain("city");
@@ -1448,6 +1526,8 @@ function buildAll() {
     });
   }
   applySwaps(days, countryResult, cityResult);
+  refreshUpdatedCountryData(days);
+  refreshArchivedWording(days);
   validateSwappedSchedule(days);
 
   const schedule = {

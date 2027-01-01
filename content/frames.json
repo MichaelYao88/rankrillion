@@ -4,7 +4,7 @@
       "id": "all-countries",
       "domain": "country",
       "type": "all",
-      "label": "countries worldwide",
+      "label": "the world",
       "articleNoun": "a country",
       "rule": "Any of the 196 countries in the rankd country table",
       "ruleShort": "all 196 countries",
@@ -53,8 +53,8 @@
       "datasetId": "wb-gdp-pcap-2024",
       "op": ">",
       "value": 40000,
-      "label": "richer countries",
-      "articleNoun": "a richer country",
+      "label": "wealthy countries",
+      "articleNoun": "a wealthy country",
       "rule": "GDP per capita over $40,000 (World Bank, 2024)",
       "ruleShort": "GDP per capita > $40,000",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
@@ -89,8 +89,8 @@
       "datasetId": "wb-gdp-pcap-2024",
       "op": "<",
       "value": 5000,
-      "label": "lower-income countries",
-      "articleNoun": "a lower-income country",
+      "label": "poor countries",
+      "articleNoun": "a poor country",
       "rule": "GDP per capita under $5,000 (World Bank, 2024)",
       "ruleShort": "GDP per capita < $5,000",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
@@ -176,8 +176,8 @@
       "field": "continent",
       "op": "==",
       "value": "Oceania",
-      "label": "Oceanian countries",
-      "articleNoun": "an Oceanian country",
+      "label": "Australia and the Pacific",
+      "articleNoun": "a country in Australia or the Pacific",
       "rule": "Countries in Oceania",
       "ruleShort": "continent = Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
@@ -190,8 +190,8 @@
       "field": "region",
       "op": "==",
       "value": "Latin America & Caribbean",
-      "label": "Latin American and Caribbean countries",
-      "articleNoun": "a Latin American or Caribbean country",
+      "label": "Latin America",
+      "articleNoun": "a Latin American country",
       "rule": "World Bank region: Latin America and the Caribbean",
       "ruleShort": "region = Latin America & Caribbean",
       "source": "World Bank country and lending groups (via rankd country_info.csv), 2026",
@@ -204,8 +204,8 @@
       "field": "landlocked",
       "op": "==",
       "value": "yes",
-      "label": "landlocked countries",
-      "articleNoun": "a landlocked country",
+      "label": "countries with no coastline",
+      "articleNoun": "a country with no coastline",
       "rule": "Countries with no coastline",
       "ruleShort": "landlocked",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
@@ -218,8 +218,8 @@
       "field": "mediterraneanCoast",
       "op": "==",
       "value": "yes",
-      "label": "Mediterranean countries",
-      "articleNoun": "a Mediterranean country",
+      "label": "countries on the Mediterranean",
+      "articleNoun": "a country on the Mediterranean",
       "rule": "Countries with a Mediterranean coastline",
       "ruleShort": "Mediterranean coast",
       "source": "rankd country attributes table, 2026",
@@ -249,14 +249,14 @@
       "field": "population",
       "op": ">=",
       "value": 10000000,
-      "label": "mid-size or larger countries",
-      "articleNoun": "a mid-size or larger country",
+      "label": "countries with at least 10 million people",
+      "articleNoun": "a country with at least 10 million people",
       "rule": "Population 10 million or more (World Bank, 2024)",
       "ruleShort": "population ≥ 10 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "tooltip": "Mid-size or larger = population 10 million or more (World Bank, 2024).",
-      "term": "mid-size or larger",
+      "term": "at least 10 million people",
       "weight": 3,
       "contextOnly": true
     },
@@ -267,14 +267,14 @@
       "field": "population",
       "op": "<=",
       "value": 50000000,
-      "label": "mid-size or smaller countries",
-      "articleNoun": "a mid-size or smaller country",
+      "label": "countries with up to 50 million people",
+      "articleNoun": "a country with up to 50 million people",
       "rule": "Population 50 million or less (World Bank, 2024)",
       "ruleShort": "population ≤ 50 million",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
       "tooltip": "Mid-size or smaller = population 50 million or less (World Bank, 2024).",
-      "term": "mid-size or smaller",
+      "term": "up to 50 million people",
       "weight": 3
     },
     {
@@ -370,8 +370,8 @@
       "field": "isMonarchy",
       "op": "==",
       "value": "yes",
-      "label": "monarchies",
-      "articleNoun": "a monarchy",
+      "label": "countries with a king or queen",
+      "articleNoun": "a country with a king or queen",
       "rule": "Current monarchies (a reigning monarch is head of state)",
       "ruleShort": "current monarchy",
       "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
@@ -398,8 +398,8 @@
       "field": "hasMcdonalds",
       "op": "==",
       "value": "yes",
-      "label": "McDonald's countries",
-      "articleNoun": "a McDonald's country",
+      "label": "countries with McDonald's",
+      "articleNoun": "a country with McDonald's",
       "rule": "Has at least one open McDonald's restaurant (2025)",
       "ruleShort": "has McDonald's",
       "source": "rankd country attributes table (Wikipedia list), 2025",
@@ -426,8 +426,8 @@
       "field": "capitalLat",
       "op": "<",
       "value": 0,
-      "label": "the Southern Hemisphere",
-      "articleNoun": "a Southern Hemisphere country",
+      "label": "the southern half of the world",
+      "articleNoun": "a country south of the equator",
       "rule": "Capital city lies south of the Equator",
       "ruleShort": "capital latitude < 0°",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
@@ -440,8 +440,8 @@
       "field": "capitalLat",
       "op": ">",
       "value": 0,
-      "label": "the Northern Hemisphere",
-      "articleNoun": "a Northern Hemisphere country",
+      "label": "the northern half of the world",
+      "articleNoun": "a country north of the equator",
       "rule": "Capital city lies north of the Equator",
       "ruleShort": "capital latitude > 0°",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
@@ -488,8 +488,8 @@
       "domain": "country",
       "type": "club",
       "club": "oecd",
-      "label": "OECD countries",
-      "articleNoun": "an OECD country"
+      "label": "developed economies",
+      "articleNoun": "a developed country"
     },
     {
       "id": "nato",
@@ -520,8 +520,8 @@
       "domain": "country",
       "type": "club",
       "club": "island-nations",
-      "label": "island nations",
-      "articleNoun": "an island nation"
+      "label": "island countries",
+      "articleNoun": "an island country"
     },
     {
       "id": "english-speaking",
@@ -552,7 +552,7 @@
       "domain": "country",
       "type": "club",
       "club": "drives-left",
-      "label": "countries that drive on the left",
+      "label": "countries where people drive on the left",
       "articleNoun": "a country that drives on the left"
     },
     {
@@ -607,8 +607,8 @@
       "domain": "country",
       "type": "club",
       "club": "western-asia",
-      "label": "Western Asian countries",
-      "articleNoun": "a Western Asian country"
+      "label": "the Middle East and nearby",
+      "articleNoun": "a country in or near the Middle East"
     },
     {
       "id": "north-africa",
@@ -775,8 +775,8 @@
       "domain": "country",
       "type": "club",
       "club": "west-south-asia",
-      "label": "West and South Asian countries",
-      "articleNoun": "a West and South Asian country"
+      "label": "the Middle East and South Asia",
+      "articleNoun": "a country in the Middle East or South Asia"
     },
     {
       "id": "south-southeast-asia",
@@ -799,8 +799,8 @@
       "domain": "country",
       "type": "club",
       "club": "eurasia",
-      "label": "Eurasian countries",
-      "articleNoun": "a Eurasian country"
+      "label": "Europe and Asia",
+      "articleNoun": "a country in Europe or Asia"
     },
     {
       "id": "g20",
@@ -825,8 +825,8 @@
       "domain": "country",
       "type": "club",
       "club": "fifa-qualified",
-      "label": "FIFA World Cup qualified countries",
-      "articleNoun": "a country that qualified for the 2026 FIFA World Cup",
+      "label": "2026 World Cup countries",
+      "articleNoun": "a 2026 World Cup country",
       "weight": 3
     },
     {
@@ -834,8 +834,8 @@
       "domain": "country",
       "type": "countryNot",
       "notFrame": "fifa-qualified",
-      "label": "countries that did not qualify for the 2026 FIFA World Cup",
-      "articleNoun": "a country that did not qualify for the 2026 FIFA World Cup",
+      "label": "countries missing from the 2026 World Cup",
+      "articleNoun": "a country missing from the 2026 World Cup",
       "rule": "Countries not among the 2026 FIFA World Cup qualified teams (196-country table)",
       "ruleShort": "did not qualify for the 2026 FIFA World Cup",
       "source": "Wikipedia, 2026 FIFA World Cup qualification",
@@ -863,8 +863,8 @@
       "domain": "country",
       "type": "countryNot",
       "notFrame": "tropical",
-      "label": "non-tropical countries",
-      "articleNoun": "a non-tropical country",
+      "label": "countries outside the tropics",
+      "articleNoun": "a country outside the tropics",
       "rule": "Capital city lies outside the Tropics of Cancer and Capricorn",
       "ruleShort": "capital outside the tropics",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
@@ -899,7 +899,7 @@
       "id": "cities",
       "domain": "city",
       "type": "all",
-      "label": "cities worldwide",
+      "label": "the world",
       "articleNoun": "a city",
       "rule": "Any city in the metric's table",
       "ruleShort": "all cities in the data",
@@ -925,8 +925,8 @@
       "datasetId": "city-metro-population",
       "op": ">=",
       "value": 10000000,
-      "label": "megacities",
-      "articleNoun": "a megacity",
+      "label": "huge cities",
+      "articleNoun": "a huge city",
       "rule": "Metro population of at least 10 million (UN WUP, 2018)",
       "ruleShort": "metro population ≥ 10M",
       "source": "UN World Urbanization Prospects 2018",
@@ -942,8 +942,8 @@
       "datasetId": "city-metro-population",
       "op": ">=",
       "value": 5000000,
-      "label": "big metros",
-      "articleNoun": "a metro area over 5 million people",
+      "label": "big cities",
+      "articleNoun": "a big city",
       "rule": "Metro population of at least 5 million (UN WUP, 2018)",
       "ruleShort": "metro population ≥ 5M",
       "source": "UN World Urbanization Prospects 2018",
@@ -959,8 +959,8 @@
       "datasetId": "city-metro-population",
       "op": ">=",
       "value": 1000000,
-      "label": "million-plus metros",
-      "articleNoun": "a metro area over 1 million people",
+      "label": "cities of over a million people",
+      "articleNoun": "a city with over a million people",
       "rule": "Metro population of at least 1 million (UN WUP, 2018)",
       "ruleShort": "metro population ≥ 1M",
       "source": "UN World Urbanization Prospects 2018",
@@ -990,64 +990,64 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "africa",
-      "label": "African cities",
-      "articleNoun": "an African city"
+      "label": "cities in Africa",
+      "articleNoun": "a city in Africa"
     },
     {
       "id": "in-asia",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "asia",
-      "label": "Asian cities",
-      "articleNoun": "an Asian city"
+      "label": "cities in Asia",
+      "articleNoun": "a city in Asia"
     },
     {
       "id": "in-europe",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "europe",
-      "label": "European cities",
-      "articleNoun": "a European city"
+      "label": "cities in Europe",
+      "articleNoun": "a city in Europe"
     },
     {
       "id": "in-north-america",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "north-america",
-      "label": "North American cities",
-      "articleNoun": "a North American city"
+      "label": "cities in North America",
+      "articleNoun": "a city in North America"
     },
     {
       "id": "in-south-america",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "south-america",
-      "label": "South American cities",
-      "articleNoun": "a South American city"
+      "label": "cities in South America",
+      "articleNoun": "a city in South America"
     },
     {
       "id": "in-oceania",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "oceania",
-      "label": "Oceanian cities",
-      "articleNoun": "an Oceanian city"
+      "label": "cities in Australia and the Pacific",
+      "articleNoun": "a city in Australia or the Pacific"
     },
     {
       "id": "in-latin-america",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "latin-america",
-      "label": "Latin American and Caribbean cities",
-      "articleNoun": "a Latin American or Caribbean city"
+      "label": "cities in Latin America",
+      "articleNoun": "a city in a Latin American country"
     },
     {
       "id": "in-landlocked",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "landlocked",
-      "label": "cities in landlocked countries",
-      "articleNoun": "a city in a landlocked country"
+      "label": "cities in countries with no coastline",
+      "articleNoun": "a city in a country with no coastline"
     },
     {
       "id": "in-eastern-hemisphere",
@@ -1070,16 +1070,16 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "monarchies",
-      "label": "cities in monarchies",
-      "articleNoun": "a city in a monarchy"
+      "label": "cities in countries with a king or queen",
+      "articleNoun": "a city in a country with a king or queen"
     },
     {
       "id": "in-mcdonalds",
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "mcdonalds",
-      "label": "cities in McDonald's countries",
-      "articleNoun": "a city in a McDonald's country"
+      "label": "cities in countries with McDonald's",
+      "articleNoun": "a city in a country with McDonald's"
     },
     {
       "id": "in-usa",
@@ -1102,8 +1102,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "oecd",
-      "label": "cities in OECD countries",
-      "articleNoun": "a city in an OECD country"
+      "label": "cities in developed economies",
+      "articleNoun": "a city in a developed country"
     },
     {
       "id": "in-nato",
@@ -1134,8 +1134,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "island-nations",
-      "label": "cities in island nations",
-      "articleNoun": "a city in an island nation"
+      "label": "cities in island countries",
+      "articleNoun": "a city in an island country"
     },
     {
       "id": "in-english-speaking",
@@ -1166,7 +1166,7 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "drives-left",
-      "label": "cities in countries that drive on the left",
+      "label": "cities where people drive on the left",
       "articleNoun": "a city in a country that drives on the left"
     },
     {
@@ -1177,7 +1177,7 @@
         "capitals",
         "in-rich"
       ],
-      "label": "capital cities in rich countries",
+      "label": "capitals of rich countries",
       "articleNoun": "a capital city in a rich country",
       "rule": "National capital in a country with GDP per capita over $20,000",
       "ruleShort": "capital + rich country",
@@ -1192,8 +1192,8 @@
         "megacities",
         "in-asia"
       ],
-      "label": "Asian megacities",
-      "articleNoun": "an Asian megacity",
+      "label": "huge Asian cities",
+      "articleNoun": "a huge city in Asia",
       "rule": "Metro population ≥ 10 million in an Asian country",
       "ruleShort": "megacity + Asia",
       "source": "UN World Urbanization Prospects 2018 + rankd country attributes",
@@ -1210,8 +1210,8 @@
         "capitals",
         "in-landlocked"
       ],
-      "label": "capital cities in landlocked countries",
-      "articleNoun": "a capital city in a landlocked country",
+      "label": "capitals of countries with no coastline",
+      "articleNoun": "a capital city in a country with no coastline",
       "rule": "National capital in a country with no coastline",
       "ruleShort": "capital + landlocked country",
       "source": "rankd national capitals + country attributes tables, 2026",
@@ -1225,8 +1225,8 @@
         "megacities",
         "in-rich"
       ],
-      "label": "megacities in rich countries",
-      "articleNoun": "a megacity in a rich country",
+      "label": "huge cities in rich countries",
+      "articleNoun": "a huge city in a rich country",
       "rule": "Metro population ≥ 10 million in a country with GDP per capita over $20,000",
       "ruleShort": "megacity + rich country",
       "source": "UN WUP 2018 + World Bank GDP per capita, 2024",
@@ -1272,8 +1272,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "western-asia",
-      "label": "Western Asian cities",
-      "articleNoun": "a Western Asian city"
+      "label": "cities in or near the Middle East",
+      "articleNoun": "a city in or near the Middle East"
     },
     {
       "id": "in-north-africa",
@@ -1416,8 +1416,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "west-south-asia",
-      "label": "West and South Asian cities",
-      "articleNoun": "a West and South Asian city"
+      "label": "cities in the Middle East or South Asia",
+      "articleNoun": "a city in the Middle East or South Asia"
     },
     {
       "id": "in-south-southeast-asia",
@@ -1440,8 +1440,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "eurasia",
-      "label": "Eurasian cities",
-      "articleNoun": "a Eurasian city"
+      "label": "cities in Europe or Asia",
+      "articleNoun": "a city in Europe or Asia"
     },
     {
       "id": "in-g20",
@@ -1466,8 +1466,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "fifa-qualified",
-      "label": "cities in countries that qualified for the 2026 FIFA World Cup",
-      "articleNoun": "a city in a country that qualified for the 2026 FIFA World Cup",
+      "label": "cities in 2026 World Cup countries",
+      "articleNoun": "a city in a 2026 World Cup country",
       "weight": 3
     },
     {
@@ -1475,8 +1475,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "not-fifa-qualified",
-      "label": "cities in countries that did not qualify for the 2026 FIFA World Cup",
-      "articleNoun": "a city in a country that did not qualify for the 2026 FIFA World Cup",
+      "label": "cities in countries missing from the 2026 World Cup",
+      "articleNoun": "a city in a country missing from the 2026 World Cup",
       "weight": 3
     },
     {
@@ -1493,8 +1493,8 @@
       "domain": "city",
       "type": "cityCountry",
       "countryFrame": "not-tropical",
-      "label": "cities in non-tropical countries",
-      "articleNoun": "a city in a non-tropical country",
+      "label": "cities outside the tropics",
+      "articleNoun": "a city in a country outside the tropics",
       "weight": 3
     },
     {

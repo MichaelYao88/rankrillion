@@ -8,7 +8,7 @@
     {
       "id": "all-countries",
       "domain": "country",
-      "label": "countries worldwide",
+      "label": "the world",
       "rule": "Any of the 196 countries in the rankd country table",
       "source": "rankd country attributes table (196 countries), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_sovereign_states",
@@ -35,7 +35,7 @@
     {
       "id": "richer",
       "domain": "country",
-      "label": "richer countries",
+      "label": "wealthy countries",
       "rule": "GDP per capita over $40,000 (World Bank, 2024)",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
@@ -53,7 +53,7 @@
     {
       "id": "lower-income",
       "domain": "country",
-      "label": "lower-income countries",
+      "label": "poor countries",
       "rule": "GDP per capita under $5,000 (World Bank, 2024)",
       "source": "World Bank, GDP per capita (NY.GDP.PCAP.CD), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
@@ -107,7 +107,7 @@
     {
       "id": "oceania",
       "domain": "country",
-      "label": "Oceanian countries",
+      "label": "Australia and the Pacific",
       "rule": "Countries in Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -116,7 +116,7 @@
     {
       "id": "latin-america",
       "domain": "country",
-      "label": "Latin American and Caribbean countries",
+      "label": "Latin America",
       "rule": "World Bank region: Latin America and the Caribbean",
       "source": "World Bank country and lending groups (via rankd country_info.csv), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -125,7 +125,7 @@
     {
       "id": "landlocked",
       "domain": "country",
-      "label": "landlocked countries",
+      "label": "countries with no coastline",
       "rule": "Countries with no coastline",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country",
@@ -134,7 +134,7 @@
     {
       "id": "mediterranean",
       "domain": "country",
-      "label": "Mediterranean countries",
+      "label": "countries on the Mediterranean",
       "rule": "Countries with a Mediterranean coastline",
       "source": "rankd country attributes table, 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_Mediterranean_countries",
@@ -152,7 +152,7 @@
     {
       "id": "mid-size-or-larger",
       "domain": "country",
-      "label": "mid-size or larger countries",
+      "label": "countries with at least 10 million people",
       "rule": "Population 10 million or more (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
@@ -161,7 +161,7 @@
     {
       "id": "mid-size-or-smaller",
       "domain": "country",
-      "label": "mid-size or smaller countries",
+      "label": "countries with up to 50 million people",
       "rule": "Population 50 million or less (World Bank, 2024)",
       "source": "rankd country attributes table (World Bank SP.POP.TOTL), 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/SP.POP.TOTL",
@@ -215,7 +215,7 @@
     {
       "id": "monarchies",
       "domain": "country",
-      "label": "monarchies",
+      "label": "countries with a king or queen",
       "rule": "Current monarchies (a reigning monarch is head of state)",
       "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies",
@@ -233,7 +233,7 @@
     {
       "id": "mcdonalds",
       "domain": "country",
-      "label": "McDonald's countries",
+      "label": "countries with McDonald's",
       "rule": "Has at least one open McDonald's restaurant (2025)",
       "source": "rankd country attributes table (Wikipedia list), 2025",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants",
@@ -251,7 +251,7 @@
     {
       "id": "southern-hemisphere",
       "domain": "country",
-      "label": "the Southern Hemisphere",
+      "label": "the southern half of the world",
       "rule": "Capital city lies south of the Equator",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
@@ -260,7 +260,7 @@
     {
       "id": "northern-hemisphere",
       "domain": "country",
-      "label": "the Northern Hemisphere",
+      "label": "the northern half of the world",
       "rule": "Capital city lies north of the Equator",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
@@ -296,7 +296,7 @@
     {
       "id": "oecd",
       "domain": "country",
-      "label": "OECD countries",
+      "label": "developed economies",
       "rule": "OECD member countries (38)",
       "source": "OECD, member countries",
       "sourceUrl": "https://www.oecd.org/about/members-and-partners/",
@@ -332,7 +332,7 @@
     {
       "id": "island-nations",
       "domain": "country",
-      "label": "island nations",
+      "label": "island countries",
       "rule": "Sovereign island states (42)",
       "source": "Wikipedia, List of island countries",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_island_countries",
@@ -368,7 +368,7 @@
     {
       "id": "drives-left",
       "domain": "country",
-      "label": "countries that drive on the left",
+      "label": "countries where people drive on the left",
       "rule": "Countries that drive on the left (58)",
       "source": "Wikipedia, List of countries by traffic direction",
       "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic",
@@ -422,7 +422,7 @@
     {
       "id": "western-asia",
       "domain": "country",
-      "label": "Western Asian countries",
+      "label": "the Middle East and nearby",
       "rule": "UN M49 Western Asia (the Caucasus, Cyprus and the Middle East)",
       "source": "UN Statistics Division, M49 standard country or area codes",
       "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
@@ -584,7 +584,7 @@
     {
       "id": "west-south-asia",
       "domain": "country",
-      "label": "West and South Asian countries",
+      "label": "the Middle East and South Asia",
       "rule": "UN M49 Western Asia and South Asia combined (27 countries)",
       "source": "UN Statistics Division, M49 standard country or area codes",
       "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
@@ -611,7 +611,7 @@
     {
       "id": "eurasia",
       "domain": "country",
-      "label": "Eurasian countries",
+      "label": "Europe and Asia",
       "rule": "Countries in Europe or Asia, including transcontinental countries (93)",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -638,7 +638,7 @@
     {
       "id": "fifa-qualified",
       "domain": "country",
-      "label": "FIFA World Cup qualified countries",
+      "label": "2026 World Cup countries",
       "rule": "Countries that qualified for the 2026 FIFA World Cup (46 in the 196-country table; England and Scotland map to the United Kingdom, and Curaçao is not in the table)",
       "source": "Wikipedia, 2026 FIFA World Cup qualification",
       "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
@@ -647,7 +647,7 @@
     {
       "id": "not-fifa-qualified",
       "domain": "country",
-      "label": "countries that did not qualify for the 2026 FIFA World Cup",
+      "label": "countries missing from the 2026 World Cup",
       "rule": "Countries not among the 2026 FIFA World Cup qualified teams (196-country table)",
       "source": "Wikipedia, 2026 FIFA World Cup qualification",
       "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
@@ -665,7 +665,7 @@
     {
       "id": "not-tropical",
       "domain": "country",
-      "label": "non-tropical countries",
+      "label": "countries outside the tropics",
       "rule": "Capital city lies outside the Tropics of Cancer and Capricorn",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
@@ -692,7 +692,7 @@
     {
       "id": "cities",
       "domain": "city",
-      "label": "cities worldwide",
+      "label": "the world",
       "rule": "Any city in the metric's table",
       "source": "rankd city datasets, 2026",
       "sourceUrl": "https://github.com/MichaelYao88/rankd",
@@ -710,7 +710,7 @@
     {
       "id": "megacities",
       "domain": "city",
-      "label": "megacities",
+      "label": "huge cities",
       "rule": "Metro population of at least 10 million (UN WUP, 2018)",
       "source": "UN World Urbanization Prospects 2018",
       "sourceUrl": "https://population.un.org/wup/",
@@ -719,7 +719,7 @@
     {
       "id": "big-metros",
       "domain": "city",
-      "label": "big metros",
+      "label": "big cities",
       "rule": "Metro population of at least 5 million (UN WUP, 2018)",
       "source": "UN World Urbanization Prospects 2018",
       "sourceUrl": "https://population.un.org/wup/",
@@ -728,7 +728,7 @@
     {
       "id": "million-plus",
       "domain": "city",
-      "label": "million-plus metros",
+      "label": "cities of over a million people",
       "rule": "Metro population of at least 1 million (UN WUP, 2018)",
       "source": "UN World Urbanization Prospects 2018",
       "sourceUrl": "https://population.un.org/wup/",
@@ -755,7 +755,7 @@
     {
       "id": "in-africa",
       "domain": "city",
-      "label": "African cities",
+      "label": "cities in Africa",
       "rule": "Countries in Africa",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -764,7 +764,7 @@
     {
       "id": "in-asia",
       "domain": "city",
-      "label": "Asian cities",
+      "label": "cities in Asia",
       "rule": "Countries in Asia",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -773,7 +773,7 @@
     {
       "id": "in-europe",
       "domain": "city",
-      "label": "European cities",
+      "label": "cities in Europe",
       "rule": "Countries in Europe",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -782,7 +782,7 @@
     {
       "id": "in-north-america",
       "domain": "city",
-      "label": "North American cities",
+      "label": "cities in North America",
       "rule": "Countries in North America, including Central America and the Caribbean",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -791,7 +791,7 @@
     {
       "id": "in-south-america",
       "domain": "city",
-      "label": "South American cities",
+      "label": "cities in South America",
       "rule": "Countries in South America",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -800,7 +800,7 @@
     {
       "id": "in-oceania",
       "domain": "city",
-      "label": "Oceanian cities",
+      "label": "cities in Australia and the Pacific",
       "rule": "Countries in Oceania",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -809,7 +809,7 @@
     {
       "id": "in-latin-america",
       "domain": "city",
-      "label": "Latin American and Caribbean cities",
+      "label": "cities in Latin America",
       "rule": "World Bank region: Latin America and the Caribbean",
       "source": "World Bank country and lending groups (via rankd country_info.csv), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -818,7 +818,7 @@
     {
       "id": "in-landlocked",
       "domain": "city",
-      "label": "cities in landlocked countries",
+      "label": "cities in countries with no coastline",
       "rule": "Countries with no coastline",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country",
@@ -845,7 +845,7 @@
     {
       "id": "in-monarchies",
       "domain": "city",
-      "label": "cities in monarchies",
+      "label": "cities in countries with a king or queen",
       "rule": "Current monarchies (a reigning monarch is head of state)",
       "source": "rankd country attributes table (Wikipedia list of current monarchies), 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_current_monarchies",
@@ -854,7 +854,7 @@
     {
       "id": "in-mcdonalds",
       "domain": "city",
-      "label": "cities in McDonald's countries",
+      "label": "cities in countries with McDonald's",
       "rule": "Has at least one open McDonald's restaurant (2025)",
       "source": "rankd country attributes table (Wikipedia list), 2025",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_countries_with_McDonald%27s_restaurants",
@@ -881,7 +881,7 @@
     {
       "id": "in-oecd",
       "domain": "city",
-      "label": "cities in OECD countries",
+      "label": "cities in developed economies",
       "rule": "OECD member countries (38)",
       "source": "OECD, member countries",
       "sourceUrl": "https://www.oecd.org/about/members-and-partners/",
@@ -917,7 +917,7 @@
     {
       "id": "in-island-nations",
       "domain": "city",
-      "label": "cities in island nations",
+      "label": "cities in island countries",
       "rule": "Sovereign island states (42)",
       "source": "Wikipedia, List of island countries",
       "sourceUrl": "https://en.wikipedia.org/wiki/List_of_island_countries",
@@ -953,7 +953,7 @@
     {
       "id": "in-drives-left",
       "domain": "city",
-      "label": "cities in countries that drive on the left",
+      "label": "cities where people drive on the left",
       "rule": "Countries that drive on the left (58)",
       "source": "Wikipedia, List of countries by traffic direction",
       "sourceUrl": "https://en.wikipedia.org/wiki/Left-_and_right-hand_traffic",
@@ -962,7 +962,7 @@
     {
       "id": "capital-rich",
       "domain": "city",
-      "label": "capital cities in rich countries",
+      "label": "capitals of rich countries",
       "rule": "National capital in a country with GDP per capita over $20,000",
       "source": "rankd national capitals table + World Bank GDP per capita, 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
@@ -971,7 +971,7 @@
     {
       "id": "megacity-asia",
       "domain": "city",
-      "label": "Asian megacities",
+      "label": "huge Asian cities",
       "rule": "Metro population ≥ 10 million in an Asian country",
       "source": "UN World Urbanization Prospects 2018 + rankd country attributes",
       "sourceUrl": "https://population.un.org/wup/",
@@ -980,7 +980,7 @@
     {
       "id": "capital-landlocked",
       "domain": "city",
-      "label": "capital cities in landlocked countries",
+      "label": "capitals of countries with no coastline",
       "rule": "National capital in a country with no coastline",
       "source": "rankd national capitals + country attributes tables, 2026",
       "sourceUrl": "https://en.wikipedia.org/wiki/Landlocked_country",
@@ -989,7 +989,7 @@
     {
       "id": "megacity-rich",
       "domain": "city",
-      "label": "megacities in rich countries",
+      "label": "huge cities in rich countries",
       "rule": "Metro population ≥ 10 million in a country with GDP per capita over $20,000",
       "source": "UN WUP 2018 + World Bank GDP per capita, 2024",
       "sourceUrl": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD",
@@ -1034,7 +1034,7 @@
     {
       "id": "in-western-asia",
       "domain": "city",
-      "label": "Western Asian cities",
+      "label": "cities in or near the Middle East",
       "rule": "UN M49 Western Asia (the Caucasus, Cyprus and the Middle East)",
       "source": "UN Statistics Division, M49 standard country or area codes",
       "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
@@ -1196,7 +1196,7 @@
     {
       "id": "in-west-south-asia",
       "domain": "city",
-      "label": "West and South Asian cities",
+      "label": "cities in the Middle East or South Asia",
       "rule": "UN M49 Western Asia and South Asia combined (27 countries)",
       "source": "UN Statistics Division, M49 standard country or area codes",
       "sourceUrl": "https://unstats.un.org/unsd/methodology/m49/",
@@ -1223,7 +1223,7 @@
     {
       "id": "in-eurasia",
       "domain": "city",
-      "label": "Eurasian cities",
+      "label": "cities in Europe or Asia",
       "rule": "Countries in Europe or Asia, including transcontinental countries (93)",
       "source": "rankd country attributes table (World Bank country metadata), 2026",
       "sourceUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups",
@@ -1250,7 +1250,7 @@
     {
       "id": "in-fifa-qualified",
       "domain": "city",
-      "label": "cities in countries that qualified for the 2026 FIFA World Cup",
+      "label": "cities in 2026 World Cup countries",
       "rule": "Countries that qualified for the 2026 FIFA World Cup (46 in the 196-country table; England and Scotland map to the United Kingdom, and Curaçao is not in the table)",
       "source": "Wikipedia, 2026 FIFA World Cup qualification",
       "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
@@ -1259,7 +1259,7 @@
     {
       "id": "in-not-fifa-qualified",
       "domain": "city",
-      "label": "cities in countries that did not qualify for the 2026 FIFA World Cup",
+      "label": "cities in countries missing from the 2026 World Cup",
       "rule": "Countries not among the 2026 FIFA World Cup qualified teams (196-country table)",
       "source": "Wikipedia, 2026 FIFA World Cup qualification",
       "sourceUrl": "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_qualification",
@@ -1277,7 +1277,7 @@
     {
       "id": "in-not-tropical",
       "domain": "city",
-      "label": "cities in non-tropical countries",
+      "label": "cities outside the tropics",
       "rule": "Capital city lies outside the Tropics of Cancer and Capricorn",
       "source": "rankd national capitals coordinate table (Wikidata P625)",
       "sourceUrl": "https://www.wikidata.org/wiki/Property:P625",
@@ -1306,7 +1306,7 @@
     {
       "id": "top-potatoes",
       "domain": "country",
-      "title": "Potato consumption",
+      "title": "Potatoes",
       "category": "Food",
       "direction": "high",
       "stat": "Apparent potato consumption per person, FAO food balance",
@@ -1321,7 +1321,7 @@
     {
       "id": "rice",
       "domain": "country",
-      "title": "Rice consumption",
+      "title": "Rice",
       "category": "Food",
       "direction": "high",
       "stat": "Apparent rice consumption per person, FAO food balance",
@@ -1336,7 +1336,7 @@
     {
       "id": "tomatoes",
       "domain": "country",
-      "title": "Tomato consumption",
+      "title": "Tomatoes",
       "category": "Food",
       "direction": "high",
       "stat": "Apparent tomato consumption per person, FAO food balance",
@@ -1351,7 +1351,7 @@
     {
       "id": "onions",
       "domain": "country",
-      "title": "Onion consumption",
+      "title": "Onions",
       "category": "Food",
       "direction": "high",
       "stat": "Apparent onion consumption per person, FAO food balance",
@@ -1366,7 +1366,7 @@
     {
       "id": "top-wine",
       "domain": "country",
-      "title": "Wine consumption",
+      "title": "Wine",
       "category": "Food",
       "direction": "high",
       "stat": "Apparent wine consumption per person, FAO food balance",
@@ -1381,7 +1381,7 @@
     {
       "id": "top-tea",
       "domain": "country",
-      "title": "Tea consumption",
+      "title": "Tea",
       "category": "Food",
       "direction": "high",
       "stat": "Apparent tea consumption per capita (kg per year)",
@@ -1396,7 +1396,7 @@
     {
       "id": "fao-coffee-supply-2023",
       "domain": "country",
-      "title": "Coffee consumption",
+      "title": "Coffee",
       "category": "Food",
       "direction": "high",
       "stat": "Apparent coffee consumption",
@@ -1411,7 +1411,7 @@
     {
       "id": "fao-garlic",
       "domain": "country",
-      "title": "Garlic consumption",
+      "title": "Garlic",
       "category": "Food",
       "direction": "high",
       "stat": "Garlic supply per person, kg per year (production + imports − exports, FAOSTAT 2023)",
@@ -1426,7 +1426,7 @@
     {
       "id": "fao-beef-2023",
       "domain": "country",
-      "title": "Beef consumption",
+      "title": "Beef",
       "category": "Food",
       "direction": "high",
       "stat": "Beef and buffalo meat supply, kg per person per year",
@@ -1441,7 +1441,7 @@
     {
       "id": "fao-poultry-2023",
       "domain": "country",
-      "title": "Poultry consumption",
+      "title": "Chicken and turkey",
       "category": "Food",
       "direction": "high",
       "stat": "Poultry meat supply, kg per person per year",
@@ -1456,7 +1456,7 @@
     {
       "id": "fao-fish-supply-2023",
       "domain": "country",
-      "title": "Fish consumption",
+      "title": "Fish and seafood",
       "category": "Food",
       "direction": "high",
       "stat": "Fish and seafood supply, kg per person per year",
@@ -1471,7 +1471,7 @@
     {
       "id": "fao-pork-supply-2023",
       "domain": "country",
-      "title": "Pork consumption",
+      "title": "Pork",
       "category": "Food",
       "direction": "high",
       "stat": "Pig meat supply, kg per person per year",
@@ -1486,7 +1486,7 @@
     {
       "id": "fao-sheep-supply-2023",
       "domain": "country",
-      "title": "Sheep and goat meat consumption",
+      "title": "Lamb and goat meat",
       "category": "Food",
       "direction": "high",
       "stat": "Sheep and goat meat supply, kg per person per year",
@@ -1501,7 +1501,7 @@
     {
       "id": "cows-per-person",
       "domain": "country",
-      "title": "Cows per person",
+      "title": "Cows",
       "category": "Food",
       "direction": "high",
       "stat": "Cattle per person, 2023",
@@ -1516,7 +1516,7 @@
     {
       "id": "mcdonalds-per-million-2024",
       "domain": "country",
-      "title": "McDonald's density",
+      "title": "McDonald's",
       "category": "Food",
       "direction": "high",
       "stat": "McDonald’s locations per 1 million people",
@@ -1531,7 +1531,7 @@
     {
       "id": "mcdonalds-restaurants-2024",
       "domain": "country",
-      "title": "McDonald's restaurants",
+      "title": "Rare McDonald's",
       "category": "Food",
       "direction": "low",
       "stat": "Estimated number of McDonald's restaurants",
@@ -1546,7 +1546,7 @@
     {
       "id": "wiki-kfc-outlets",
       "domain": "country",
-      "title": "KFC density",
+      "title": "KFC",
       "category": "Food",
       "direction": "high",
       "stat": "KFC outlets per 1 million people",
@@ -1561,7 +1561,7 @@
     {
       "id": "wb-life-expectancy",
       "domain": "country",
-      "title": "Life expectancy",
+      "title": "Long lives",
       "category": "Health",
       "direction": "high",
       "stat": "Life expectancy at birth, years, 2024",
@@ -1576,7 +1576,7 @@
     {
       "id": "wb-fertility",
       "domain": "country",
-      "title": "Fertility rate",
+      "title": "Big families",
       "category": "Health",
       "direction": "high",
       "stat": "Total fertility rate (births per woman), 2024",
@@ -1591,7 +1591,7 @@
     {
       "id": "wb-teen-births",
       "domain": "country",
-      "title": "Teen births",
+      "title": "Teen moms",
       "category": "Health",
       "direction": "high",
       "stat": "Births per 1,000 women aged 15–19 (adolescent fertility rate), 2024",
@@ -1621,7 +1621,7 @@
     {
       "id": "wb-birth-rate",
       "domain": "country",
-      "title": "Birth rate",
+      "title": "Newborns",
       "category": "Health",
       "direction": "high",
       "stat": "Births per 1,000 people per year (crude birth rate), 2024",
@@ -1636,7 +1636,7 @@
     {
       "id": "un-wpp-median-age-2023",
       "domain": "country",
-      "title": "Median age",
+      "title": "Older people",
       "category": "People",
       "direction": "high",
       "stat": "Median age of the population",
@@ -1651,7 +1651,7 @@
     {
       "id": "wb-aged-65",
       "domain": "country",
-      "title": "Share aged 65+",
+      "title": "People over 65",
       "category": "People",
       "direction": "high",
       "stat": "Population aged 65 and over (% of total), 2025",
@@ -1666,7 +1666,7 @@
     {
       "id": "wb-life-gap",
       "domain": "country",
-      "title": "Life expectancy gap",
+      "title": "Women living longer than men",
       "category": "Health",
       "direction": "high",
       "stat": "Female minus male life expectancy at birth, years, 2024",
@@ -1696,7 +1696,7 @@
     {
       "id": "wb-tobacco",
       "domain": "country",
-      "title": "Tobacco use",
+      "title": "Smoking",
       "category": "Health",
       "direction": "high",
       "stat": "Prevalence of current tobacco use, smoked or smokeless (% of adults 15+), 2024",
@@ -1711,7 +1711,7 @@
     {
       "id": "height-boys-19",
       "domain": "country",
-      "title": "Height of 19-year-old boys",
+      "title": "Tall guys",
       "category": "People",
       "direction": "high",
       "stat": "Mean height of 19-year-old boys",
@@ -1726,7 +1726,7 @@
     {
       "id": "wb-gdp-pcap-2024",
       "domain": "country",
-      "title": "GDP per capita",
+      "title": "Rich places",
       "category": "Economy",
       "direction": "high",
       "stat": "GDP per capita",
@@ -1741,7 +1741,7 @@
     {
       "id": "gdp-growth-2020",
       "domain": "country",
-      "title": "Post-COVID GDP growth",
+      "title": "Fast-growing economies",
       "category": "Economy",
       "direction": "high",
       "stat": "Cumulative real GDP growth, 2020–2024",
@@ -1756,7 +1756,7 @@
     {
       "id": "undp-hdi-2025",
       "domain": "country",
-      "title": "Human Development Index",
+      "title": "Quality of life",
       "category": "Economy",
       "direction": "high",
       "stat": "Human Development Index",
@@ -1771,7 +1771,7 @@
     {
       "id": "wb-gini-latest",
       "domain": "country",
-      "title": "Gini index",
+      "title": "Rich-poor gap",
       "category": "Economy",
       "direction": "high",
       "stat": "Gini index",
@@ -1786,7 +1786,7 @@
     {
       "id": "owid-work-hours",
       "domain": "country",
-      "title": "Work hours",
+      "title": "Long work hours",
       "category": "Economy",
       "direction": "high",
       "stat": "Average hours worked per week per worker, 2023",
@@ -1801,7 +1801,7 @@
     {
       "id": "wb-youth-unemp-2024",
       "domain": "country",
-      "title": "Youth unemployment",
+      "title": "Jobless young people",
       "category": "Economy",
       "direction": "high",
       "stat": "Youth unemployment",
@@ -1846,7 +1846,7 @@
     {
       "id": "wb-urban",
       "domain": "country",
-      "title": "Urban population",
+      "title": "City life",
       "category": "Society",
       "direction": "high",
       "stat": "Urban population (% of total population), 2025",
@@ -1861,7 +1861,7 @@
     {
       "id": "wb-women-parliament",
       "domain": "country",
-      "title": "Women in parliament",
+      "title": "Women in politics",
       "category": "Society",
       "direction": "high",
       "stat": "Seats held by women in national parliament (%), 2025",
@@ -1876,7 +1876,7 @@
     {
       "id": "wb-women-work",
       "domain": "country",
-      "title": "Women in the workforce",
+      "title": "Working women",
       "category": "Society",
       "direction": "high",
       "stat": "Female labor force participation rate (% of women 15+, ILO modelled estimate), 2025",
@@ -1891,7 +1891,7 @@
     {
       "id": "wb-tertiary-women-2024",
       "domain": "country",
-      "title": "Women in university",
+      "title": "Women in college",
       "category": "Society",
       "direction": "high",
       "stat": "Women per 100 men in university education",
@@ -1906,7 +1906,7 @@
     {
       "id": "stem-women",
       "domain": "country",
-      "title": "Women in STEM",
+      "title": "Women in science",
       "category": "Society",
       "direction": "high",
       "stat": "Female share of tertiary STEM graduates",
@@ -1951,7 +1951,7 @@
     {
       "id": "wid-wealth-top1",
       "domain": "country",
-      "title": "Top 1% wealth share",
+      "title": "Super-rich wealth",
       "category": "Economy",
       "direction": "high",
       "stat": "Wealth share of the richest 1%",
@@ -1966,7 +1966,7 @@
     {
       "id": "wid-wealth-bottom50",
       "domain": "country",
-      "title": "Bottom 50% wealth share",
+      "title": "Wealth of poorer people",
       "category": "Economy",
       "direction": "high",
       "stat": "Wealth share of the bottom 50%",
@@ -1981,7 +1981,7 @@
     {
       "id": "eiu-democracy-2024",
       "domain": "country",
-      "title": "Democracy index",
+      "title": "Democracy",
       "category": "Politics",
       "direction": "high",
       "stat": "Overall score",
@@ -1996,7 +1996,7 @@
     {
       "id": "owid-happiness",
       "domain": "country",
-      "title": "Life satisfaction",
+      "title": "Happiness",
       "category": "Society",
       "direction": "high",
       "stat": "Life satisfaction (Cantril ladder, 0–10), World Happiness Report 2025",
@@ -2011,7 +2011,7 @@
     {
       "id": "gallup-safe-night",
       "domain": "country",
-      "title": "Feeling safe at night",
+      "title": "Safe nights",
       "category": "Society",
       "direction": "high",
       "stat": "% who feel safe walking alone at night",
@@ -2041,7 +2041,7 @@
     {
       "id": "one-person-households",
       "domain": "country",
-      "title": "One-person households",
+      "title": "Living alone",
       "category": "Society",
       "direction": "high",
       "stat": "Share of households with one person",
@@ -2056,7 +2056,7 @@
     {
       "id": "wb-marriage-age-gap",
       "domain": "country",
-      "title": "Marriage age gap",
+      "title": "Marriage age gaps",
       "category": "Society",
       "direction": "high",
       "stat": "Mean age at first marriage, men minus women, latest year with both",
@@ -2071,7 +2071,7 @@
     {
       "id": "henley-passport-2026-04-13",
       "domain": "country",
-      "title": "Passport power",
+      "title": "Travel freedom",
       "category": "Society",
       "direction": "high",
       "stat": "Destinations with no visa in advance",
@@ -2101,7 +2101,7 @@
     {
       "id": "ef-epi-country",
       "domain": "country",
-      "title": "English proficiency",
+      "title": "Speaking English well",
       "category": "Society",
       "direction": "high",
       "stat": "EF English Proficiency Index score",
@@ -2116,7 +2116,7 @@
     {
       "id": "statcounter-ios-share-2026",
       "domain": "country",
-      "title": "iPhone share",
+      "title": "iPhones",
       "category": "Society",
       "direction": "high",
       "stat": "iPhone (iOS) share of mobile web traffic, November 2026",
@@ -2146,7 +2146,7 @@
     {
       "id": "space-first",
       "domain": "country",
-      "title": "First citizen in space",
+      "title": "Space travel",
       "category": "Society",
       "direction": "low",
       "stat": "Year the country's first citizen flew to space",
@@ -2161,7 +2161,7 @@
     {
       "id": "co2-territorial",
       "domain": "country",
-      "title": "CO₂ emissions per person",
+      "title": "Climate pollution",
       "category": "Environment",
       "direction": "high",
       "stat": "Territorial fossil CO₂ emissions per person (fossil fuels and industry, excl. land use)",
@@ -2176,7 +2176,7 @@
     {
       "id": "renewables",
       "domain": "country",
-      "title": "Renewable energy",
+      "title": "Green energy",
       "category": "Environment",
       "direction": "high",
       "stat": "Renewable energy consumption (% of total final energy consumption)",
@@ -2191,7 +2191,7 @@
     {
       "id": "wb-forest",
       "domain": "country",
-      "title": "Forest cover",
+      "title": "Forests",
       "category": "Environment",
       "direction": "high",
       "stat": "Forest area (% of land area), 2024",
@@ -2206,7 +2206,7 @@
     {
       "id": "cia-coastline",
       "domain": "country",
-      "title": "Coastline length",
+      "title": "Coastlines",
       "category": "Geography",
       "direction": "high",
       "stat": "Coastline length",
@@ -2221,7 +2221,7 @@
     {
       "id": "cia-mean-elevation",
       "domain": "country",
-      "title": "Mean elevation",
+      "title": "High land",
       "category": "Geography",
       "direction": "high",
       "stat": "Mean elevation",
@@ -2236,7 +2236,7 @@
     {
       "id": "oil-proved-reserves",
       "domain": "country",
-      "title": "Oil reserves",
+      "title": "Oil",
       "category": "Environment",
       "direction": "high",
       "stat": "Proven crude oil reserves",
@@ -2281,7 +2281,7 @@
     {
       "id": "ember-nuclear-share",
       "domain": "country",
-      "title": "Nuclear power share",
+      "title": "Nuclear power",
       "category": "Environment",
       "direction": "high",
       "stat": "Nuclear share of electricity generation",
@@ -2311,7 +2311,7 @@
     {
       "id": "top1-pop-density",
       "domain": "country",
-      "title": "Population density",
+      "title": "Crowded countries",
       "category": "Geography",
       "direction": "high",
       "stat": "People per km² of land area, countries over about 1 million people",
@@ -2326,7 +2326,7 @@
     {
       "id": "number-world-highest",
       "domain": "country",
-      "title": "Highest point",
+      "title": "Tall mountains",
       "category": "Geography",
       "direction": "high",
       "stat": "Highest point, metres above sea level",
@@ -2341,7 +2341,7 @@
     {
       "id": "autism",
       "domain": "country",
-      "title": "Estimated autism rate",
+      "title": "Autism",
       "category": "Health",
       "direction": "high",
       "stat": "Estimated autism cases per 100 people",
@@ -2356,7 +2356,7 @@
     {
       "id": "equaldex-legal",
       "domain": "country",
-      "title": "LGBT legal rights",
+      "title": "LGBT rights",
       "category": "Society",
       "direction": "high",
       "stat": "Equaldex Legal Index (0–100; higher = better legal rights for LGBT people)",
@@ -2371,7 +2371,7 @@
     {
       "id": "equaldex-opinion",
       "domain": "country",
-      "title": "Positive opinion of LGBT people",
+      "title": "LGBT acceptance",
       "category": "Society",
       "direction": "high",
       "stat": "Positive opinion of LGBT people, Equaldex index (0–100; higher = more positive)",
@@ -2386,7 +2386,7 @@
     {
       "id": "h2-gambling-losses-2022",
       "domain": "country",
-      "title": "Gambling losses",
+      "title": "Gambling",
       "category": "Society",
       "direction": "high",
       "stat": "Annual gambling losses per adult",
@@ -2401,7 +2401,7 @@
     {
       "id": "holocaust-jewish-losses",
       "domain": "country",
-      "title": "Jewish population decline",
+      "title": "Jewish population loss",
       "category": "History",
       "direction": "high",
       "stat": "Decline in Jewish population, pre-war to 2020",
@@ -2416,7 +2416,7 @@
     {
       "id": "ihme-drug-deaths",
       "domain": "country",
-      "title": "Drug-use deaths",
+      "title": "Drug deaths",
       "category": "Health",
       "direction": "high",
       "stat": "Deaths from drug use disorders per 100,000 people (IHME Global Burden of Disease), 2021",
@@ -2431,7 +2431,7 @@
     {
       "id": "ipsos-bisexual",
       "domain": "country",
-      "title": "Bisexual identification",
+      "title": "Bisexual people",
       "category": "Society",
       "direction": "high",
       "stat": "Share of adults who identify as bisexual (Ipsos online survey of 27 countries, 2021)",
@@ -2446,7 +2446,7 @@
     {
       "id": "ipsos-gender-2023",
       "domain": "country",
-      "title": "Trans or non-binary identification",
+      "title": "Trans and non-binary people",
       "category": "Society",
       "direction": "high",
       "stat": "Ipsos, 30 countries, Feb–Mar 2023",
@@ -2461,7 +2461,7 @@
     {
       "id": "irreligion-pew-2012",
       "domain": "country",
-      "title": "No religious affiliation",
+      "title": "Non-religious people",
       "category": "Society",
       "direction": "high",
       "stat": "Share with no religious affiliation, 2012",
@@ -2476,22 +2476,22 @@
     {
       "id": "isaps-procedures-per-capita",
       "domain": "country",
-      "title": "Aesthetic procedures",
+      "title": "Plastic surgery",
       "category": "Society",
       "direction": "high",
       "stat": "ISAPS aesthetic procedures per capita",
-      "unit": "per 1,000 per capita",
-      "year": "2023",
-      "source": "ISAPS Global Survey, procedures performed in 2023, total surgical and non-surgical procedures, divided by World Bank population for 2024. Countries are only those ISAPS published.",
-      "sourceUrl": "https://www.isaps.org/media/rxnfqibn/isaps-global-survey_2023.pdf",
-      "caveat": "ISAPS 2023 total procedures divided by 2024 population, per 1,000 people. South Korea is not in the published country table. The Insider Monkey ranking is not used.",
+      "unit": "per 1,000 people",
+      "year": "2025",
+      "source": "ISAPS Global Survey, procedures performed in 2025, total surgical and non-surgical procedures, divided by World Bank population for 2024. Countries are only those ISAPS published. Romania and Syria retain their ISAPS 2023 values.",
+      "sourceUrl": "https://www.isaps.org/media/ua4leneo/isaps-global-survey_2025.pdf",
+      "caveat": "ISAPS 2025 total surgical and non-surgical procedures (pages 73–78) divided by 2024 population, per 1,000 people. South Korea: 1,966,442 procedures. Procedures include treatments given to foreign patients, and one person can have several procedures. Romania and Syria are absent from the 2025 country table, so their ISAPS 2023 values are kept (https://www.isaps.org/media/rxnfqibn/isaps-global-survey_2023.pdf).",
       "rankdTitle": "New Faces",
       "sensitive": true
     },
     {
       "id": "maternal-mortality",
       "domain": "country",
-      "title": "Maternal mortality",
+      "title": "Childbirth deaths",
       "category": "Health",
       "direction": "high",
       "stat": "Maternal mortality ratio (deaths per 100,000 live births), 2020",
@@ -2506,7 +2506,7 @@
     {
       "id": "pew-israel-unfavorable",
       "domain": "country",
-      "title": "Unfavorable view of Israel",
+      "title": "Dislike of Israel",
       "category": "Politics",
       "direction": "high",
       "stat": "% of adults with an unfavorable view of Israel (Pew Research Center, spring 2026)",
@@ -2521,7 +2521,7 @@
     {
       "id": "radford-serial-killers",
       "domain": "country",
-      "title": "Serial killers per capita",
+      "title": "Serial killers",
       "category": "Crime",
       "direction": "high",
       "stat": "Ratio of a country's share of the world's known serial killers to its share of world population (Radford/FGCU database)",
@@ -2536,7 +2536,7 @@
     {
       "id": "stretched-length",
       "domain": "country",
-      "title": "Measured stretched penis length",
+      "title": "Penis size",
       "category": "Mature",
       "direction": "high",
       "stat": "Mean stretched penis length",
@@ -2551,7 +2551,7 @@
     {
       "id": "unodc-cannabis",
       "domain": "country",
-      "title": "Cannabis use",
+      "title": "Weed",
       "category": "Health",
       "direction": "high",
       "stat": "Annual prevalence of cannabis use",
@@ -2566,7 +2566,7 @@
     {
       "id": "unodc-cocaine-destination",
       "domain": "country",
-      "title": "Cocaine use",
+      "title": "Cocaine",
       "category": "Health",
       "direction": "high",
       "stat": "Annual prevalence of cocaine use",
@@ -2581,7 +2581,7 @@
     {
       "id": "unodc-homicide",
       "domain": "country",
-      "title": "Murder rate",
+      "title": "Murders",
       "category": "Crime",
       "direction": "high",
       "stat": "Intentional homicides per 100,000 people (UNODC via World Bank)",
@@ -2611,7 +2611,7 @@
     {
       "id": "wb-alcohol",
       "domain": "country",
-      "title": "Alcohol consumption",
+      "title": "Drinking",
       "category": "Health",
       "direction": "high",
       "stat": "Total alcohol per capita (age 15+), litres of pure alcohol, 2020",
@@ -2626,7 +2626,7 @@
     {
       "id": "wb-infant-mortality",
       "domain": "country",
-      "title": "Infant mortality",
+      "title": "Baby deaths",
       "category": "Health",
       "direction": "high",
       "stat": "Infant deaths per 1,000 live births, 2024",
@@ -2641,7 +2641,7 @@
     {
       "id": "who-abortion-rate",
       "domain": "country",
-      "title": "Abortion rate",
+      "title": "Abortions",
       "category": "Health",
       "direction": "high",
       "stat": "Abortion rate, 2019 estimate",
@@ -2656,7 +2656,7 @@
     {
       "id": "who-suicide",
       "domain": "country",
-      "title": "Suicide rate",
+      "title": "Suicides",
       "category": "Health",
       "direction": "high",
       "stat": "Age-standardized suicide rate, both sexes",
@@ -2671,7 +2671,7 @@
     {
       "id": "who-ipv-lifetime",
       "domain": "country",
-      "title": "Partner violence against women",
+      "title": "Abuse by partners",
       "category": "Society",
       "direction": "high",
       "stat": "% of women who have ever experienced partner violence",
@@ -2701,7 +2701,7 @@
     {
       "id": "homeless-rate",
       "domain": "country",
-      "title": "Homelessness rate",
+      "title": "Homelessness",
       "category": "Society",
       "direction": "high",
       "stat": "People experiencing homelessness per 100,000 residents",
@@ -2716,7 +2716,7 @@
     {
       "id": "europe-box-office-2024",
       "domain": "country",
-      "title": "Cinema box office",
+      "title": "Movie ticket sales",
       "category": "Economy",
       "direction": "high",
       "stat": "Gross box office revenue, 2024, in US dollars",
@@ -2731,7 +2731,7 @@
     {
       "id": "sex-workers",
       "domain": "country",
-      "title": "Sex worker estimates",
+      "title": "Sex workers",
       "category": "Mature",
       "direction": "high",
       "stat": "Estimated sex workers per 100,000 residents",
@@ -2746,7 +2746,7 @@
     {
       "id": "city-traffic-congestion",
       "domain": "city",
-      "title": "Traffic congestion",
+      "title": "Traffic",
       "category": "Cities",
       "direction": "high",
       "stat": "Average congestion level, 2025",
@@ -2761,7 +2761,7 @@
     {
       "id": "city-metro-length",
       "domain": "city",
-      "title": "Metro network length",
+      "title": "Subways",
       "category": "Cities",
       "direction": "high",
       "stat": "Metro network length",
@@ -2776,7 +2776,7 @@
     {
       "id": "city-tallest-building",
       "domain": "city",
-      "title": "Tallest building",
+      "title": "Skyscrapers",
       "category": "Cities",
       "direction": "high",
       "stat": "Height of the tallest building in the city",
@@ -2791,7 +2791,7 @@
     {
       "id": "city-airport-passengers",
       "domain": "city",
-      "title": "Airport passengers",
+      "title": "Busy airports",
       "category": "Cities",
       "direction": "high",
       "stat": "Passengers at the city's busiest airport, 2025",
@@ -2806,7 +2806,7 @@
     {
       "id": "us-metro-median-home-price",
       "domain": "city",
-      "title": "Median home price",
+      "title": "Expensive homes",
       "category": "Housing",
       "direction": "high",
       "stat": "Median home sale price",
@@ -2821,7 +2821,7 @@
     {
       "id": "city-price-to-income",
       "domain": "city",
-      "title": "Price-to-income",
+      "title": "Unaffordable homes",
       "category": "Housing",
       "direction": "high",
       "stat": "Median house price divided by median household income",
@@ -2836,7 +2836,7 @@
     {
       "id": "city-liveability",
       "domain": "city",
-      "title": "Global liveability",
+      "title": "Great places to live",
       "category": "Cities",
       "direction": "high",
       "stat": "EIU Global Liveability Index score (100 = ideal)",
@@ -2851,7 +2851,7 @@
     {
       "id": "city-pm25",
       "domain": "city",
-      "title": "PM2.5 air pollution",
+      "title": "Air pollution",
       "category": "Environment",
       "direction": "high",
       "stat": "Annual mean PM2.5 concentration, latest year",
@@ -2866,7 +2866,7 @@
     {
       "id": "us-city-life-expectancy",
       "domain": "city",
-      "title": "Life expectancy",
+      "title": "Long lives",
       "category": "Health",
       "direction": "high",
       "stat": "Life expectancy at birth",
@@ -2896,7 +2896,7 @@
     {
       "id": "city-metro-population",
       "domain": "city",
-      "title": "Metro population",
+      "title": "Big cities",
       "category": "Cities",
       "direction": "high",
       "stat": "Population of the urban agglomeration, 2018",
@@ -2911,7 +2911,7 @@
     {
       "id": "city-population-density",
       "domain": "city",
-      "title": "Population density",
+      "title": "Crowded cities",
       "category": "Cities",
       "direction": "high",
       "stat": "Population density, latest year",
@@ -2926,7 +2926,7 @@
     {
       "id": "city-elevation",
       "domain": "city",
-      "title": "Elevation",
+      "title": "High-up cities",
       "category": "Geography",
       "direction": "high",
       "stat": "Elevation above sea level",
@@ -2941,7 +2941,7 @@
     {
       "id": "city-record-low",
       "domain": "city",
-      "title": "Record low temperature",
+      "title": "Record cold",
       "category": "Weather",
       "direction": "low",
       "stat": "Lowest temperature ever recorded",
@@ -2956,7 +2956,7 @@
     {
       "id": "city-record-high",
       "domain": "city",
-      "title": "Record high temperature",
+      "title": "Record heat",
       "category": "Weather",
       "direction": "high",
       "stat": "Highest temperature ever recorded",
@@ -2971,7 +2971,7 @@
     {
       "id": "city-annual-rainfall",
       "domain": "city",
-      "title": "Annual rainfall",
+      "title": "Rain",
       "category": "Weather",
       "direction": "high",
       "stat": "Average annual precipitation",
@@ -2986,7 +2986,7 @@
     {
       "id": "city-sunshine-hours",
       "domain": "city",
-      "title": "Sunshine hours",
+      "title": "Sunshine",
       "category": "Weather",
       "direction": "high",
       "stat": "Average annual sunshine",
@@ -3001,7 +3001,7 @@
     {
       "id": "city-snow-days",
       "domain": "city",
-      "title": "Snow days",
+      "title": "Snow",
       "category": "Weather",
       "direction": "high",
       "stat": "Average days with snowfall per year",
@@ -3016,7 +3016,7 @@
     {
       "id": "city-days-above-35",
       "domain": "city",
-      "title": "Days above 35°C",
+      "title": "Hot days",
       "category": "Weather",
       "direction": "high",
       "stat": "Days per year with a maximum above 35°C, 2021–2025 average",
@@ -3031,7 +3031,7 @@
     {
       "id": "city-homicide-world",
       "domain": "city",
-      "title": "City murder rate",
+      "title": "Murders",
       "category": "Crime",
       "direction": "high",
       "stat": "Intentional homicides per 100,000 residents",
@@ -3046,7 +3046,7 @@
     {
       "id": "bar-density",
       "domain": "city",
-      "title": "Bars for its size",
+      "title": "Bars",
       "category": "Cities",
       "direction": "high",
       "stat": "Bars per 100,000 residents",
