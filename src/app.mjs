@@ -698,14 +698,23 @@ function definitionHtml(prompt) {
   `;
 }
 
+const compactRewardQuery = typeof matchMedia === "function" ? matchMedia("(max-width: 640px)") : null;
+
 function sourceHtml(prompt) {
   const m = prompt.metric;
-  return `
-    <div class="source-box">
-      <p><span class="source-tag">Metric</span> ${esc(m.stat)} (${esc(String(m.year))}) — <a href="${esc(m.sourceUrl)}" target="_blank" rel="noopener">${esc(m.source)} ↗</a></p>
-      ${m.caveat ? `<details class="caveat"><summary>Data note</summary><p>${esc(m.caveat)}</p></details>` : ""}
-    </div>
-  `;
+  const content = '<p><span class="source-tag">Metric</span> ' + esc(m.stat) + ' (' + esc(String(m.year)) + ') — <a href="' + esc(m.sourceUrl) + '" target="_blank" rel="noopener">' + esc(m.source) + ' ↗</a></p>' +
+    (m.caveat ? '<details class="caveat"><summary>Data note</summary><p>' + esc(m.caveat) + '</p></details>' : "");
+  if (compactRewardQuery && compactRewardQuery.matches) {
+    return '<details class="source-box source-disclosure"><summary>Source</summary><div class="source-panel">' + content + '</div></details>';
+  }
+  return '<div class="source-box">' + content + '</div>';
+}
+
+if (compactRewardQuery) {
+  compactRewardQuery.addEventListener("change", () => {
+    const current = document.querySelector(".reveal-card .source-box");
+    if (current && day && state) current.outerHTML = sourceHtml(day.prompts[state.current]);
+  });
 }
 // Krillion-style start screen: an unstarted day waits here, and the 45s clock
 // only starts once the player presses "Begin journey".
@@ -1480,7 +1489,10 @@ function renderReveal(fresh = false) {
     positionAmbientPanorama(prevKm);
   }
   const next = $("#nextBtn");
-  if (!animateJourney) next.focus();
+  if (!animateJourney) {
+    if (compactRewardQuery && compactRewardQuery.matches) next.focus({ preventScroll: true });
+    else next.focus();
+  }
   next.addEventListener("click", () => {
     playSfx("click");
     stopJourneySounds();
